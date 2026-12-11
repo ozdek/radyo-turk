@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 — 2026-12-11
+
+### Changed
+- Every release now also carries the APK under a fixed name, so
+  `https://github.com/ozdek/radyo-turk/releases/latest/download/dayi-radyo.apk` always gives the newest version.
+  The app itself is unchanged from 1.2.0.
+
 ## 1.2.0 — 2026-12-11
 
 ### Added
