@@ -119,7 +119,7 @@ fun TvApp(vm: MainViewModel) {
         Row(Modifier.weight(1f).fillMaxWidth().padding(start = 32.dp, top = 24.dp, end = 32.dp)) {
             // ---- Menu on the left ----
             LazyColumn(Modifier.width(260.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                item { Text("Radyo Türk", fontSize = 28.sp, modifier = Modifier.padding(bottom = 12.dp)) }
+                item { Text("Dayı Radyo", fontSize = 28.sp, modifier = Modifier.padding(bottom = 12.dp)) }
                 item {
                     TvButton({ showFavorites = false; vm.setCountry("TR") }, Modifier.fillMaxWidth(), selected = !showFavorites && country == "TR") {
                         Text("Türkiye", fontSize = 20.sp)

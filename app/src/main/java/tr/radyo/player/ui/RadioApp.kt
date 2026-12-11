@@ -136,7 +136,7 @@ private fun Directory(vm: MainViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         Text(
-            "Radyo Türk", style = MaterialTheme.typography.headlineSmall,
+            "Dayı Radyo", style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
         )
         OutlinedTextField(

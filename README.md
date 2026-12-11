@@ -1,4 +1,6 @@
-# Radyo Türk
+<div align="center"><img src="docs/img/icon-512.png" width="160" alt="Dayı Radyo logo"></div>
+
+# Dayı Radyo
 
 Türkiye'nin en çok dinlenen radyolarını [radio-browser.info](https://www.radio-browser.info/) dizininden listeleyen,
 **ekran kapalıyken ve uygulama kapalıyken de çalmaya devam eden** basit bir Android radyo çalar.
@@ -16,7 +18,7 @@ A small Android internet-radio player for Turkish stations (radio-browser.info A
 
 ## Cihazlar
 - **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler, mini oynatıcı).
-- **Android TV / Fire TV:** kumanda ile gezilen ayrı arayüz (sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner). Cihaz türü otomatik seçilir; TV ana ekranında Dayı Player logosu ve banner'ı ile görünür.
+- **Android TV / Fire TV:** kumanda ile gezilen ayrı arayüz (sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner). Cihaz türü otomatik seçilir; TV ana ekranında Dayı Radyo logosu ve banner'ı ile görünür.
 - Kumandanın oynat/duraklat tuşu medya oturumu üzerinden çalışır.
 - Android Auto ve Wear OS desteklenmez.
 
