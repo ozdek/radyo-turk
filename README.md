@@ -20,7 +20,10 @@ A small Android internet-radio player for Turkish stations (radio-browser.info A
 - **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler, mini oynatıcı).
 - **Android TV / Fire TV:** kumanda ile gezilen ayrı arayüz (sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner). Cihaz türü otomatik seçilir; TV ana ekranında Dayı Radyo logosu ve banner'ı ile görünür.
 - Kumandanın oynat/duraklat tuşu medya oturumu üzerinden çalışır.
-- Android Auto ve Wear OS desteklenmez.
+- **Android Auto:** araç ekranında medya uygulaması olarak görünür (Favoriler, en çok dinlenenler, türler; sesli komut).
+  Google Play dışından kurulan uygulamalar için Android Auto'da bir kez **"Bilinmeyen kaynaklar"** açılmalıdır:
+  telefonda Android Auto ayarları → alt kısımdaki sürüm numarasına 10 kez dokunun → sağ üstteki ⋮ → **Geliştirici ayarları** → **Bilinmeyen kaynaklar**'ı işaretleyin; Android Auto'yu kapatıp açın.
+- Wear OS desteklenmez.
 
 ## Yapı
 | Modül | İçerik |

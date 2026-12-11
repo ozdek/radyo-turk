@@ -46,6 +46,9 @@ object RadioBrowser {
         if (tag.isNotBlank()) append("&tag=").append(enc(tag.trim().lowercase()))
     }
 
+    /** `/json/stations/byuuid/{uuid}`: one station by its id (what a car's media list hands back when you pick one). */
+    fun byUuidPath(uuid: String) = "/json/stations/byuuid/" + enc(uuid)
+
     /** `/json/url/{uuid}`: tells the directory a station was played (it counts the listens) and returns its link. */
     fun clickPath(uuid: String) = "/json/url/" + enc(uuid)
 

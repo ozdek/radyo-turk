@@ -27,6 +27,10 @@ class RadioBrowserTest {
         assertEquals("/json/url/abc-123", RadioBrowser.clickPath("abc-123"))
     }
 
+    @Test fun byUuidPathEncodesTheUuid() {
+        assertEquals("/json/stations/byuuid/abc-123", RadioBrowser.byUuidPath("abc-123"))
+    }
+
     private val sample = """
         [
           {"stationuuid":"u1","name":" Power Türk ","url":"http://a/x.mp3","url_resolved":"https://b/y.mp3",

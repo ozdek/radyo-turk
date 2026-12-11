@@ -1,0 +1,49 @@
+package tr.radyo.player
+
+import androidx.core.net.toUri
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
+import tr.radyo.core.RadioStation
+
+/** Shown as the title until the station tells which song it is playing. */
+const val LIVE = "Canlı yayın"
+
+object StationItems {
+    const val ROOT = "root"
+    const val FAVORITES = "favorites"
+    const val TOP = "top"
+    const val TAGS = "tags"
+    const val TAG_PREFIX = "tag:"
+
+    /** What gets played: the link plus the title/artist that the notification and the car show (the song replaces the title). */
+    fun play(s: RadioStation): MediaItem = MediaItem.Builder()
+        .setMediaId(s.uuid)
+        .setUri(s.url)
+        .apply { if (s.hls) setMimeType(MimeTypes.APPLICATION_M3U8) }
+        .setMediaMetadata(
+            MediaMetadata.Builder().setTitle(LIVE).setArtist(s.name).setStation(s.name)
+                .setArtworkUri(s.logo?.toUri()).setIsBrowsable(false).setIsPlayable(true).build(),
+        )
+        .build()
+
+    /** A station in a list in the car: its name and genre, no link (picking it asks the service to resolve the id). */
+    fun browse(s: RadioStation): MediaItem = MediaItem.Builder()
+        .setMediaId(s.uuid)
+        .setMediaMetadata(
+            MediaMetadata.Builder().setTitle(s.name).setArtist(s.tags.split(',').firstOrNull()?.takeIf { it.isNotBlank() })
+                .setArtworkUri(s.logo?.toUri()).setIsBrowsable(false).setIsPlayable(true)
+                .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION).build(),
+        )
+        .build()
+
+    fun folder(id: String, title: String): MediaItem = MediaItem.Builder()
+        .setMediaId(id)
+        .setMediaMetadata(
+            MediaMetadata.Builder().setTitle(title).setIsBrowsable(true).setIsPlayable(false)
+                .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED).build(),
+        )
+        .build()
+
+    val folders: Map<String, String> = mapOf(ROOT to "Dayı Radyo", FAVORITES to "Favoriler", TOP to "En çok dinlenenler", TAGS to "Türler")
+}

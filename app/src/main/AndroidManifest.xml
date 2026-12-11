@@ -19,6 +19,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Radyo"
         android:usesCleartextTraffic="true">
+        <!-- Tells Android Auto this is a media app, so it shows up in the car's media apps. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
         <!-- Many radio stations still stream over plain http, hence usesCleartextTraffic. -->
 
         <activity
@@ -42,7 +46,8 @@
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
-                <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
     </application>

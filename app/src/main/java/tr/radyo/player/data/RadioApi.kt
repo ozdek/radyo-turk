@@ -50,6 +50,11 @@ class RadioApi(
             runCatching { RadioBrowser.parse(get(RadioBrowser.searchPath(country, text, tag, offset))) }
         }
 
+    /** One station by its id, or null when it isn't found. */
+    suspend fun byUuid(uuid: String): RadioStation? = withContext(Dispatchers.IO) {
+        runCatching { RadioBrowser.parse(get(RadioBrowser.byUuidPath(uuid))).firstOrNull() }.getOrNull()
+    }
+
     /** Tells the directory a station was played, which is how it counts listens. Failure doesn't matter. */
     fun reportPlay(uuid: String) {
         scope.launch { runCatching { get(RadioBrowser.clickPath(uuid)) } }

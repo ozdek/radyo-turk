@@ -11,12 +11,29 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.common.MediaItem
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaLibraryService
+import androidx.media3.session.MediaLibraryService.LibraryParams
+import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
+import androidx.media3.session.SessionError
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
+import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import tr.radyo.core.RadioStation
+import tr.radyo.player.data.Favorites
+import tr.radyo.player.data.RadioApi
+import tr.radyo.player.ui.TAGS
+import java.util.concurrent.ConcurrentHashMap
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -25,9 +42,14 @@ import java.util.concurrent.TimeUnit
  * play/pause in the notification, on the lock screen and on headset buttons. It also owns the sleep timer and
  * reconnects by itself when a stream drops.
  */
-class PlaybackService : MediaSessionService() {
+class PlaybackService : MediaLibraryService() {
 
-    private var session: MediaSession? = null
+    private var session: MediaLibrarySession? = null
+    private val api = RadioApi()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** Stations that were listed in the car or the app, so picking one needs no second request. */
+    private val known = ConcurrentHashMap<String, RadioStation>()
     private val handler = Handler(Looper.getMainLooper())
     private var retries = 0
     private val sleepNow = Runnable { session?.player?.pause() }
@@ -64,13 +86,14 @@ class PlaybackService : MediaSessionService() {
                 }, 2000L * retries)
             }
         })
-        session = MediaSession.Builder(this, player).setCallback(Callback()).build()
+        session = MediaLibrarySession.Builder(this, player, Callback()).build()
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        scope.cancel()
         session?.run {
             player.release()
             release()
@@ -79,17 +102,97 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
+    private fun remember(s: RadioStation): MediaItem { known[s.uuid] = s; return StationItems.browse(s) }
+
+    private suspend fun topStations(tag: String): List<MediaItem> =
+        api.search(tr.radyo.core.Countries.DEFAULT, "", tag, 0).getOrThrow().map { remember(it) }
+
+    private suspend fun station(uuid: String): RadioStation? =
+        known[uuid] ?: Favorites(this).items.value.firstOrNull { it.uuid == uuid } ?: api.byUuid(uuid)?.also { known[uuid] = it }
+
+    /** "Dayı Radyo'da X çal": the most listened station called like that, in Turkey first, then anywhere. */
+    private suspend fun firstMatch(query: String): RadioStation? =
+        (api.search(tr.radyo.core.Countries.DEFAULT, query, "", 0).getOrNull()?.firstOrNull()
+            ?: api.search("", query, "", 0).getOrNull()?.firstOrNull())?.also { known[it.uuid] = it }
+
     private fun setSleep(minutes: Int) {
         handler.removeCallbacks(sleepNow)
         if (minutes > 0) handler.postDelayed(sleepNow, minutes * 60_000L)
     }
 
-    private inner class Callback : MediaSession.Callback {
+    private inner class Callback : MediaLibrarySession.Callback {
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
                 .add(SessionCommand(ACTION_SLEEP, Bundle.EMPTY))
                 .build()
             return MediaSession.ConnectionResult.accept(commands, MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS)
+        }
+
+        // ---- What Android Auto (and other media browsers) show: Favourites, the most listened, genres ----
+
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession, browser: MediaSession.ControllerInfo, params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<MediaItem>> =
+            Futures.immediateFuture(LibraryResult.ofItem(StationItems.folder(StationItems.ROOT, StationItems.folders.getValue(StationItems.ROOT)), params))
+
+        override fun onGetChildren(
+            session: MediaLibrarySession, browser: MediaSession.ControllerInfo, parentId: String, page: Int, pageSize: Int, params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            val result = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
+            scope.launch {
+                val items: List<MediaItem>? = try {
+                    when {
+                        parentId == StationItems.ROOT -> listOf(StationItems.FAVORITES, StationItems.TOP, StationItems.TAGS)
+                            .map { StationItems.folder(it, StationItems.folders.getValue(it)) }
+                        parentId == StationItems.FAVORITES -> Favorites(this@PlaybackService).items.value.map { remember(it) }
+                        parentId == StationItems.TOP -> topStations("")
+                        parentId == StationItems.TAGS -> TAGS.map { StationItems.folder(StationItems.TAG_PREFIX + it, it) }
+                        parentId.startsWith(StationItems.TAG_PREFIX) -> topStations(parentId.removePrefix(StationItems.TAG_PREFIX))
+                        else -> null
+                    }
+                } catch (e: Exception) {
+                    result.set(LibraryResult.ofError(SessionError.ERROR_IO))
+                    return@launch
+                }
+                result.set(
+                    if (items == null) LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+                    else LibraryResult.ofItemList(ImmutableList.copyOf(items), params),
+                )
+            }
+            return result
+        }
+
+        override fun onGetItem(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, mediaId: String): ListenableFuture<LibraryResult<MediaItem>> {
+            StationItems.folders[mediaId]?.let { return Futures.immediateFuture(LibraryResult.ofItem(StationItems.folder(mediaId, it), null)) }
+            val result = SettableFuture.create<LibraryResult<MediaItem>>()
+            scope.launch {
+                val s = station(mediaId)
+                result.set(if (s == null) LibraryResult.ofError(SessionError.ERROR_BAD_VALUE) else LibraryResult.ofItem(StationItems.browse(s), null))
+            }
+            return result
+        }
+
+        // The app hands over a full item (with its link) and it passes through; the car, or a voice command, hands over
+        // only an id or a search phrase, which are turned into a station here.
+        override fun onAddMediaItems(
+            mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>,
+        ): ListenableFuture<MutableList<MediaItem>> {
+            val result = SettableFuture.create<MutableList<MediaItem>>()
+            scope.launch {
+                try {
+                    val out = mutableListOf<MediaItem>()
+                    for (item in mediaItems) {
+                        if (item.localConfiguration != null) { out += item; continue }
+                        val query = item.requestMetadata.searchQuery
+                        val s = if (!query.isNullOrBlank()) firstMatch(query) else station(item.mediaId)
+                        if (s != null) { api.reportPlay(s.uuid); out += StationItems.play(s) }
+                    }
+                    result.set(out)
+                } catch (e: Exception) {
+                    result.setException(e)
+                }
+            }
+            return result
         }
 
         override fun onCustomCommand(
