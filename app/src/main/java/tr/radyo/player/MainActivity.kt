@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.viewmodel.compose.viewModel
 import tr.radyo.player.ui.RadioApp
+import tr.radyo.player.ui.isTvDevice
 
 class MainActivity : ComponentActivity() {
     // Android 13+: the media notification (play/pause, station, song) needs this permission.
@@ -18,6 +19,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        setContent { RadioApp(viewModel<MainViewModel>()) }
+        val tv = isTvDevice(this)
+        setContent { RadioApp(viewModel<MainViewModel>(), tv) }
     }
 }

@@ -65,24 +65,33 @@ import kotlinx.coroutines.delay
 import tr.radyo.core.RadioStation
 import tr.radyo.player.MainViewModel
 
-private val Red = Color(0xFFE53935)
+internal val Red = Color(0xFFE9702E)
 
-private val Scheme = darkColorScheme(
+internal val Scheme = darkColorScheme(
     primary = Red,
     onPrimary = Color.White,
-    background = Color(0xFF121212),
-    surface = Color(0xFF1E1E1E),
-    surfaceVariant = Color(0xFF2A2A2A),
+    background = Color(0xFF14212B),
+    surface = Color(0xFF1D2F3D),
+    surfaceVariant = Color(0xFF27404F),
     onSurface = Color(0xFFEDEDED),
 )
 
-private val TAGS = listOf("pop", "haber", "türkü", "arabesk", "rock", "klasik", "slow", "dini", "spor", "jazz")
-private val SLEEP_MINUTES = listOf(15, 30, 45, 60, 90)
+internal val TAGS = listOf("pop", "haber", "türkü", "arabesk", "rock", "klasik", "slow", "dini", "spor", "jazz")
+internal val SLEEP_MINUTES = listOf(15, 30, 45, 60, 90)
 
 @Composable
-fun RadioApp(vm: MainViewModel) {
+fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
     MaterialTheme(colorScheme = Scheme) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            if (tv) TvApp(vm) else PhoneApp(vm)
+        }
+    }
+}
+
+@Composable
+private fun PhoneApp(vm: MainViewModel) {
+    run {
+        run {
             var tab by remember { mutableStateOf(0) }
             val play by vm.play.collectAsStateWithLifecycle()
             Scaffold(
@@ -214,7 +223,7 @@ private fun StationRow(vm: MainViewModel, s: RadioStation) {
 }
 
 @Composable
-private fun Logo(s: RadioStation, size: Int) {
+internal fun Logo(s: RadioStation, size: Int) {
     val shape = RoundedCornerShape(8.dp)
     Box(Modifier.size(size.dp).clip(shape), contentAlignment = Alignment.Center) {
         Icon(Icons.Filled.Radio, null, tint = Color(0xFF777777))
