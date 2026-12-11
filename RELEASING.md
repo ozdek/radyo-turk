@@ -41,4 +41,11 @@ git tag v1.0.0 && git push origin v1.0.0
 ```
 
 İş akışı etiketin `versionName` ile aynı olduğunu denetler, testleri çalıştırır, imzalı APK'yı derler, imzayı doğrular ve
-`dayi-radyo-<sürüm>.apk` ile SHA-256 dosyasını yeni bir GitHub Release'e koyar.
+`dayi-radyo-<sürüm>.apk` ile SHA-256 dosyasını yeni bir GitHub Release'e koyar. Aynı APK ayrıca sürümsüz `dayi-radyo.apk` adıyla da yüklenir.
+
+## Hep son sürüme giden indirme bağlantısı
+```
+https://github.com/ozdek/radyo-turk/releases/latest/download/dayi-radyo.apk
+```
+Bu adres her yeni sürümde kendiliğinden güncel APK'ya gider. Downloader kodunu (AFTVnews) bu adresle oluşturun, böylece kodu
+her sürümde değiştirmeniz gerekmez. Ön sürümler (`-` içeren etiketler, taslaklar) "latest" sayılmaz.
