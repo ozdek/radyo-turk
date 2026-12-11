@@ -17,6 +17,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests (API parsing)
         run: ./gradlew :core:test --console=plain
+      - name: Release build (R8 shrinking, unsigned) - catches release-only breakage
+        run: ./gradlew :app:assembleRelease --console=plain
       - name: Debug APK
         run: ./gradlew :app:assembleDebug --console=plain
       - uses: actions/upload-artifact@v4

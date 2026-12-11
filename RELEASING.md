@@ -1,0 +1,34 @@
+# Sürüm yayınlama / Releasing
+
+Bir sürüm, `v` ile başlayan bir etiket (tag) atılınca `.github/workflows/release.yml` tarafından derlenir, imzalanır ve GitHub Releases'a konur.
+
+## Bir kez yapılacaklar (imza anahtarı)
+Anahtarı **kaybetmeyin ve paylaşmayın**: aynı anahtarla imzalanmayan bir APK, yüklü sürümün üzerine güncelleme olarak kurulmaz.
+
+```bash
+keytool -genkeypair -v -keystore dayi-radyo.jks -alias dayi-radyo -keyalg RSA -keysize 4096 -validity 36500
+base64 -w0 dayi-radyo.jks > dayi-radyo.jks.b64
+```
+
+GitHub'da repo → Settings → Secrets and variables → Actions → New repository secret ile şu dört sırrı ekleyin:
+
+| Sır | Değer |
+|---|---|
+| `KEYSTORE_BASE64` | `dayi-radyo.jks.b64` dosyasının içeriği |
+| `KEYSTORE_PASSWORD` | anahtar deposu şifresi |
+| `KEY_ALIAS` | `dayi-radyo` |
+| `KEY_PASSWORD` | anahtar şifresi |
+
+Anahtar dosyasını ve şifrelerini güvenli bir yerde (parola yöneticisi) yedekleyin. Depoya **eklemeyin** (`.gitignore` zaten `*.jks` dosyalarını dışarıda tutar).
+
+## Her sürümde
+1. `app/build.gradle.kts` içinde `versionName` ve `versionCode` değerlerini artırın (`versionCode` her sürümde büyümeli).
+2. `CHANGELOG.md` dosyasına `## <sürüm> — <tarih>` başlığıyla bir bölüm ekleyin; sürüm notları buradan alınır.
+3. `main`'e birleştirin, sonra etiketi atın:
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+İş akışı etiketin `versionName` ile aynı olduğunu denetler, testleri çalıştırır, imzalı APK'yı derler, imzayı doğrular ve
+`dayi-radyo-<sürüm>.apk` ile SHA-256 dosyasını yeni bir GitHub Release'e koyar.

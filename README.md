@@ -39,3 +39,7 @@ APK: `app/build/outputs/apk/debug/`. GitHub Actions her push'ta derler ve APK'y�
 
 ## Gizlilik
 Radio Browser'a yalnızca arama sözcüğü, ülke kodu ve çalınan istasyonun kimliği gider. Cihaz veya kullanıcı bilgisi gönderilmez.
+
+## Lisans / Licence
+GPL-3.0 — bkz. [LICENSE](LICENSE) ve [NOTICE](NOTICE). Gizlilik: [PRIVACY.md](PRIVACY.md). Sürüm yayınlama: [RELEASING.md](RELEASING.md).
+Radyo istasyonlarının yayınları sahiplerine aittir; uygulama yalnızca radio-browser.info dizinindeki istasyonları çalar.

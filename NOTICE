@@ -1,0 +1,14 @@
+Dayı Radyo
+Copyright (C) 2026 ozdek (https://github.com/ozdek) and contributors
+Licensed under the GNU General Public License, version 3 (see LICENSE).
+
+The station directory is the community database at https://www.radio-browser.info/ (radio-browser.info); Dayı Radyo
+only asks it for stations. The radio stations themselves, and what they broadcast, belong to their owners.
+
+This product includes software developed by third parties:
+
+- AndroidX (Media3/ExoPlayer, Compose, Lifecycle, Activity, Core) — Apache License 2.0 — The Android Open Source Project
+- OkHttp, Okio, Moshi — Apache License 2.0 — Square, Inc.
+- Coil — Apache License 2.0 — Coil Contributors
+- Kotlin standard library and kotlinx.coroutines — Apache License 2.0 — JetBrains s.r.o.
+- Guava — Apache License 2.0 — Google LLC
