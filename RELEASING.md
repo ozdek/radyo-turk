@@ -3,6 +3,16 @@
 Bir sürüm, `v` ile başlayan bir etiket (tag) atılınca `.github/workflows/release.yml` tarafından derlenir, imzalanır ve GitHub Releases'a konur.
 
 ## Bir kez yapılacaklar (imza anahtarı)
+**Kısa yol:** kendi bilgisayarınızda (JDK, `gh auth login` yapılmış GitHub CLI ve openssl ile) depoda şunu çalıştırın;
+anahtarı üretir, şifreleri `~/dayi-radyo-signing/` altına yazar ve aşağıdaki 4 sırrı ekler:
+
+```bash
+./scripts/setup-signing.sh
+```
+
+Sonra `~/dayi-radyo-signing/` klasörünü yedekleyin. Aşağıdaki elle yöntem aynı işi adım adım yapar.
+
+### Elle
 Anahtarı **kaybetmeyin ve paylaşmayın**: aynı anahtarla imzalanmayan bir APK, yüklü sürümün üzerine güncelleme olarak kurulmaz.
 
 ```bash
