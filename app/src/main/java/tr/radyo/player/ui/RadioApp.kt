@@ -1,0 +1,304 @@
+package tr.radyo.player.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import kotlinx.coroutines.delay
+import tr.radyo.core.Countries
+import tr.radyo.core.RadioStation
+import tr.radyo.player.MainViewModel
+
+internal val Red = Color(0xFFE9702E)
+
+internal val Scheme = darkColorScheme(
+    primary = Red,
+    onPrimary = Color.White,
+    background = Color(0xFF14212B),
+    surface = Color(0xFF1D2F3D),
+    surfaceVariant = Color(0xFF27404F),
+    onSurface = Color(0xFFEDEDED),
+)
+
+internal val TAGS = listOf("pop", "haber", "türkü", "arabesk", "rock", "klasik", "slow", "dini", "spor", "jazz")
+internal val SLEEP_MINUTES = listOf(15, 30, 45, 60, 90)
+
+@Composable
+fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
+    MaterialTheme(colorScheme = Scheme) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            if (tv) TvApp(vm) else PhoneApp(vm)
+        }
+    }
+}
+
+@Composable
+private fun PhoneApp(vm: MainViewModel) {
+    run {
+        run {
+            var tab by remember { mutableStateOf(0) }
+            val play by vm.play.collectAsStateWithLifecycle()
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                bottomBar = {
+                    Column {
+                        if (play.station != null) NowPlaying(vm)
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                            NavigationBarItem(
+                                selected = tab == 0, onClick = { tab = 0 },
+                                icon = { Icon(Icons.Filled.Radio, null) }, label = { Text("İstasyonlar") },
+                            )
+                            NavigationBarItem(
+                                selected = tab == 1, onClick = { tab = 1 },
+                                icon = { Icon(Icons.Filled.Favorite, null) }, label = { Text("Favoriler") },
+                            )
+                        }
+                    }
+                },
+            ) { pad ->
+                Box(Modifier.padding(pad).fillMaxSize()) {
+                    if (tab == 0) Directory(vm) else Favorites(vm)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Directory(vm: MainViewModel) {
+    val state by vm.list.collectAsStateWithLifecycle()
+    val country by vm.country.collectAsStateWithLifecycle()
+    val query by vm.query.collectAsStateWithLifecycle()
+    val tag by vm.tag.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+
+    // Near the bottom of the list: the next page.
+    LaunchedEffect(listState, state.stations.size) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+            .collect { last -> if (last >= state.stations.size - 6) vm.loadMore() }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Text(
+            "Dayı Radyo", style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
+        )
+        OutlinedTextField(
+            value = query, onValueChange = vm::setQuery, singleLine = true,
+            placeholder = { Text("İstasyon ara") },
+            leadingIcon = { Icon(Icons.Filled.Search, null) },
+            trailingIcon = { if (query.isNotEmpty()) IconButton({ vm.setQuery("") }) { Icon(Icons.Filled.Close, "Temizle") } },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item { CountryDropdown(country, vm::setCountry) }
+            items(TAGS) { t -> FilterChip(tag == t, { vm.setTag(t) }, label = { Text(t) }) }
+        }
+        Box(Modifier.fillMaxSize()) {
+            LazyColumn(state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
+                items(state.stations, key = { it.uuid }) { s -> StationRow(vm, s) }
+                if (state.loading && state.stations.isNotEmpty()) {
+                    item { Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) } }
+                }
+            }
+            when {
+                state.loading && state.stations.isEmpty() ->
+                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                state.error && state.stations.isEmpty() -> Column(
+                    Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text("İstasyonlar alınamadı. İnternet bağlantınızı kontrol edin.")
+                    Spacer(Modifier.size(12.dp))
+                    Button(vm::retry) { Text("Tekrar dene") }
+                }
+                !state.loading && !state.error && state.stations.isEmpty() ->
+                    Text("İstasyon bulunamadı.", Modifier.align(Alignment.Center))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Favorites(vm: MainViewModel) {
+    val favs by vm.favorites.items.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxSize()) {
+        Text("Favoriler", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
+        if (favs.isEmpty()) {
+            Text("Henüz favori yok. Bir istasyonun yanındaki kalbe dokunun.", Modifier.padding(horizontal = 16.dp))
+        } else {
+            LazyColumn { items(favs, key = { it.uuid }) { s -> StationRow(vm, s) } }
+        }
+    }
+}
+
+@Composable
+private fun StationRow(vm: MainViewModel, s: RadioStation) {
+    val play by vm.play.collectAsStateWithLifecycle()
+    val favs by vm.favorites.items.collectAsStateWithLifecycle()
+    val isFav = favs.any { it.uuid == s.uuid }
+    val current = play.station?.uuid == s.uuid
+    Row(
+        Modifier.fillMaxWidth().clickable { vm.play(s) }.padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Logo(s, 48)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                s.name, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = if (current) Red else MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                listOf(s.codec.takeIf { it.isNotBlank() }, s.bitrate.takeIf { it > 0 }?.let { "$it kbps" }, s.tags.split(',').firstOrNull()?.takeIf { it.isNotBlank() })
+                    .filterNotNull().joinToString(" · "),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
+            )
+        }
+        IconButton({ vm.favorites.toggle(s) }) {
+            Icon(if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (isFav) "Favoriden çıkar" else "Favoriye ekle", tint = if (isFav) Red else Color(0xFFAAAAAA))
+        }
+    }
+}
+
+@Composable
+internal fun Logo(s: RadioStation, size: Int) {
+    val shape = RoundedCornerShape(8.dp)
+    Box(Modifier.size(size.dp).clip(shape), contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.Radio, null, tint = Color(0xFF777777))
+        if (s.logo != null) AsyncImage(s.logo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
+}
+
+@Composable
+private fun NowPlaying(vm: MainViewModel) {
+    val play by vm.play.collectAsStateWithLifecycle()
+    val sleepAt by vm.sleepAt.collectAsStateWithLifecycle()
+    val station = play.station ?: return
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var menu by remember { mutableStateOf(false) }
+    LaunchedEffect(sleepAt) { while (sleepAt > System.currentTimeMillis()) { now = System.currentTimeMillis(); delay(1000) } }
+    val left = if (sleepAt > now) ((sleepAt - now) / 60_000 + 1).toInt() else 0
+
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Logo(station, 44)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(play.song ?: station.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    when {
+                        play.buffering -> "Bağlanıyor…"
+                        play.song != null -> station.name
+                        play.playing -> "Canlı yayın"
+                        else -> "Duraklatıldı"
+                    } + if (left > 0) " · $left dk sonra kapanır" else "",
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
+                )
+            }
+            Box {
+                IconButton({ menu = true }) { Icon(Icons.Filled.Bedtime, "Uyku zamanlayıcısı", tint = if (left > 0) Red else Color.White) }
+                DropdownMenu(menu, { menu = false }) {
+                    SLEEP_MINUTES.forEach { m -> DropdownMenuItem({ Text("$m dakika") }, { vm.setSleep(m); menu = false }) }
+                    if (left > 0) DropdownMenuItem({ Text("Kapat") }, { vm.setSleep(0); menu = false })
+                }
+            }
+            IconButton(vm::togglePlay) {
+                if (play.buffering) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                else Icon(if (play.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (play.playing) "Duraklat" else "Çal")
+            }
+            IconButton(vm::stop) { Icon(Icons.Filled.Stop, "Durdur") }
+        }
+    }
+}
+
+/** The country list as a menu (every country, Turkey, then the rest alphabetically); the pick is [selected]. */
+@Composable
+internal fun CountryMenu(expanded: Boolean, onDismiss: () -> Unit, selected: String, onPick: (String) -> Unit) {
+    val menu = remember { Countries.menu() }
+    DropdownMenu(expanded, onDismiss, modifier = Modifier.heightIn(max = 420.dp)) {
+        menu.forEach { c ->
+            DropdownMenuItem(
+                text = { Text(c.name, color = if (c.code == selected) Red else Color.Unspecified) },
+                onClick = { onPick(c.code); onDismiss() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CountryDropdown(country: String, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = country.isNotEmpty(), onClick = { open = true },
+            label = { Text(Countries.name(country)) },
+            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, "Ülke seç") },
+        )
+        CountryMenu(open, { open = false }, country, onPick)
+    }
+}
