@@ -14,6 +14,12 @@ A small Android internet-radio player for Turkish stations (radio-browser.info A
 - Bağlantı koparsa otomatik yeniden bağlanma (5 deneme)
 - Dinleme sayısı için `/json/url/{uuid}` çağrısı (Radio Browser'ın istediği şekilde)
 
+## Cihazlar
+- **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler, mini oynatıcı).
+- **Android TV / Fire TV:** kumanda ile gezilen ayrı arayüz (sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner). Cihaz türü otomatik seçilir; TV ana ekranında Dayı Player logosu ve banner'ı ile görünür.
+- Kumandanın oynat/duraklat tuşu medya oturumu üzerinden çalışır.
+- Android Auto ve Wear OS desteklenmez.
+
 ## Yapı
 | Modül | İçerik |
 |---|---|
