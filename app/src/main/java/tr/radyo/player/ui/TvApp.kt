@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -96,25 +97,29 @@ fun TvApp(vm: MainViewModel) {
     val query by vm.query.collectAsStateWithLifecycle()
     val tag by vm.tag.collectAsStateWithLifecycle()
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
+    val vmShown by vm.shown.collectAsStateWithLifecycle()
+    val manual by vm.hidden.manual.collectAsStateWithLifecycle()
     var showFavorites by remember { mutableStateOf(false) }
+    var showHidden by remember { mutableStateOf(false) }
+    val inDirectory = !showFavorites && !showHidden
     var searching by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val first = remember { FocusRequester() }
     var focusedOnce by remember { mutableStateOf(false) }
 
-    val shown = if (showFavorites) favs else state.stations
+    val rows = if (showFavorites) favs else vmShown.visible
 
     // The first time stations arrive the list gets the focus, so OK starts a station straight away.
-    LaunchedEffect(shown.isNotEmpty()) {
-        if (shown.isNotEmpty() && !focusedOnce) {
+    LaunchedEffect(rows.isNotEmpty()) {
+        if (rows.isNotEmpty() && !focusedOnce) {
             focusedOnce = true
             runCatching { first.requestFocus() }
         }
     }
-    LaunchedEffect(listState, state.stations.size, showFavorites) {
-        if (showFavorites) return@LaunchedEffect
+    LaunchedEffect(listState, vmShown.visible.size, state.stations.size, showFavorites, showHidden) {
+        if (!inDirectory) return@LaunchedEffect
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-            .collect { last -> if (last >= state.stations.size - 6) vm.loadMore() }
+            .collect { last -> if (last >= vmShown.visible.size - 6) vm.loadMore() }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -125,22 +130,27 @@ fun TvApp(vm: MainViewModel) {
                 item {
                     var open by remember { mutableStateOf(false) }
                     Box(Modifier.fillMaxWidth()) {
-                        TvButton({ open = true }, Modifier.fillMaxWidth(), selected = !showFavorites) {
+                        TvButton({ open = true }, Modifier.fillMaxWidth(), selected = inDirectory) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(Countries.name(country), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 Icon(Icons.Filled.ArrowDropDown, "Ülke seç", modifier = Modifier.size(28.dp))
                             }
                         }
-                        CountryMenu(open, { open = false }, country) { showFavorites = false; vm.setCountry(it) }
+                        CountryMenu(open, { open = false }, country) { showFavorites = false; showHidden = false; vm.setCountry(it) }
                     }
                 }
                 item {
-                    TvButton({ showFavorites = true }, Modifier.fillMaxWidth(), selected = showFavorites) {
+                    TvButton({ showFavorites = true; showHidden = false }, Modifier.fillMaxWidth(), selected = showFavorites) {
                         Text("Favoriler (${favs.size})", fontSize = 20.sp)
                     }
                 }
                 item {
-                    TvButton({ showFavorites = false; searching = !searching }, Modifier.fillMaxWidth(), selected = searching || query.isNotEmpty()) {
+                    TvButton({ showHidden = true; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showHidden) {
+                        Text("Gizlenenler (${manual.size + vmShown.duplicates.size})", fontSize = 20.sp)
+                    }
+                }
+                item {
+                    TvButton({ showFavorites = false; showHidden = false; searching = !searching }, Modifier.fillMaxWidth(), selected = searching || query.isNotEmpty()) {
                         Text(if (query.isNotEmpty()) "Ara: $query" else "Ara", fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -153,7 +163,7 @@ fun TvApp(vm: MainViewModel) {
                 }
                 item { Text("Türler", color = Muted, modifier = Modifier.padding(top = 12.dp, start = 16.dp)) }
                 items(TAGS) { t ->
-                    TvButton({ showFavorites = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = !showFavorites && tag == t) {
+                    TvButton({ showFavorites = false; showHidden = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = inDirectory && tag == t) {
                         Text(t, fontSize = 18.sp)
                     }
                 }
@@ -161,25 +171,25 @@ fun TvApp(vm: MainViewModel) {
             Spacer(Modifier.width(24.dp))
 
             // ---- Stations ----
-            Box(Modifier.weight(1f).fillMaxHeight()) {
+            if (showHidden) TvHidden(vm, Modifier.weight(1f).fillMaxHeight()) else Box(Modifier.weight(1f).fillMaxHeight()) {
                 LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(shown, key = { it.uuid }) { s ->
-                        TvStationRow(vm, s, isFav = favs.any { it.uuid == s.uuid }, requester = if (s.uuid == shown.first().uuid) first else null)
+                    items(rows, key = { it.uuid }) { s ->
+                        TvStationRow(vm, s, isFav = favs.any { it.uuid == s.uuid }, canHide = inDirectory, requester = if (s.uuid == rows.first().uuid) first else null)
                     }
-                    if (!showFavorites && state.loading && state.stations.isNotEmpty()) {
+                    if (inDirectory && state.loading && state.stations.isNotEmpty()) {
                         item { Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(32.dp)) } }
                     }
                 }
                 when {
                     showFavorites && favs.isEmpty() ->
                         Text("Henüz favori yok. Bir istasyonun yanındaki kalbe gelip OK'a basın.", Modifier.align(Alignment.Center), fontSize = 20.sp)
-                    !showFavorites && state.loading && state.stations.isEmpty() ->
+                    inDirectory && state.loading && state.stations.isEmpty() ->
                         CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    !showFavorites && state.error && state.stations.isEmpty() -> TvButton(vm::retry, Modifier.align(Alignment.Center)) {
+                    inDirectory && state.error && state.stations.isEmpty() -> TvButton(vm::retry, Modifier.align(Alignment.Center)) {
                         Text("İstasyonlar alınamadı. Tekrar denemek için OK'a basın.", fontSize = 20.sp)
                     }
-                    !showFavorites && !state.loading && !state.error && state.stations.isEmpty() ->
-                        Text("İstasyon bulunamadı.", Modifier.align(Alignment.Center), fontSize = 20.sp)
+                    inDirectory && !state.loading && !state.error && vmShown.visible.isEmpty() ->
+                        Text(if (state.stations.isEmpty()) "İstasyon bulunamadı." else "Bu listedeki her istasyon gizli. Soldaki Gizlenenler'den geri getirebilirsiniz.", Modifier.align(Alignment.Center), fontSize = 20.sp)
                 }
             }
         }
@@ -188,7 +198,7 @@ fun TvApp(vm: MainViewModel) {
 }
 
 @Composable
-private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, requester: FocusRequester?) {
+private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, canHide: Boolean, requester: FocusRequester?) {
     val play by vm.play.collectAsStateWithLifecycle()
     val current = play.station?.uuid == s.uuid
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -213,6 +223,48 @@ private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, req
                 tint = if (isFav) Red else Muted, modifier = Modifier.size(28.dp),
             )
         }
+        if (canHide) {
+            Spacer(Modifier.width(8.dp))
+            TvButton({ vm.hidden.hide(s) }) {
+                Icon(Icons.Filled.VisibilityOff, "Bu radyoyu gizle", tint = Muted, modifier = Modifier.size(28.dp))
+            }
+        }
+    }
+}
+
+/** The hidden stations on the TV: the automatic switch, those hidden by hand and the copies, each with "Göster". */
+@Composable
+private fun TvHidden(vm: MainViewModel, modifier: Modifier) {
+    val manual by vm.hidden.manual.collectAsStateWithLifecycle()
+    val auto by vm.hidden.auto.collectAsStateWithLifecycle()
+    val shown by vm.shown.collectAsStateWithLifecycle()
+    LazyColumn(modifier, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        item {
+            TvButton({ vm.hidden.setAuto(!auto) }, Modifier.fillMaxWidth()) {
+                Text("Aynı radyoyu iki kez gösterme: " + if (auto) "Açık" else "Kapalı", fontSize = 20.sp)
+            }
+        }
+        item { Text("Gizlediklerim (${manual.size})", color = Red, fontSize = 20.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
+        if (manual.isEmpty()) item { Text("Henüz gizlediğiniz bir radyo yok. Listede bir radyonun yanındaki göz simgesine OK ile basın.", color = Muted, fontSize = 16.sp, modifier = Modifier.padding(start = 16.dp)) }
+        items(manual, key = { "m:" + it.uuid }) { s -> TvHiddenRow(vm, s) { vm.hidden.unhide(s.uuid) } }
+        item { Text("Otomatik gizlenen kopyalar (${shown.duplicates.size})", color = Red, fontSize = 20.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
+        item { Text(if (auto) "Şu anki listede ikinci kez geçen radyolar." else "Otomatik gizleme kapalı.", color = Muted, fontSize = 16.sp, modifier = Modifier.padding(start = 16.dp)) }
+        items(shown.duplicates, key = { "d:" + it.uuid }) { s -> TvHiddenRow(vm, s) { vm.hidden.forceShow(s.uuid) } }
+    }
+}
+
+@Composable
+private fun TvHiddenRow(vm: MainViewModel, s: RadioStation, onShow: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TvButton({ vm.play(s) }, Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Logo(s, 44)
+                Spacer(Modifier.width(16.dp))
+                Text(s.name, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        TvButton(onShow) { Text("Göster", fontSize = 18.sp) }
     }
 }
 

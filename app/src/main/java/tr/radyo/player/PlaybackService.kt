@@ -12,6 +12,7 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.common.MediaItem
+import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaLibraryService.LibraryParams
@@ -31,6 +32,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import tr.radyo.core.RadioStation
 import tr.radyo.player.data.Favorites
+import tr.radyo.player.data.HiddenStations
 import tr.radyo.player.data.RadioApi
 import tr.radyo.player.ui.TAGS
 import java.util.concurrent.ConcurrentHashMap
@@ -86,7 +88,17 @@ class PlaybackService : MediaLibraryService() {
                 }, 2000L * retries)
             }
         })
-        session = MediaLibrarySession.Builder(this, player, Callback()).build()
+        session = MediaLibrarySession.Builder(this, player, Callback()).build().also { s ->
+            // Next to play/pause in the notification, on the lock screen and in the car: a Stop button.
+            s.setMediaButtonPreferences(
+                ImmutableList.of(
+                    CommandButton.Builder(CommandButton.ICON_STOP)
+                        .setDisplayName("Durdur")
+                        .setSessionCommand(SessionCommand(ACTION_STOP, Bundle.EMPTY))
+                        .build(),
+                ),
+            )
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -105,7 +117,7 @@ class PlaybackService : MediaLibraryService() {
     private fun remember(s: RadioStation): MediaItem { known[s.uuid] = s; return StationItems.browse(s) }
 
     private suspend fun topStations(tag: String): List<MediaItem> =
-        api.search(tr.radyo.core.Countries.DEFAULT, "", tag, 0).getOrThrow().map { remember(it) }
+        HiddenStations(this).visible(api.search(tr.radyo.core.Countries.DEFAULT, "", tag, 0).getOrThrow()).map { remember(it) }
 
     private suspend fun station(uuid: String): RadioStation? =
         known[uuid] ?: Favorites(this).items.value.firstOrNull { it.uuid == uuid } ?: api.byUuid(uuid)?.also { known[uuid] = it }
@@ -114,6 +126,15 @@ class PlaybackService : MediaLibraryService() {
     private suspend fun firstMatch(query: String): RadioStation? =
         (api.search(tr.radyo.core.Countries.DEFAULT, query, "", 0).getOrNull()?.firstOrNull()
             ?: api.search("", query, "", 0).getOrNull()?.firstOrNull())?.also { known[it.uuid] = it }
+
+    /** Stop: the sound ends, the station is forgotten and the notification goes away. */
+    private fun stopPlayback() {
+        setSleep(0)
+        session?.player?.run {
+            stop()
+            clearMediaItems()
+        }
+    }
 
     private fun setSleep(minutes: Int) {
         handler.removeCallbacks(sleepNow)
@@ -124,6 +145,7 @@ class PlaybackService : MediaLibraryService() {
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
                 .add(SessionCommand(ACTION_SLEEP, Bundle.EMPTY))
+                .add(SessionCommand(ACTION_STOP, Bundle.EMPTY))
                 .build()
             return MediaSession.ConnectionResult.accept(commands, MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS)
         }
@@ -205,12 +227,17 @@ class PlaybackService : MediaLibraryService() {
                 setSleep(args.getInt(KEY_MINUTES, 0))
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
+            if (customCommand.customAction == ACTION_STOP) {
+                stopPlayback()
+                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
             return super.onCustomCommand(session, controller, customCommand, args)
         }
     }
 
     companion object {
         const val ACTION_SLEEP = "tr.radyo.player.SLEEP"
+        const val ACTION_STOP = "tr.radyo.player.STOP"
         const val KEY_MINUTES = "minutes"
         private const val MAX_RETRIES = 5
     }

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -41,6 +42,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -111,12 +114,16 @@ private fun PhoneApp(vm: MainViewModel) {
                                 selected = tab == 1, onClick = { tab = 1 },
                                 icon = { Icon(Icons.Filled.Favorite, null) }, label = { Text("Favoriler") },
                             )
+                            NavigationBarItem(
+                                selected = tab == 2, onClick = { tab = 2 },
+                                icon = { Icon(Icons.Filled.VisibilityOff, null) }, label = { Text("Gizlenenler") },
+                            )
                         }
                     }
                 },
             ) { pad ->
                 Box(Modifier.padding(pad).fillMaxSize()) {
-                    if (tab == 0) Directory(vm) else Favorites(vm)
+                    when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); else -> HiddenScreen(vm) }
                 }
             }
         }
@@ -126,15 +133,16 @@ private fun PhoneApp(vm: MainViewModel) {
 @Composable
 private fun Directory(vm: MainViewModel) {
     val state by vm.list.collectAsStateWithLifecycle()
+    val shown by vm.shown.collectAsStateWithLifecycle()
     val country by vm.country.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
     val tag by vm.tag.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     // Near the bottom of the list: the next page.
-    LaunchedEffect(listState, state.stations.size) {
+    LaunchedEffect(listState, shown.visible.size, state.stations.size) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-            .collect { last -> if (last >= state.stations.size - 6) vm.loadMore() }
+            .collect { last -> if (last >= shown.visible.size - 6) vm.loadMore() }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -159,7 +167,7 @@ private fun Directory(vm: MainViewModel) {
         }
         Box(Modifier.fillMaxSize()) {
             LazyColumn(state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
-                items(state.stations, key = { it.uuid }) { s -> StationRow(vm, s) }
+                items(shown.visible, key = { it.uuid }) { s -> StationRow(vm, s, canHide = true) }
                 if (state.loading && state.stations.isNotEmpty()) {
                     item { Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) } }
                 }
@@ -174,8 +182,8 @@ private fun Directory(vm: MainViewModel) {
                     Spacer(Modifier.size(12.dp))
                     Button(vm::retry) { Text("Tekrar dene") }
                 }
-                !state.loading && !state.error && state.stations.isEmpty() ->
-                    Text("İstasyon bulunamadı.", Modifier.align(Alignment.Center))
+                !state.loading && !state.error && shown.visible.isEmpty() ->
+                    Text(if (state.stations.isEmpty()) "İstasyon bulunamadı." else "Bu listedeki her istasyon gizli. Gizlenenler sekmesinden geri getirebilirsiniz.", Modifier.align(Alignment.Center).padding(24.dp))
             }
         }
     }
@@ -195,7 +203,7 @@ private fun Favorites(vm: MainViewModel) {
 }
 
 @Composable
-private fun StationRow(vm: MainViewModel, s: RadioStation) {
+private fun StationRow(vm: MainViewModel, s: RadioStation, canHide: Boolean = false) {
     val play by vm.play.collectAsStateWithLifecycle()
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val isFav = favs.any { it.uuid == s.uuid }
@@ -221,6 +229,68 @@ private fun StationRow(vm: MainViewModel, s: RadioStation) {
         IconButton({ vm.favorites.toggle(s) }) {
             Icon(if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (isFav) "Favoriden çıkar" else "Favoriye ekle", tint = if (isFav) Red else Color(0xFFAAAAAA))
         }
+        if (canHide) IconButton({ vm.hidden.hide(s) }) {
+            Icon(Icons.Filled.VisibilityOff, "Bu radyoyu gizle", tint = Color(0xFFAAAAAA))
+        }
+    }
+}
+
+/** The hidden stations: those hidden by hand and the copies hidden automatically, each with a way to bring it back. */
+@Composable
+private fun HiddenScreen(vm: MainViewModel) {
+    val manual by vm.hidden.manual.collectAsStateWithLifecycle()
+    val auto by vm.hidden.auto.collectAsStateWithLifecycle()
+    val shown by vm.shown.collectAsStateWithLifecycle()
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+        item { Text("Gizlenenler", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp)) }
+        item {
+            Row(
+                Modifier.fillMaxWidth().clickable { vm.hidden.setAuto(!auto) }.padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Aynı radyoyu iki kez gösterme")
+                    Text(
+                        "Aynı ada ya da aynı yayın adresine sahip kopyalar otomatik gizlenir.",
+                        style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
+                    )
+                }
+                Switch(auto, { vm.hidden.setAuto(it) })
+            }
+        }
+        item { SectionTitle("Gizlediklerim (${manual.size})") }
+        if (manual.isEmpty()) item { Hint("Henüz gizlediğiniz bir radyo yok. Listede bir radyonun yanındaki göz simgesine dokunun.") }
+        items(manual, key = { "m:" + it.uuid }) { s -> HiddenRow(vm, s, "Göster") { vm.hidden.unhide(s.uuid) } }
+        item { SectionTitle("Otomatik gizlenen kopyalar (${shown.duplicates.size})") }
+        item { Hint(if (auto) "Şu anki listede ikinci kez geçen radyolar. Bir kopyayı geri getirmek için Göster'e dokunun." else "Otomatik gizleme kapalı.") }
+        items(shown.duplicates, key = { "d:" + it.uuid }) { s -> HiddenRow(vm, s, "Göster") { vm.hidden.forceShow(s.uuid) } }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) =
+    Text(text, style = MaterialTheme.typography.titleMedium, color = Red, modifier = Modifier.padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 4.dp))
+
+@Composable
+private fun Hint(text: String) =
+    Text(text, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+
+@Composable
+private fun HiddenRow(vm: MainViewModel, s: RadioStation, action: String, onAction: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { vm.play(s) }.padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Logo(s, 40)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                listOf(s.codec.takeIf { it.isNotBlank() }, s.bitrate.takeIf { it > 0 }?.let { "$it kbps" }).filterNotNull().joinToString(" · "),
+                maxLines = 1, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
+            )
+        }
+        TextButton(onAction) { Text(action) }
     }
 }
 
