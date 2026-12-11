@@ -3,12 +3,9 @@ package tr.radyo.player
 import android.app.Application
 import android.content.ComponentName
 import android.os.Bundle
-import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
@@ -114,31 +111,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun publish(p: Player) {
-        val meta = p.mediaMetadata
-        val title = meta.title?.toString()
-        _play.value = _play.value.copy(
+        val title = p.mediaMetadata.title?.toString()
+        val item = p.currentMediaItem
+        _play.value = PlayState(
             playing = p.isPlaying,
             buffering = p.playbackState == Player.STATE_BUFFERING,
             song = title?.takeIf { it.isNotBlank() && it != LIVE },
-            // The service may already be playing a station from before (the app was closed and opened again).
-            station = _play.value.station ?: p.currentMediaItem?.mediaId?.let { id ->
-                (_list.value.stations + favorites.items.value).firstOrNull { it.uuid == id }
-            },
+            // Nothing loaded: nothing playing. Otherwise the station of the current item, which may have been
+            // started elsewhere (the car's screen, or before the app was closed and opened again).
+            station = item?.let { stationOf(it) },
+        )
+    }
+
+    private fun stationOf(item: MediaItem): RadioStation? {
+        val id = item.mediaId.takeIf { it.isNotBlank() } ?: return null
+        _play.value.station?.takeIf { it.uuid == id }?.let { return it }
+        (_list.value.stations + favorites.items.value).firstOrNull { it.uuid == id }?.let { return it }
+        val m = item.mediaMetadata
+        return RadioStation(
+            id, (m.station ?: m.artist ?: "").toString(), item.localConfiguration?.uri?.toString().orEmpty(),
+            m.artworkUri?.toString(), "", "", "", 0, 0,
         )
     }
 
     fun play(s: RadioStation) {
         val c = controller ?: return
-        val item = MediaItem.Builder()
-            .setMediaId(s.uuid)
-            .setUri(s.url)
-            .apply { if (s.hls) setMimeType(MimeTypes.APPLICATION_M3U8) }
-            .setMediaMetadata(
-                // Title is replaced by the song once the station sends it; the artist line keeps the station's name.
-                MediaMetadata.Builder().setTitle(LIVE).setArtist(s.name).setStation(s.name)
-                    .setArtworkUri(s.logo?.toUri()).setIsPlayable(true).build(),
-            )
-            .build()
+        val item = StationItems.play(s)
         _play.value = PlayState(station = s, buffering = true)
         c.setMediaItem(item)
         c.prepare()
@@ -170,5 +168,4 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         controller = null
     }
 
-    private companion object { const val LIVE = "Canlı yayın" }
 }
