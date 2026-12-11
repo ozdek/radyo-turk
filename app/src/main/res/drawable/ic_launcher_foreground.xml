@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- A simple radio: body, speaker and antenna, inside the 66dp safe zone. -->
+    <path android:fillColor="#FFFFFF" android:pathData="M30,44h48a4,4 0 0 1 4,4v24a4,4 0 0 1 -4,4H30a4,4 0 0 1 -4,-4V48a4,4 0 0 1 4,-4z" />
+    <path android:fillColor="#C62828" android:pathData="M40,60m-9,0a9,9 0 1,0 18,0a9,9 0 1,0 -18,0" />
+    <path android:fillColor="#C62828" android:pathData="M60,52h14v3H60z M60,59h14v3H60z M60,66h14v3H60z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M38,44L68,30" />
+</vector>
