@@ -56,11 +56,15 @@ jobs:
           OUT="dayi-radyo-${GITHUB_REF_NAME}.apk"
           cp "$APK" "$OUT"
           sha256sum "$OUT" > "$OUT.sha256"
+          # The same APK under a name without the version, so .../releases/latest/download/dayi-radyo.apk is a link
+          # that never changes (Downloader codes, the README, Telegram posts).
+          cp "$APK" dayi-radyo.apk
+          sha256sum dayi-radyo.apk > dayi-radyo.apk.sha256
           echo "OUT=$OUT" >> "$GITHUB_ENV"
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$OUT" "$OUT.sha256" \
+          gh release create "$GITHUB_REF_NAME" "$OUT" "$OUT.sha256" dayi-radyo.apk dayi-radyo.apk.sha256 \
             --title "Dayı Radyo ${GITHUB_REF_NAME#v}" --notes-file notes.md

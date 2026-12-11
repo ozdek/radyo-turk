@@ -40,7 +40,7 @@ Android 8.0+ (minSdk 26). Birçok istasyon düz `http` yayını yaptığı için
 ./gradlew :core:test
 ./gradlew :app:assembleDebug
 ```
-APK: `app/build/outputs/apk/debug/`. GitHub Actions her push'ta derler ve APK'yı artifact olarak yükler.
+APK: `app/build/outputs/apk/debug/`. Yayınlanmış son sürüm: <https://github.com/ozdek/radyo-turk/releases/latest/download/dayi-radyo.apk>. GitHub Actions her push'ta derler ve APK'yı artifact olarak yükler.
 
 ## Gizlilik
 Radio Browser'a yalnızca arama sözcüğü, ülke kodu ve çalınan istasyonun kimliği gider. Cihaz veya kullanıcı bilgisi gönderilmez.
