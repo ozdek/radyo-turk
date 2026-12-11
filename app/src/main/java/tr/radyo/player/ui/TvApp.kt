@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import tr.radyo.core.Countries
 import tr.radyo.core.RadioStation
 import tr.radyo.player.MainViewModel
 
@@ -121,13 +123,15 @@ fun TvApp(vm: MainViewModel) {
             LazyColumn(Modifier.width(260.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 item { Text("Dayı Radyo", fontSize = 28.sp, modifier = Modifier.padding(bottom = 12.dp)) }
                 item {
-                    TvButton({ showFavorites = false; vm.setCountry("TR") }, Modifier.fillMaxWidth(), selected = !showFavorites && country == "TR") {
-                        Text("Türkiye", fontSize = 20.sp)
-                    }
-                }
-                item {
-                    TvButton({ showFavorites = false; vm.setCountry("") }, Modifier.fillMaxWidth(), selected = !showFavorites && country == "") {
-                        Text("Tüm dünya", fontSize = 20.sp)
+                    var open by remember { mutableStateOf(false) }
+                    Box(Modifier.fillMaxWidth()) {
+                        TvButton({ open = true }, Modifier.fillMaxWidth(), selected = !showFavorites) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(Countries.name(country), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                Icon(Icons.Filled.ArrowDropDown, "Ülke seç", modifier = Modifier.size(28.dp))
+                            }
+                        }
+                        CountryMenu(open, { open = false }, country) { showFavorites = false; vm.setCountry(it) }
                     }
                 }
                 item {

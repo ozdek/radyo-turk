@@ -9,7 +9,7 @@ A small Android internet-radio player for Turkish stations (radio-browser.info A
 
 ## Özellikler
 - Radio Browser API: en çok dinlenenden başlayarak, bozuk bağlantılar elenmiş (`order=clickcount&reverse=true&hidebroken=true&countrycode=TR`),
-  sayfalı liste, isim araması, etiket süzgeci (pop, haber, türkü…), "Tüm dünya" seçeneği
+  sayfalı liste, isim araması, etiket süzgeci (pop, haber, türkü…); ülke açılır menüden seçilir (varsayılan Türkiye, "Tüm dünya" dahil)
 - Arka planda çalma: Media3 `MediaSessionService` (foreground service); bildirim, kilit ekranı ve kulaklık/Bluetooth tuşlarıyla kontrol
 - Şarkı bilgisi (ICY metadata) ve istasyon logosu bildirimde
 - Favoriler (cihazda saklanır), uyku zamanlayıcısı (15–90 dk)

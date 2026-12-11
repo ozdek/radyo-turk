@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
@@ -62,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
+import tr.radyo.core.Countries
 import tr.radyo.core.RadioStation
 import tr.radyo.player.MainViewModel
 
@@ -151,8 +154,7 @@ private fun Directory(vm: MainViewModel) {
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { FilterChip(country == "TR", { vm.setCountry("TR") }, label = { Text("Türkiye") }) }
-            item { FilterChip(country == "", { vm.setCountry("") }, label = { Text("Tüm dünya") }) }
+            item { CountryDropdown(country, vm::setCountry) }
             items(TAGS) { t -> FilterChip(tag == t, { vm.setTag(t) }, label = { Text(t) }) }
         }
         Box(Modifier.fillMaxSize()) {
@@ -271,5 +273,32 @@ private fun NowPlaying(vm: MainViewModel) {
             }
             IconButton(vm::stop) { Icon(Icons.Filled.Stop, "Durdur") }
         }
+    }
+}
+
+/** The country list as a menu (every country, Turkey, then the rest alphabetically); the pick is [selected]. */
+@Composable
+internal fun CountryMenu(expanded: Boolean, onDismiss: () -> Unit, selected: String, onPick: (String) -> Unit) {
+    val menu = remember { Countries.menu() }
+    DropdownMenu(expanded, onDismiss, modifier = Modifier.heightIn(max = 420.dp)) {
+        menu.forEach { c ->
+            DropdownMenuItem(
+                text = { Text(c.name, color = if (c.code == selected) Red else Color.Unspecified) },
+                onClick = { onPick(c.code); onDismiss() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CountryDropdown(country: String, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = country.isNotEmpty(), onClick = { open = true },
+            label = { Text(Countries.name(country)) },
+            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, "Ülke seç") },
+        )
+        CountryMenu(open, { open = false }, country, onPick)
     }
 }

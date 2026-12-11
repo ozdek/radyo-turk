@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import tr.radyo.core.Countries
 import tr.radyo.core.RadioBrowser
 import tr.radyo.core.RadioStation
 import tr.radyo.player.data.Favorites
@@ -44,7 +45,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- Directory ----
     /** Two-letter country code, or empty for every country. Turkey first, as on radio-browser.info/search?countrycode=TR. */
-    val country = MutableStateFlow("TR")
+    val country = MutableStateFlow(Countries.DEFAULT)
     val query = MutableStateFlow("")
     val tag = MutableStateFlow("")
     private val _list = MutableStateFlow(ListState())
