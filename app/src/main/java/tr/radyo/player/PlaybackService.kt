@@ -39,7 +39,7 @@ class PlaybackService : MediaSessionService() {
             .readTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .build()
-        val dataSource = DefaultDataSource.Factory(this, OkHttpDataSource.Factory(http).setUserAgent("RadyoTurk/0.1"))
+        val dataSource = DefaultDataSource.Factory(this, OkHttpDataSource.Factory(http).setUserAgent("DayiRadyo/0.1"))
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource))
             .setAudioAttributes(

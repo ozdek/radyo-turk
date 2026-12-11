@@ -29,7 +29,7 @@ class RadioApi(
             try {
                 val req = Request.Builder().url(servers[idx] + path)
                     .header("Accept", "application/json")
-                    .header("User-Agent", "RadyoTurk/0.1")
+                    .header("User-Agent", "DayiRadyo/0.1")
                     .build()
                 http.newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) error("HTTP ${resp.code}")
