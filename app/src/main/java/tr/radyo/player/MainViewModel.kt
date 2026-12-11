@@ -13,12 +13,17 @@ import androidx.media3.session.SessionToken
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tr.radyo.core.Countries
+import tr.radyo.core.Dedupe
 import tr.radyo.core.RadioBrowser
 import tr.radyo.core.RadioStation
 import tr.radyo.player.data.Favorites
+import tr.radyo.player.data.HiddenStations
 import tr.radyo.player.data.RadioApi
 
 data class ListState(
@@ -26,6 +31,13 @@ data class ListState(
     val loading: Boolean = false,
     val endReached: Boolean = false,
     val error: Boolean = false,
+)
+
+/** The list as the listener sees it: without hidden stations and (when on) without a radio's second copy. */
+data class Shown(
+    val visible: List<RadioStation> = emptyList(),
+    /** Copies that were hidden automatically in the current list. */
+    val duplicates: List<RadioStation> = emptyList(),
 )
 
 data class PlayState(
@@ -48,6 +60,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _list = MutableStateFlow(ListState())
     val list: StateFlow<ListState> = _list
     private var loadJob: Job? = null
+
+    val hidden = HiddenStations(app)
+    val shown: StateFlow<Shown> = combine(list, hidden.manual, hidden.forced, hidden.auto) { l, manual, forced, auto ->
+        Dedupe.split(l.stations, manual.map { it.uuid }.toSet(), forced, auto).let { Shown(it.visible, it.duplicates) }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, Shown())
 
     init {
         reload()

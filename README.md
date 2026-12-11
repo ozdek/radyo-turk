@@ -12,6 +12,8 @@ A small Android internet-radio player for Turkish stations (radio-browser.info A
   sayfalı liste, isim araması, etiket süzgeci (pop, haber, türkü…); ülke açılır menüden seçilir (varsayılan Türkiye, "Tüm dünya" dahil)
 - Arka planda çalma: Media3 `MediaSessionService` (foreground service); bildirim, kilit ekranı ve kulaklık/Bluetooth tuşlarıyla kontrol
 - Şarkı bilgisi (ICY metadata) ve istasyon logosu bildirimde
+- Aynı radyo iki kez listelenmişse otomatik tek gösterilir; istemediğiniz radyoları göz simgesiyle gizleyebilir, **Gizlenenler** sayfasından geri getirebilirsiniz
+- Bildirimde ve kilit ekranında Duraklat ve Durdur düğmeleri
 - Favoriler (cihazda saklanır), uyku zamanlayıcısı (15–90 dk)
 - Bağlantı koparsa otomatik yeniden bağlanma (5 deneme)
 - Dinleme sayısı için `/json/url/{uuid}` çağrısı (Radio Browser'ın istediği şekilde)

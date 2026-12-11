@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 — 2026-12-11
+
+### Added
+- **Hide radios**: a radio the directory lists twice is shown once (same name or same stream; on by default), and any
+  radio can be hidden by hand with the eye icon. The new **Gizlenenler** page lists both kinds and brings any of them
+  back; the automatic hiding can be switched off there. Hidden radios are also left out of the car's lists.
+- **Stop button**: the media notification, the lock screen and the car now have a Stop button next to Pause.
+
 ## 1.1.0 — 2026-12-11
 
 ### Added
