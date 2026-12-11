@@ -1,5 +1,7 @@
 package tr.radyo.player
 
+import android.app.PendingIntent
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -88,7 +90,13 @@ class PlaybackService : MediaLibraryService() {
                 }, 2000L * retries)
             }
         })
-        session = MediaLibrarySession.Builder(this, player, Callback()).build().also { s ->
+        // Tapping the notification (or the lock-screen player) brings the running app back, not a second copy.
+        val openApp = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        session = MediaLibrarySession.Builder(this, player, Callback()).setSessionActivity(openApp).build().also { s ->
             // Next to play/pause in the notification, on the lock screen and in the car: a Stop button.
             s.setMediaButtonPreferences(
                 ImmutableList.of(

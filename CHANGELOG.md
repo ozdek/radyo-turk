@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 — 2026-12-11
+
+### Fixed
+- Tapping the media notification (or the lock-screen player) while the radio plays in the background now opens
+  the app. It did nothing before.
+
 ## 1.2.1 — 2026-12-11
 
 ### Changed
