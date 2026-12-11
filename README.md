@@ -1,0 +1,33 @@
+# Radyo Türk
+
+Türkiye'nin en çok dinlenen radyolarını [radio-browser.info](https://www.radio-browser.info/) dizininden listeleyen,
+**ekran kapalıyken ve uygulama kapalıyken de çalmaya devam eden** basit bir Android radyo çalar.
+
+A small Android internet-radio player for Turkish stations (radio-browser.info API) that keeps playing in the background.
+
+## Özellikler
+- Radio Browser API: en çok dinlenenden başlayarak, bozuk bağlantılar elenmiş (`order=clickcount&reverse=true&hidebroken=true&countrycode=TR`),
+  sayfalı liste, isim araması, etiket süzgeci (pop, haber, türkü…), "Tüm dünya" seçeneği
+- Arka planda çalma: Media3 `MediaSessionService` (foreground service); bildirim, kilit ekranı ve kulaklık/Bluetooth tuşlarıyla kontrol
+- Şarkı bilgisi (ICY metadata) ve istasyon logosu bildirimde
+- Favoriler (cihazda saklanır), uyku zamanlayıcısı (15–90 dk)
+- Bağlantı koparsa otomatik yeniden bağlanma (5 deneme)
+- Dinleme sayısı için `/json/url/{uuid}` çağrısı (Radio Browser'ın istediği şekilde)
+
+## Yapı
+| Modül | İçerik |
+|---|---|
+| `core` | Saf Kotlin: API yolları, JSON ayrıştırma, favori kodlama. JVM testleri var (`./gradlew :core:test`) |
+| `app` | Compose arayüz, `PlaybackService` (ExoPlayer + MediaSession), ağ ve favoriler |
+
+Android 8.0+ (minSdk 26). Birçok istasyon düz `http` yayını yaptığı için `usesCleartextTraffic` açık.
+
+## Derleme
+```bash
+./gradlew :core:test
+./gradlew :app:assembleDebug
+```
+APK: `app/build/outputs/apk/debug/`. GitHub Actions her push'ta derler ve APK'yı artifact olarak yükler.
+
+## Gizlilik
+Radio Browser'a yalnızca arama sözcüğü, ülke kodu ve çalınan istasyonun kimliği gider. Cihaz veya kullanıcı bilgisi gönderilmez.
