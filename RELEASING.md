@@ -34,10 +34,16 @@ Anahtar dosyasını ve şifrelerini güvenli bir yerde (parola yöneticisi) yede
 ## Her sürümde
 1. `app/build.gradle.kts` içinde `versionName` ve `versionCode` değerlerini artırın (`versionCode` her sürümde büyümeli).
 2. `CHANGELOG.md` dosyasına `## <sürüm> — <tarih>` başlığıyla bir bölüm ekleyin; sürüm notları buradan alınır.
-3. `main`'e birleştirin, sonra etiketi atın:
+3. `main`'e birleştirin, sonra yayınlayın. İki yol var:
+
+**Telefondan ya da tarayıcıdan (en kolayı):** repo → **Actions** → soldan **Release** → **Run workflow** → dal `main` →
+yeşil **Run workflow**. Sürüm `versionName`'den okunur, `v<sürüm>` etiketi `main`'in son commit'ine atılır ve yayınlanır.
+O etiket zaten varsa iş akışı durur (önce `versionName`'i artırın).
+
+**Terminalden:** etiketi GitHub'daki `main`'e atın:
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
+git fetch origin && git tag v1.0.0 origin/main && git push origin v1.0.0
 ```
 
 İş akışı etiketin `versionName` ile aynı olduğunu denetler, testleri çalıştırır, imzalı APK'yı derler, imzayı doğrular ve
