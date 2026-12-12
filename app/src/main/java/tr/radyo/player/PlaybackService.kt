@@ -2,6 +2,7 @@ package tr.radyo.player
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,7 +14,10 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -33,6 +37,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import tr.radyo.core.RadioStation
+import tr.radyo.core.StationCodec
 import tr.radyo.player.data.Favorites
 import tr.radyo.player.data.HiddenStations
 import tr.radyo.player.data.RadioApi
@@ -46,6 +51,7 @@ import java.util.concurrent.TimeUnit
  * play/pause in the notification, on the lock screen and on headset buttons. It also owns the sleep timer and
  * reconnects by itself when a stream drops.
  */
+@OptIn(UnstableApi::class)
 class PlaybackService : MediaLibraryService() {
 
     private var session: MediaLibrarySession? = null
@@ -122,6 +128,21 @@ class PlaybackService : MediaLibraryService() {
         super.onDestroy()
     }
 
+    private val lastPrefs get() = getSharedPreferences("playback", Context.MODE_PRIVATE)
+
+    /** The station being played, kept so the car can resume it after a restart. */
+    private fun saveLast(item: MediaItem) {
+        val uri = item.localConfiguration?.uri?.toString() ?: return
+        val m = item.mediaMetadata
+        val s = RadioStation(
+            item.mediaId, (m.station ?: m.artist ?: "").toString(), uri, m.artworkUri?.toString(), "", "", "", 0, 0,
+            hls = item.localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8,
+        )
+        if (s.uuid.isNotBlank() && s.name.isNotBlank()) lastPrefs.edit().putString(LAST, StationCodec.encode(s)).apply()
+    }
+
+    private fun loadLast(): RadioStation? = lastPrefs.getString(LAST, null)?.let { StationCodec.decode(it) }
+
     private fun remember(s: RadioStation): MediaItem { known[s.uuid] = s; return StationItems.browse(s) }
 
     private suspend fun topStations(tag: String): List<MediaItem> =
@@ -151,7 +172,8 @@ class PlaybackService : MediaLibraryService() {
 
     private inner class Callback : MediaLibrarySession.Callback {
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-            val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
+            // Library commands too: without "get library root" Android Auto gets no root and says the app isn't working.
+            val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                 .add(SessionCommand(ACTION_SLEEP, Bundle.EMPTY))
                 .add(SessionCommand(ACTION_STOP, Bundle.EMPTY))
                 .build()
@@ -212,10 +234,10 @@ class PlaybackService : MediaLibraryService() {
                 try {
                     val out = mutableListOf<MediaItem>()
                     for (item in mediaItems) {
-                        if (item.localConfiguration != null) { out += item; continue }
+                        if (item.localConfiguration != null) { out += item; saveLast(item); continue }
                         val query = item.requestMetadata.searchQuery
                         val s = if (!query.isNullOrBlank()) firstMatch(query) else station(item.mediaId)
-                        if (s != null) { api.reportPlay(s.uuid); out += StationItems.play(s) }
+                        if (s != null) { api.reportPlay(s.uuid); out += StationItems.play(s).also { saveLast(it) } }
                     }
                     result.set(out)
                 } catch (e: Exception) {
@@ -223,6 +245,14 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
             return result
+        }
+
+        // Android Auto (and the system's media controls) ask to "resume" with nothing loaded: play the last station.
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession, controller: MediaSession.ControllerInfo, isForPlayback: Boolean,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val last = loadLast() ?: return Futures.immediateFailedFuture(UnsupportedOperationException("nothing played yet"))
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(listOf(StationItems.play(last)), 0, C.TIME_UNSET))
         }
 
         override fun onCustomCommand(
@@ -246,6 +276,7 @@ class PlaybackService : MediaLibraryService() {
     companion object {
         const val ACTION_SLEEP = "tr.radyo.player.SLEEP"
         const val ACTION_STOP = "tr.radyo.player.STOP"
+        private const val LAST = "last"
         const val KEY_MINUTES = "minutes"
         private const val MAX_RETRIES = 5
     }

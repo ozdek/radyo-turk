@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.3 — 2026-12-12
+
+### Fixed
+- Android Auto said "Dayı Radyo isn't working right now": the app refused the car's request for its station lists.
+  The car can now browse Favourites, the most listened stations and genres.
+- Android Auto (and the system's media controls) can resume the last station played.
+
 ## 1.2.2 — 2026-12-11
 
 ### Fixed
