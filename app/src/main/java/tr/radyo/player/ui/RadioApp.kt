@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -104,6 +105,7 @@ private fun PhoneApp(vm: MainViewModel) {
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
                     Column {
+                        UpdateBanner(vm)
                         if (play.station != null) NowPlaying(vm)
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                             NavigationBarItem(
@@ -118,12 +120,16 @@ private fun PhoneApp(vm: MainViewModel) {
                                 selected = tab == 2, onClick = { tab = 2 },
                                 icon = { Icon(Icons.Filled.VisibilityOff, null) }, label = { Text("Gizlenenler") },
                             )
+                            NavigationBarItem(
+                                selected = tab == 3, onClick = { tab = 3 },
+                                icon = { Icon(Icons.Filled.Info, null) }, label = { Text("Hakkında") },
+                            )
                         }
                     }
                 },
             ) { pad ->
                 Box(Modifier.padding(pad).fillMaxSize()) {
-                    when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); else -> HiddenScreen(vm) }
+                    when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); 2 -> HiddenScreen(vm); else -> AboutScreen(vm) }
                 }
             }
         }
