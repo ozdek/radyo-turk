@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 — 2026-12-14
+
+### Added
+- **Android Auto: Ülkeler.** A new "Ülkeler" folder on the car screen: quick countries first (Türkiye, Tüm dünya, Almanya,
+  Hollanda, Fransa, Birleşik Krallık, ABD) and "Tüm ülkeler (A–Z)" with every country. Each country
+  has its most listened stations and its own genre folders ("Türler"). The existing folders keep showing Türkiye.
+
 ## 1.3.0 — 2026-12-14
 
 ### Added
