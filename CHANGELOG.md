@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 — 2026-12-14
+
+### Added
+- **Hakkında** (About) page on the phone and the TV: what Dayı Radyo does, the version, the Telegram channel
+  (t.me/firetvturk) and the source code.
+- **Updates**: a "Güncellemeleri denetle" button, and automatic updates: at start-up (at most every 12 hours) the app looks
+  for a newer release on GitHub, downloads it when not on mobile data, checks its size and SHA-256, and shows a strip
+  "Yüklemeye hazır". Installing is one tap on Android's own confirmation (Android doesn't allow silent installs outside
+  Google Play); the first time, "Install unknown apps" must be allowed for Dayı Radyo. The automatic check can be turned off.
+
 ## 1.2.3 — 2026-12-12
 
 ### Fixed

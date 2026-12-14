@@ -18,6 +18,13 @@ A small Android internet-radio player for Turkish stations (radio-browser.info A
 - Bağlantı koparsa otomatik yeniden bağlanma (5 deneme)
 - Dinleme sayısı için `/json/url/{uuid}` çağrısı (Radio Browser'ın istediği şekilde)
 
+## İndirme / Download
+- **Telefon:** <https://github.com/ozdek/radyo-turk/releases/latest/download/dayi-radyo.apk>
+- **Android TV / Fire TV:** Downloader uygulamasında kod: **9447608**
+- **Telegram:** <https://t.me/firetvturk>
+
+Uygulamanın içinde **Hakkında** sayfasından güncellemeler denetlenebilir; otomatik güncelleme açıktır (yeni sürümü indirir, yüklemeyi sizin onayınızla yapar).
+
 ## Cihazlar
 - **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler, mini oynatıcı).
 - **Android TV / Fire TV:** kumanda ile gezilen ayrı arayüz (sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner). Cihaz türü otomatik seçilir; TV ana ekranında Dayı Radyo logosu ve banner'ı ile görünür.

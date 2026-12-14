@@ -25,6 +25,8 @@ import tr.radyo.core.RadioStation
 import tr.radyo.player.data.Favorites
 import tr.radyo.player.data.HiddenStations
 import tr.radyo.player.data.RadioApi
+import tr.radyo.player.data.UpdateState
+import tr.radyo.player.data.Updater
 
 data class ListState(
     val stations: List<RadioStation> = emptyList(),
@@ -62,13 +64,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var loadJob: Job? = null
 
     val hidden = HiddenStations(app)
+    val updater = Updater(app)
     val shown: StateFlow<Shown> = combine(list, hidden.manual, hidden.forced, hidden.auto) { l, manual, forced, auto ->
         Dedupe.split(l.stations, manual.map { it.uuid }.toSet(), forced, auto).let { Shown(it.visible, it.duplicates) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, Shown())
 
     init {
+        updater.cleanUp()
         reload()
         connect()
+        // Quietly look for a newer version (at most every 12 hours) and fetch it when not on mobile data.
+        viewModelScope.launch {
+            val s = updater.check(auto = true)
+            if (s is UpdateState.Available && !updater.onMobileData()) updater.download(s.release)
+        }
     }
 
     fun setCountry(code: String) { country.value = code; reload() }
@@ -103,6 +112,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }
             .onFailure { _list.value = _list.value.copy(loading = false, error = _list.value.stations.isEmpty()) }
+    }
+
+    // ---- Updates ----
+    /** The "check for updates" button: looks, and when there is a newer version downloads it and opens the installer. */
+    fun checkForUpdate() {
+        viewModelScope.launch {
+            when (val s = updater.check()) {
+                is UpdateState.Available -> installUpdate(s)
+                is UpdateState.Ready -> updater.install(s.file)
+                else -> Unit
+            }
+        }
+    }
+
+    /** "Güncelle" / "Yükle" on the banner: download if it isn't yet, then open Android's installer. */
+    fun installUpdate(state: UpdateState = updater.state.value) {
+        viewModelScope.launch {
+            val ready = when (state) {
+                is UpdateState.Available -> updater.download(state.release)
+                is UpdateState.Ready -> state
+                else -> return@launch
+            }
+            if (ready is UpdateState.Ready) updater.install(ready.file)
+        }
     }
 
     // ---- Playback (the service does the playing; this only drives it) ----
