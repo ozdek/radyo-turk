@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.3 — 2026-12-14
+
+### Changed
+- **Next / previous station.** The remote's next/previous and fast-forward/rewind keys (Android TV, Fire TV, phone headsets),
+  the notification and the car now switch to the next or previous station in the list you picked from (wrapping round at the
+  ends), instead of trying to wind a live stream. Picking a station in the car queues the rest of that car list too.
+
+## 1.3.2 — 2026-12-14
+
+### Added
+- **Hakkında**: "Teşekkürler" section, thanking Aykut Çakır for the idea and testing.
+
 ## 1.3.1 — 2026-12-14
 
 ### Added

@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -184,11 +185,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
+    /**
+     * Plays [s] and queues the stations around it in the list it was picked from (the shown list, else favourites), so the
+     * remote's next/previous (and fast-forward/rewind) keys, the notification and the car move to the next or previous station.
+     */
     fun play(s: RadioStation) {
         val c = controller ?: return
-        val item = StationItems.play(s)
+        val queue = listOf(shown.value.visible, favorites.items.value).firstOrNull { l -> l.any { it.uuid == s.uuid } } ?: listOf(s)
         _play.value = PlayState(station = s, buffering = true)
-        c.setMediaItem(item)
+        c.setMediaItems(queue.map { StationItems.play(it) }, queue.indexOfFirst { it.uuid == s.uuid }.coerceAtLeast(0), C.TIME_UNSET)
         c.prepare()
         c.play()
         api.reportPlay(s.uuid)

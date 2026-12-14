@@ -43,6 +43,8 @@ internal const val ABOUT_SUMMARY =
         "reklamsız ve açık kaynaklı bir radyo çalar. Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır. " +
         "İstasyon listesi radio-browser.info topluluk veritabanından gelir."
 
+internal const val THANKS = "Fikir ve test için Aykut Çakır'a teşekkürler."
+
 /** What the update line says. */
 internal fun updateText(s: UpdateState, current: String): String = when (s) {
     UpdateState.Idle -> "Henüz denetlenmedi."
@@ -103,6 +105,8 @@ fun AboutScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         AboutHeader(vm.updater.current)
         Text(ABOUT_SUMMARY)
+        Text("Teşekkürler", style = MaterialTheme.typography.titleMedium, color = Red)
+        Text(THANKS)
         LinkRow("Telegram kanalı", "t.me/firetvturk") { runCatching { uri.openUri(TELEGRAM_URL) } }
         LinkRow("Kaynak kodu (GPL-3.0)", "github.com/ozdek/radyo-turk") { runCatching { uri.openUri(GITHUB_URL) } }
 
