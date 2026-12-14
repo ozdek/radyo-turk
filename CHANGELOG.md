@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 — 2026-12-14
+
+### Added
+- **Hakkında**: "Teşekkürler" section, thanking Aykut Çakır for the idea and testing.
+
 ## 1.3.1 — 2026-12-14
 
 ### Added
