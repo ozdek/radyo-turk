@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
@@ -88,6 +89,14 @@ class PlaybackService : MediaLibraryService() {
                 if (state == Player.STATE_READY) retries = 0
             }
 
+            // Whichever way a station starts (picked, or next/previous), it is the one to resume later.
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (mediaItem == null) return
+                retries = 0
+                saveLast(mediaItem)
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) api.reportPlay(mediaItem.mediaId)
+            }
+
             // A radio stream that drops is tried again a few times, a little later each time.
             override fun onPlayerError(error: PlaybackException) {
                 if (retries >= MAX_RETRIES) return
@@ -104,7 +113,7 @@ class PlaybackService : MediaLibraryService() {
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaLibrarySession.Builder(this, player, Callback()).setSessionActivity(openApp).build().also { s ->
+        session = MediaLibrarySession.Builder(this, StationPlayer(player), Callback()).setSessionActivity(openApp).build().also { s ->
             // Next to play/pause in the notification, on the lock screen and in the car: a Stop button.
             s.setMediaButtonPreferences(
                 ImmutableList.of(
@@ -145,10 +154,13 @@ class PlaybackService : MediaLibraryService() {
 
     private fun loadLast(): RadioStation? = lastPrefs.getString(LAST, null)?.let { StationCodec.decode(it) }
 
+    /** The stations of the list last opened in the car, so picking one there also queues its neighbours for next/previous. */
+    @Volatile private var browsed: List<RadioStation> = emptyList()
+
     private fun remember(s: RadioStation): MediaItem { known[s.uuid] = s; return StationItems.browse(s) }
 
     private suspend fun topStations(tag: String, country: String = Countries.DEFAULT): List<MediaItem> =
-        HiddenStations(this).visible(api.search(country, "", tag, 0).getOrThrow()).map { remember(it) }
+        HiddenStations(this).visible(api.search(country, "", tag, 0).getOrThrow()).also { browsed = it }.map { remember(it) }
 
     private fun countryFolder(code: String) = StationItems.folder(CarIds.country(code), Countries.name(code))
 
@@ -156,7 +168,7 @@ class PlaybackService : MediaLibraryService() {
     private suspend fun children(parentId: String): List<MediaItem>? = when (val id = CarIds.parse(parentId)) {
         CarIds.Id.Root -> listOf(StationItems.FAVORITES, StationItems.TOP, StationItems.TAGS, StationItems.COUNTRIES)
             .map { StationItems.folder(it, StationItems.folders.getValue(it)) }
-        CarIds.Id.Favorites -> Favorites(this).items.value.map { remember(it) }
+        CarIds.Id.Favorites -> Favorites(this).items.value.also { browsed = it }.map { remember(it) }
         CarIds.Id.Top -> topStations("")
         CarIds.Id.Tags -> TAGS.map { StationItems.folder(CarIds.tag(it), it) }
         is CarIds.Id.Tag -> topStations(id.tag)
@@ -260,10 +272,10 @@ class PlaybackService : MediaLibraryService() {
                 try {
                     val out = mutableListOf<MediaItem>()
                     for (item in mediaItems) {
-                        if (item.localConfiguration != null) { out += item; saveLast(item); continue }
+                        if (item.localConfiguration != null) { out += item; continue }
                         val query = item.requestMetadata.searchQuery
                         val s = if (!query.isNullOrBlank()) firstMatch(query) else station(item.mediaId)
-                        if (s != null) { api.reportPlay(s.uuid); out += StationItems.play(s).also { saveLast(it) } }
+                        if (s != null) { api.reportPlay(s.uuid); out += StationItems.play(s) }
                     }
                     result.set(out)
                 } catch (e: Exception) {
@@ -271,6 +283,18 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
             return result
+        }
+
+        // Picking one station in a car list queues the whole list, starting at it.
+        override fun onSetMediaItems(
+            mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val picked = mediaItems.singleOrNull()
+            val list = browsed
+            val at = if (picked != null && picked.localConfiguration == null && picked.requestMetadata.searchQuery.isNullOrBlank()) list.indexOfFirst { it.uuid == picked.mediaId } else -1
+            if (at < 0) return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
+            api.reportPlay(list[at].uuid)
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(list.map { StationItems.play(it) }, at, C.TIME_UNSET))
         }
 
         // Android Auto (and the system's media controls) ask to "resume" with nothing loaded: play the last station.
@@ -306,4 +330,35 @@ class PlaybackService : MediaLibraryService() {
         const val KEY_MINUTES = "minutes"
         private const val MAX_RETRIES = 5
     }
+}
+
+/**
+ * A radio has nothing to wind forward or back, so every "next"/"fast-forward" and "previous"/"rewind" (remote keys, the
+ * notification, the car) means the next or previous station in the queue, wrapping round at the ends.
+ */
+@OptIn(UnstableApi::class)
+private class StationPlayer(player: Player) : ForwardingPlayer(player) {
+    private val moves = intArrayOf(
+        Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+        Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM, Player.COMMAND_SEEK_FORWARD, Player.COMMAND_SEEK_BACK,
+    )
+
+    override fun getAvailableCommands(): Player.Commands =
+        super.getAvailableCommands().buildUpon().apply { if (mediaItemCount > 1) addAll(*moves) else removeAll(*moves) }.build()
+
+    override fun isCommandAvailable(command: Int) = availableCommands.contains(command)
+
+    private fun step(by: Int) {
+        val n = mediaItemCount
+        if (n < 2) return
+        seekTo((currentMediaItemIndex + by + n) % n, C.TIME_UNSET)
+        play()
+    }
+
+    override fun seekToNext() = step(1)
+    override fun seekToNextMediaItem() = step(1)
+    override fun seekForward() = step(1)
+    override fun seekToPrevious() = step(-1)
+    override fun seekToPreviousMediaItem() = step(-1)
+    override fun seekBack() = step(-1)
 }
