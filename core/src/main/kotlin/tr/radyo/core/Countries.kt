@@ -12,6 +12,9 @@ object Countries {
 
     data class Country(val code: String, val name: String)
 
+    /** The countries offered first in the car, where a long list is awkward: Turkey, every country, and a few where Turkish radio is listened to. */
+    val QUICK = listOf("TR", ALL, "DE", "AZ", "NL", "FR", "GB", "US", "BG")
+
     /** Every country named in [language] (Turkish by default), sorted in that language's alphabet. */
     fun list(language: Locale = Locale.forLanguageTag("tr")): List<Country> {
         val collator = Collator.getInstance(language)

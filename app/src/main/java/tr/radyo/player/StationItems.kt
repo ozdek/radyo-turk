@@ -4,17 +4,19 @@ import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
+import tr.radyo.core.CarIds
 import tr.radyo.core.RadioStation
 
 /** Shown as the title until the station tells which song it is playing. */
 const val LIVE = "Canlı yayın"
 
 object StationItems {
-    const val ROOT = "root"
-    const val FAVORITES = "favorites"
-    const val TOP = "top"
-    const val TAGS = "tags"
-    const val TAG_PREFIX = "tag:"
+    const val ROOT = CarIds.ROOT
+    const val FAVORITES = CarIds.FAVORITES
+    const val TOP = CarIds.TOP
+    const val TAGS = CarIds.TAGS
+    const val COUNTRIES = CarIds.COUNTRIES
+    const val ALL_COUNTRIES = CarIds.ALL_COUNTRIES
 
     /** What gets played: the link plus the title/artist that the notification and the car show (the song replaces the title). */
     fun play(s: RadioStation): MediaItem = MediaItem.Builder()
@@ -45,5 +47,6 @@ object StationItems {
         )
         .build()
 
-    val folders: Map<String, String> = mapOf(ROOT to "Dayı Radyo", FAVORITES to "Favoriler", TOP to "En çok dinlenenler", TAGS to "Türler")
+    val folders: Map<String, String> = mapOf(ROOT to "Dayı Radyo", FAVORITES to "Favoriler", TOP to "En çok dinlenenler", TAGS to "Türler",
+        COUNTRIES to "Ülkeler", ALL_COUNTRIES to "Tüm ülkeler (A–Z)")
 }

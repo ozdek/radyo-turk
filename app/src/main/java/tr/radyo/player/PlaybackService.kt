@@ -41,6 +41,8 @@ import tr.radyo.core.StationCodec
 import tr.radyo.player.data.Favorites
 import tr.radyo.player.data.HiddenStations
 import tr.radyo.player.data.RadioApi
+import tr.radyo.core.CarIds
+import tr.radyo.core.Countries
 import tr.radyo.player.ui.TAGS
 import java.util.concurrent.ConcurrentHashMap
 import okhttp3.OkHttpClient
@@ -145,15 +147,44 @@ class PlaybackService : MediaLibraryService() {
 
     private fun remember(s: RadioStation): MediaItem { known[s.uuid] = s; return StationItems.browse(s) }
 
-    private suspend fun topStations(tag: String): List<MediaItem> =
-        HiddenStations(this).visible(api.search(tr.radyo.core.Countries.DEFAULT, "", tag, 0).getOrThrow()).map { remember(it) }
+    private suspend fun topStations(tag: String, country: String = Countries.DEFAULT): List<MediaItem> =
+        HiddenStations(this).visible(api.search(country, "", tag, 0).getOrThrow()).map { remember(it) }
+
+    private fun countryFolder(code: String) = StationItems.folder(CarIds.country(code), Countries.name(code))
+
+    /** The folders and stations inside [parentId], or null when there is no such folder. */
+    private suspend fun children(parentId: String): List<MediaItem>? = when (val id = CarIds.parse(parentId)) {
+        CarIds.Id.Root -> listOf(StationItems.FAVORITES, StationItems.TOP, StationItems.TAGS, StationItems.COUNTRIES)
+            .map { StationItems.folder(it, StationItems.folders.getValue(it)) }
+        CarIds.Id.Favorites -> Favorites(this).items.value.map { remember(it) }
+        CarIds.Id.Top -> topStations("")
+        CarIds.Id.Tags -> TAGS.map { StationItems.folder(CarIds.tag(it), it) }
+        is CarIds.Id.Tag -> topStations(id.tag)
+        // The quick countries first (the car's list is awkward to scroll), then a folder with every country.
+        CarIds.Id.Countries -> Countries.QUICK.map { countryFolder(it) } +
+            StationItems.folder(StationItems.ALL_COUNTRIES, StationItems.folders.getValue(StationItems.ALL_COUNTRIES))
+        CarIds.Id.AllCountries -> Countries.list().map { countryFolder(it.code) }
+        is CarIds.Id.Country -> listOf(StationItems.folder(CarIds.countryTags(id.code), "Türler")) + topStations("", id.code)
+        is CarIds.Id.CountryTags -> TAGS.map { StationItems.folder(CarIds.countryTag(id.code, it), it) }
+        is CarIds.Id.CountryTag -> topStations(id.tag, id.code)
+        CarIds.Id.Other -> null
+    }
+
+    /** Title of a folder, for "get item" on one; null for ids that are not folders. */
+    private fun folderTitle(mediaId: String): String? = StationItems.folders[mediaId] ?: when (val id = CarIds.parse(mediaId)) {
+        is CarIds.Id.Tag -> id.tag
+        is CarIds.Id.Country -> Countries.name(id.code)
+        is CarIds.Id.CountryTags -> "Türler"
+        is CarIds.Id.CountryTag -> id.tag
+        else -> null
+    }
 
     private suspend fun station(uuid: String): RadioStation? =
         known[uuid] ?: Favorites(this).items.value.firstOrNull { it.uuid == uuid } ?: api.byUuid(uuid)?.also { known[uuid] = it }
 
     /** "Dayı Radyo'da X çal": the most listened station called like that, in Turkey first, then anywhere. */
     private suspend fun firstMatch(query: String): RadioStation? =
-        (api.search(tr.radyo.core.Countries.DEFAULT, query, "", 0).getOrNull()?.firstOrNull()
+        (api.search(Countries.DEFAULT, query, "", 0).getOrNull()?.firstOrNull()
             ?: api.search("", query, "", 0).getOrNull()?.firstOrNull())?.also { known[it.uuid] = it }
 
     /** Stop: the sound ends, the station is forgotten and the notification goes away. */
@@ -193,14 +224,9 @@ class PlaybackService : MediaLibraryService() {
             val result = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
             scope.launch {
                 val items: List<MediaItem>? = try {
-                    when {
-                        parentId == StationItems.ROOT -> listOf(StationItems.FAVORITES, StationItems.TOP, StationItems.TAGS)
-                            .map { StationItems.folder(it, StationItems.folders.getValue(it)) }
-                        parentId == StationItems.FAVORITES -> Favorites(this@PlaybackService).items.value.map { remember(it) }
-                        parentId == StationItems.TOP -> topStations("")
-                        parentId == StationItems.TAGS -> TAGS.map { StationItems.folder(StationItems.TAG_PREFIX + it, it) }
-                        parentId.startsWith(StationItems.TAG_PREFIX) -> topStations(parentId.removePrefix(StationItems.TAG_PREFIX))
-                        else -> null
+                    children(parentId)?.let { all ->
+                        // The car may ask for a page at a time (0-based); a list that fits one page comes whole.
+                        if (pageSize in 1 until Int.MAX_VALUE) all.drop(page * pageSize).take(pageSize) else all
                     }
                 } catch (e: Exception) {
                     result.set(LibraryResult.ofError(SessionError.ERROR_IO))
@@ -215,7 +241,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onGetItem(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, mediaId: String): ListenableFuture<LibraryResult<MediaItem>> {
-            StationItems.folders[mediaId]?.let { return Futures.immediateFuture(LibraryResult.ofItem(StationItems.folder(mediaId, it), null)) }
+            folderTitle(mediaId)?.let { return Futures.immediateFuture(LibraryResult.ofItem(StationItems.folder(mediaId, it), null)) }
             val result = SettableFuture.create<LibraryResult<MediaItem>>()
             scope.launch {
                 val s = station(mediaId)
