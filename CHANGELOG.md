@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.7 — 2026-12-17
+
+### Added
+- About page: a "Tanılama" box for the playing station: whether the stream offers song titles (ICY header), the last title it
+  sent, and the title the player holds. It shows where song information gets lost when a station shows none.
+
 ## 1.3.6 — 2026-12-17
 
 ### Changed

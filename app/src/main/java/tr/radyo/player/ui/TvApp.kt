@@ -364,6 +364,8 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
         TvButton({ runCatching { uri.openUri(GITHUB_URL) } }, Modifier.fillMaxWidth()) {
             Column { Text("Kaynak kodu (GPL-3.0)", fontSize = 14.sp, color = Muted); Text("github.com/ozdek/radyo-turk", fontSize = 20.sp, color = Red) }
         }
+        Text("Tanılama (çalan radyo)", fontSize = 20.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+        Box(Modifier.padding(start = 16.dp)) { StreamDiagnostics(16.sp) }
         Text("Güncelleme", fontSize = 20.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Text(updateText(state, vm.updater.current), fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp))
         TvButton(
