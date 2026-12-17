@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tr.radyo.player.MainViewModel
 import tr.radyo.player.R
+import tr.radyo.player.data.StreamDiag
 import tr.radyo.player.data.UpdateState
 
 internal const val TELEGRAM_URL = "https://t.me/firetvturk"
@@ -44,6 +45,18 @@ internal const val ABOUT_SUMMARY =
         "İstasyon listesi radio-browser.info topluluk veritabanından gelir."
 
 internal const val THANKS = "Fikir ve test için Aykut Çakır'a teşekkürler."
+
+/** What the stream says about the song: to find out why a station shows no song title. */
+@Composable
+internal fun StreamDiagnostics(fontSize: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified) {
+    val header by StreamDiag.header.collectAsStateWithLifecycle()
+    val icy by StreamDiag.icy.collectAsStateWithLifecycle()
+    val title by StreamDiag.title.collectAsStateWithLifecycle()
+    Text(
+        "Yayın başlığı: $header\nRadyodan gelen şarkı: $icy\nÇalardaki başlık: $title",
+        fontSize = fontSize, color = Color(0xFFAAAAAA),
+    )
+}
 
 /** What the update line says. */
 internal fun updateText(s: UpdateState, current: String): String = when (s) {
@@ -109,6 +122,9 @@ fun AboutScreen(vm: MainViewModel) {
         Text(THANKS)
         LinkRow("Telegram kanalı", "t.me/firetvturk") { runCatching { uri.openUri(TELEGRAM_URL) } }
         LinkRow("Kaynak kodu (GPL-3.0)", "github.com/ozdek/radyo-turk") { runCatching { uri.openUri(GITHUB_URL) } }
+
+        Text("Tanılama (çalan radyo)", style = MaterialTheme.typography.titleMedium, color = Red)
+        StreamDiagnostics()
 
         Text("Güncelleme", style = MaterialTheme.typography.titleMedium, color = Red)
         Row(verticalAlignment = Alignment.CenterVertically) {

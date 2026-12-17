@@ -17,6 +17,12 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Metadata
+import androidx.media3.common.Tracks
+import androidx.media3.extractor.metadata.icy.IcyHeaders
+import androidx.media3.extractor.metadata.icy.IcyInfo
+import tr.radyo.player.data.StreamDiag
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
@@ -89,10 +95,28 @@ class PlaybackService : MediaLibraryService() {
                 if (state == Player.STATE_READY) retries = 0
             }
 
+            override fun onTracksChanged(tracks: Tracks) {
+                var h = "ICY başlığı yok"
+                for (g in tracks.groups) for (i in 0 until g.length) {
+                    val md = g.getTrackFormat(i).metadata ?: continue
+                    for (k in 0 until md.length()) (md[k] as? IcyHeaders)?.let { h = "metaint=${it.metadataInterval}, ad=${it.name}" }
+                }
+                StreamDiag.header.value = h
+            }
+
+            override fun onMetadata(metadata: Metadata) {
+                for (k in 0 until metadata.length()) (metadata[k] as? IcyInfo)?.let { StreamDiag.icy.value = "${it.title}" }
+            }
+
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                StreamDiag.title.value = "${mediaMetadata.title}"
+            }
+
             // Whichever way a station starts (picked, or next/previous), it is the one to resume later.
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 if (mediaItem == null) return
                 retries = 0
+                StreamDiag.header.value = "—"; StreamDiag.icy.value = "—"
                 saveLast(mediaItem)
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) api.reportPlay(mediaItem.mediaId)
             }
