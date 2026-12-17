@@ -306,7 +306,7 @@ private fun TvNowPlaying(vm: MainViewModel) {
                 when {
                     play.buffering -> "Bağlanıyor…"
                     play.song != null -> station.name
-                    play.playing -> "Canlı yayın"
+                    play.playing -> "Canlı yayın · radyo şarkı bilgisi göndermiyor"
                     else -> "Duraklatıldı"
                 } + if (left > 0) " · $left dk sonra kapanır" else "",
                 fontSize = 15.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,

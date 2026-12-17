@@ -164,13 +164,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun publish(p: Player) {
         val title = p.mediaMetadata.title?.toString()
         val item = p.currentMediaItem
+        val station = item?.let { stationOf(it) }
         _play.value = PlayState(
             playing = p.isPlaying,
             buffering = p.playbackState == Player.STATE_BUFFERING,
-            song = title?.takeIf { it.isNotBlank() && it != LIVE },
+            // Some stations send only their own name as the "song": that is no song information.
+            song = title?.takeIf { it.isNotBlank() && it != LIVE && !it.trim().equals(station?.name?.trim(), ignoreCase = true) },
             // Nothing loaded: nothing playing. Otherwise the station of the current item, which may have been
             // started elsewhere (the car's screen, or before the app was closed and opened again).
-            station = item?.let { stationOf(it) },
+            station = station,
         )
     }
 
