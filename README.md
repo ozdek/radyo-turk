@@ -1,4 +1,4 @@
-<div align="center"><img src="docs/img/icon-512.png" width="160" alt="Dayı Radyo logo"></div>
+<div align="center"><img src="docs/img/banner.jpg" width="720" alt="Dayı Radyo"></div>
 
 # Dayı Radyo
 

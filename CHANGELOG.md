@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.4 — 2026-12-17
+
+### Changed
+- New logo: the Dayı Radyo badge (Dayı with tea, backgammon and the radio) replaces the old icon, TV banner and README image.
+
 ## 1.3.3 — 2026-12-14
 
 ### Changed
