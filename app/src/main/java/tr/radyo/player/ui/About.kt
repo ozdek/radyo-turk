@@ -115,6 +115,7 @@ fun AboutScreen(vm: MainViewModel) {
     val state by vm.updater.state.collectAsStateWithLifecycle()
     val auto by vm.updater.auto.collectAsStateWithLifecycle()
     val covers by vm.covers.collectAsStateWithLifecycle()
+    val fullPlayer by vm.fullPlayer.collectAsStateWithLifecycle()
     val uri = LocalUriHandler.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         AboutHeader(vm.updater.current)
@@ -124,6 +125,16 @@ fun AboutScreen(vm: MainViewModel) {
         LinkRow("Telegram kanalı", "t.me/firetvturk") { runCatching { uri.openUri(TELEGRAM_URL) } }
         LinkRow("Kaynak kodu (GPL-3.0)", "github.com/ozdek/radyo-turk") { runCatching { uri.openUri(GITHUB_URL) } }
 
+        Row(Modifier.fillMaxWidth().clickable { vm.setFullPlayer(!fullPlayer) }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Tam ekran oynatıcı")
+                Text(
+                    "Bir radyo seçince büyük kapaklı tam ekran oynatıcı açılır; listelerde altta küçük bir çubuk kalır. Kapalıyken ekran ikiye bölünür: solda liste, sağda kapak.",
+                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
+                )
+            }
+            Switch(fullPlayer, { vm.setFullPlayer(it) })
+        }
         Row(Modifier.fillMaxWidth().clickable { vm.setCovers(!covers) }, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Albüm kapakları")

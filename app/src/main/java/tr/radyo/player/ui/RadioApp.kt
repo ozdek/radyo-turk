@@ -1,5 +1,7 @@
 package tr.radyo.player.ui
 
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -60,6 +63,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.ImeAction
@@ -90,7 +94,17 @@ internal val SLEEP_MINUTES = listOf(15, 30, 45, 60, 90)
 fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
     MaterialTheme(colorScheme = Scheme) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            if (tv) TvApp(vm) else PhoneApp(vm)
+            Box(Modifier.fillMaxSize()) {
+                if (tv) TvApp(vm) else PhoneApp(vm)
+                // Full-screen player mode: opens over the lists when a radio is picked (Back or the arrow closes it).
+                val full by vm.fullPlayer.collectAsStateWithLifecycle()
+                val open by vm.playerOpen.collectAsStateWithLifecycle()
+                val playing by vm.play.collectAsStateWithLifecycle()
+                if (full && open && playing.station != null) {
+                    BackHandler { vm.closePlayer() }
+                    PlayerScreen(vm)
+                }
+            }
         }
     }
 }
@@ -101,12 +115,13 @@ private fun PhoneApp(vm: MainViewModel) {
         run {
             var tab by remember { mutableStateOf(0) }
             val play by vm.play.collectAsStateWithLifecycle()
+            val full by vm.fullPlayer.collectAsStateWithLifecycle()
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
                     Column {
                         UpdateBanner(vm)
-                        if (play.station != null) NowPlaying(vm)
+                        if (full && play.station != null) MiniBar(vm)
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                             NavigationBarItem(
                                 selected = tab == 0, onClick = { tab = 0 },
@@ -128,8 +143,25 @@ private fun PhoneApp(vm: MainViewModel) {
                     }
                 },
             ) { pad ->
-                Box(Modifier.padding(pad).fillMaxSize()) {
-                    when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); 2 -> HiddenScreen(vm); else -> AboutScreen(vm) }
+                val cfg = LocalConfiguration.current
+                // Wide (tablet, phone on its side): list on the left, cover on the right. Upright: list above, cover below.
+                val wide = cfg.screenWidthDp >= 600 || cfg.orientation == Configuration.ORIENTATION_LANDSCAPE
+                val sleepAt by vm.sleepAt.collectAsStateWithLifecycle()
+                var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+                LaunchedEffect(sleepAt) { while (sleepAt > System.currentTimeMillis()) { now = System.currentTimeMillis(); delay(1000) } }
+                val left = if (sleepAt > now) ((sleepAt - now) / 60_000 + 1).toInt() else 0
+                val list: @Composable (Modifier) -> Unit = { m ->
+                    Box(m) { when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); 2 -> HiddenScreen(vm); else -> AboutScreen(vm) } }
+                }
+                val panel: @Composable (Modifier) -> Unit = { m -> CoverPanel(vm, m, left) { PhoneControls(vm, left) } }
+                val playing = play.station != null && !full
+                if (!playing) list(Modifier.padding(pad).fillMaxSize())
+                else if (wide) Row(Modifier.padding(pad).fillMaxSize()) {
+                    list(Modifier.weight(1f).fillMaxHeight())
+                    panel(Modifier.weight(1f).fillMaxHeight().padding(8.dp))
+                } else Column(Modifier.padding(pad).fillMaxSize()) {
+                    list(Modifier.weight(1.2f).fillMaxWidth())
+                    panel(Modifier.weight(1f).fillMaxWidth().padding(8.dp))
                 }
             }
         }
@@ -309,46 +341,24 @@ internal fun Logo(s: RadioStation, size: Int, cover: String? = null) {
     }
 }
 
+/** Sleep timer, play/pause and stop of the playing radio. */
 @Composable
-private fun NowPlaying(vm: MainViewModel) {
+private fun PhoneControls(vm: MainViewModel, left: Int) {
     val play by vm.play.collectAsStateWithLifecycle()
-    val sleepAt by vm.sleepAt.collectAsStateWithLifecycle()
-    val station = play.station ?: return
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var menu by remember { mutableStateOf(false) }
-    LaunchedEffect(sleepAt) { while (sleepAt > System.currentTimeMillis()) { now = System.currentTimeMillis(); delay(1000) } }
-    val left = if (sleepAt > now) ((sleepAt - now) / 60_000 + 1).toInt() else 0
-
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Logo(station, 44, play.cover)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(play.song ?: station.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    when {
-                        play.buffering -> "Bağlanıyor…"
-                        play.song != null -> station.name
-                        play.playing -> "Canlı yayın · radyo şarkı bilgisi göndermiyor"
-                        else -> "Duraklatıldı"
-                    } + if (left > 0) " · $left dk sonra kapanır" else "",
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
-                )
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Box {
+            IconButton({ menu = true }) { Icon(Icons.Filled.Bedtime, "Uyku zamanlayıcısı", tint = if (left > 0) Red else Color.White) }
+            DropdownMenu(menu, { menu = false }) {
+                SLEEP_MINUTES.forEach { m -> DropdownMenuItem({ Text("$m dakika") }, { vm.setSleep(m); menu = false }) }
+                if (left > 0) DropdownMenuItem({ Text("Kapat") }, { vm.setSleep(0); menu = false })
             }
-            Box {
-                IconButton({ menu = true }) { Icon(Icons.Filled.Bedtime, "Uyku zamanlayıcısı", tint = if (left > 0) Red else Color.White) }
-                DropdownMenu(menu, { menu = false }) {
-                    SLEEP_MINUTES.forEach { m -> DropdownMenuItem({ Text("$m dakika") }, { vm.setSleep(m); menu = false }) }
-                    if (left > 0) DropdownMenuItem({ Text("Kapat") }, { vm.setSleep(0); menu = false })
-                }
-            }
-            IconButton(vm::togglePlay) {
-                if (play.buffering) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                else Icon(if (play.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (play.playing) "Duraklat" else "Çal")
-            }
-            IconButton(vm::stop) { Icon(Icons.Filled.Stop, "Durdur") }
         }
+        IconButton(vm::togglePlay) {
+            if (play.buffering) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.dp)
+            else Icon(if (play.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (play.playing) "Duraklat" else "Çal", modifier = Modifier.size(36.dp))
+        }
+        IconButton(vm::stop) { Icon(Icons.Filled.Stop, "Durdur") }
     }
 }
 

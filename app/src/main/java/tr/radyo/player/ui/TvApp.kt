@@ -112,6 +112,12 @@ fun TvApp(vm: MainViewModel) {
     val listState = rememberLazyListState()
     val first = remember { FocusRequester() }
     var focusedOnce by remember { mutableStateOf(false) }
+    val playNow by vm.play.collectAsStateWithLifecycle()
+    val fullNow by vm.fullPlayer.collectAsStateWithLifecycle()
+    val sleepAtNow by vm.sleepAt.collectAsStateWithLifecycle()
+    var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(sleepAtNow) { while (sleepAtNow > System.currentTimeMillis()) { clock = System.currentTimeMillis(); delay(1000) } }
+    val sleepLeft = if (sleepAtNow > clock) ((sleepAtNow - clock) / 60_000 + 1).toInt() else 0
 
     val rows = if (showFavorites) favs else vmShown.visible
 
@@ -203,6 +209,11 @@ fun TvApp(vm: MainViewModel) {
                         Text(if (state.stations.isEmpty()) "İstasyon bulunamadı." else "Bu listedeki her istasyon gizli. Soldaki Gizlenenler'den geri getirebilirsiniz.", Modifier.align(Alignment.Center), fontSize = 20.sp)
                 }
             }
+            // ---- What is playing: the big cover, on the right ----
+            if (playNow.station != null && !fullNow) {
+                Spacer(Modifier.width(24.dp))
+                CoverPanel(vm, Modifier.width(400.dp).fillMaxHeight().padding(bottom = 12.dp), sleepLeft, 24.sp) { TvControls(vm, sleepLeft) }
+            }
         }
         TvUpdateBanner(vm)
         TvNowPlaying(vm)
@@ -280,38 +291,26 @@ private fun TvHiddenRow(vm: MainViewModel, s: RadioStation, onShow: () -> Unit) 
     }
 }
 
+/** The line at the bottom while nothing plays; once something does, the cover panel on the right takes over. */
 @Composable
 private fun TvNowPlaying(vm: MainViewModel) {
     val play by vm.play.collectAsStateWithLifecycle()
-    val sleepAt by vm.sleepAt.collectAsStateWithLifecycle()
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(sleepAt) { while (sleepAt > System.currentTimeMillis()) { now = System.currentTimeMillis(); delay(1000) } }
-    val left = if (sleepAt > now) ((sleepAt - now) / 60_000 + 1).toInt() else 0
-    val station = play.station
-    var step by remember { mutableStateOf(0) }
-
+    val full by vm.fullPlayer.collectAsStateWithLifecycle()
+    if (play.station != null) { if (full) MiniBar(vm); return }
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 32.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (station == null) {
-            Text("Bir istasyon seçip OK'a basın.", fontSize = 18.sp, color = Muted, modifier = Modifier.weight(1f))
-            return@Row
-        }
-        Logo(station, 56, play.cover)
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(play.song ?: station.name, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                when {
-                    play.buffering -> "Bağlanıyor…"
-                    play.song != null -> station.name
-                    play.playing -> "Canlı yayın · radyo şarkı bilgisi göndermiyor"
-                    else -> "Duraklatıldı"
-                } + if (left > 0) " · $left dk sonra kapanır" else "",
-                fontSize = 15.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Text("Bir istasyon seçip OK'a basın.", fontSize = 18.sp, color = Muted, modifier = Modifier.weight(1f))
+    }
+}
+
+/** Play/pause, stop and the sleep timer (OK cycles it: off, 15, 30, 60, 90 minutes) for the remote. */
+@Composable
+private fun TvControls(vm: MainViewModel, left: Int) {
+    val play by vm.play.collectAsStateWithLifecycle()
+    var step by remember { mutableStateOf(0) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         TvButton(vm::togglePlay) {
             if (play.buffering) CircularProgressIndicator(Modifier.size(32.dp), strokeWidth = 3.dp)
             else Icon(if (play.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (play.playing) "Duraklat" else "Çal", modifier = Modifier.size(32.dp))
@@ -319,7 +318,6 @@ private fun TvNowPlaying(vm: MainViewModel) {
         Spacer(Modifier.width(8.dp))
         TvButton(vm::stop) { Icon(Icons.Filled.Stop, "Durdur", modifier = Modifier.size(32.dp)) }
         Spacer(Modifier.width(8.dp))
-        // OK cycles the sleep timer: off, 15, 30, 60, 90 minutes.
         TvButton({
             step = (step + 1) % SLEEP_STEPS.size
             vm.setSleep(SLEEP_STEPS[step])
@@ -353,6 +351,7 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
     val state by vm.updater.state.collectAsStateWithLifecycle()
     val auto by vm.updater.auto.collectAsStateWithLifecycle()
     val covers by vm.covers.collectAsStateWithLifecycle()
+    val fullPlayer by vm.fullPlayer.collectAsStateWithLifecycle()
     val uri = LocalUriHandler.current
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.padding(start = 16.dp)) { AboutHeader(vm.updater.current) }
@@ -373,6 +372,9 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
             { if (state is UpdateState.Ready || state is UpdateState.Available) vm.installUpdate() else if (!updateBusy(state)) vm.checkForUpdate() },
             Modifier.fillMaxWidth(),
         ) { Text(updateAction(state), fontSize = 20.sp) }
+        TvButton({ vm.setFullPlayer(!fullPlayer) }, Modifier.fillMaxWidth()) {
+            Text("Oynatıcı: " + if (fullPlayer) "Tam ekran" else "Bölünmüş ekran", fontSize = 20.sp)
+        }
         TvButton({ vm.setCovers(!covers) }, Modifier.fillMaxWidth()) {
             Text("Albüm kapakları: " + if (covers) "Açık" else "Kapalı", fontSize = 20.sp)
         }
