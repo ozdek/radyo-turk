@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 — 2026-12-17
+
+### Added
+- **Album covers.** When a station sends the playing song ("Artist - Song"), the cover is looked up on iTunes and shown in
+  the now-playing bar, the notification, the lock screen and the car. Without a sure match the station's logo stays. Only the
+  song text is sent. On by default; turn it off in About ("Albüm kapakları").
+
 ## 1.3.8 — 2026-12-17
 
 ### Fixed

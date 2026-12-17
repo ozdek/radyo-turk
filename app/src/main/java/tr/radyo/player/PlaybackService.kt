@@ -43,6 +43,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.Request
+import androidx.core.net.toUri
+import tr.radyo.core.CoverArt
+import tr.radyo.player.data.Settings
 import tr.radyo.core.RadioStation
 import tr.radyo.core.StationCodec
 import tr.radyo.player.data.Favorites
@@ -81,6 +86,7 @@ class PlaybackService : MediaLibraryService() {
             .readTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .build()
+        coverHttp = http
         val dataSource = DefaultDataSource.Factory(this, OkHttpDataSource.Factory(http).setUserAgent("DayiRadyo/0.1"))
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource))
@@ -179,12 +185,47 @@ class PlaybackService : MediaLibraryService() {
      * built) priority over what the stream sends, so the stream's title has to be written into the item. Same link, so the
      * player updates the item without reloading it.
      */
+    private lateinit var coverHttp: OkHttpClient
+    /** Song → cover link ("" when none was found), so a song heard again needs no new request. */
+    private val covers = ConcurrentHashMap<String, String>()
+
     private fun showSong(player: Player, song: String?) {
         val title = song?.trim()?.takeIf { it.isNotEmpty() } ?: return
         val item = player.currentMediaItem ?: return
         if (item.mediaMetadata.title?.toString() == title) return
-        player.replaceMediaItem(player.currentMediaItemIndex, item.buildUpon().setMediaMetadata(item.mediaMetadata.buildUpon().setTitle(title).build()).build())
+        val wanted = Settings.covers(this) && CoverArt.lookupable(title)
+        setItem(player, item, title, if (wanted) covers[title]?.takeIf { it.isNotEmpty() } else null)
+        if (wanted && covers[title] == null) scope.launch {
+            val art = withContext(Dispatchers.IO) { findCover(title) }
+            covers[title] = art.orEmpty()
+            // Still this song on the air? Then its cover goes in.
+            val now = player.currentMediaItem
+            if (art != null && now != null && now.mediaMetadata.title?.toString() == title && Settings.covers(this@PlaybackService)) setItem(player, now, title, art)
+        }
     }
+
+    /**
+     * The title of the song the stream names goes into the item: the player gives the item's own title priority over what
+     * the stream sends, so it has to be written into the item. [art] (or else the station's logo) is the artwork. The link
+     * stays the same, so the player updates the item without reloading it.
+     */
+    private fun setItem(player: Player, item: MediaItem, title: String, art: String?) {
+        val m = item.mediaMetadata
+        val logo = m.extras?.getString(LOGO)
+        val artwork = (art ?: logo)?.toUri()
+        player.replaceMediaItem(
+            player.currentMediaItemIndex,
+            item.buildUpon().setMediaMetadata(m.buildUpon().setTitle(title).setArtworkUri(artwork).build()).build(),
+        )
+    }
+
+    /** Asks iTunes for the song's cover: only the "Artist - Song" text goes out. Null when nothing fits or it can't be reached. */
+    private fun findCover(song: String): String? = runCatching {
+        val req = Request.Builder().url(CoverArt.searchUrl(song)).header("User-Agent", "DayiRadyo/0.1").build()
+        coverHttp.newCall(req).execute().use { r ->
+            if (!r.isSuccessful) null else CoverArt.pick(song, CoverArt.parse(r.body.string()))
+        }
+    }.getOrNull()
 
     private val lastPrefs get() = getSharedPreferences("playback", Context.MODE_PRIVATE)
 
@@ -193,7 +234,7 @@ class PlaybackService : MediaLibraryService() {
         val uri = item.localConfiguration?.uri?.toString() ?: return
         val m = item.mediaMetadata
         val s = RadioStation(
-            item.mediaId, (m.station ?: m.artist ?: "").toString(), uri, m.artworkUri?.toString(), "", "", "", 0, 0,
+            item.mediaId, (m.station ?: m.artist ?: "").toString(), uri, (m.extras?.getString(LOGO) ?: m.artworkUri?.toString()), "", "", "", 0, 0,
             hls = item.localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8,
         )
         if (s.uuid.isNotBlank() && s.name.isNotBlank()) lastPrefs.edit().putString(LAST, StationCodec.encode(s)).apply()
