@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.5 — 2026-12-17
+
+### Changed
+- Now playing: when the station sends no song information the line says "Canlı yayın · radyo şarkı bilgisi göndermiyor"
+  (a station that sends only its own name as the "song" counts as sending nothing), so you can tell which stations
+  really report the playing song.
+
 ## 1.3.4 — 2026-12-17
 
 ### Changed

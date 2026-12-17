@@ -329,7 +329,7 @@ private fun NowPlaying(vm: MainViewModel) {
                     when {
                         play.buffering -> "Bağlanıyor…"
                         play.song != null -> station.name
-                        play.playing -> "Canlı yayın"
+                        play.playing -> "Canlı yayın · radyo şarkı bilgisi göndermiyor"
                         else -> "Duraklatıldı"
                     } + if (left > 0) " · $left dk sonra kapanır" else "",
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
