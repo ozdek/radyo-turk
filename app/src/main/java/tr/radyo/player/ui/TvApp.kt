@@ -298,7 +298,7 @@ private fun TvNowPlaying(vm: MainViewModel) {
             Text("Bir istasyon seçip OK'a basın.", fontSize = 18.sp, color = Muted, modifier = Modifier.weight(1f))
             return@Row
         }
-        Logo(station, 56)
+        Logo(station, 56, play.cover)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(play.song ?: station.name, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -352,6 +352,7 @@ private fun TvUpdateBanner(vm: MainViewModel) {
 private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
     val state by vm.updater.state.collectAsStateWithLifecycle()
     val auto by vm.updater.auto.collectAsStateWithLifecycle()
+    val covers by vm.covers.collectAsStateWithLifecycle()
     val uri = LocalUriHandler.current
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.padding(start = 16.dp)) { AboutHeader(vm.updater.current) }
@@ -372,6 +373,9 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
             { if (state is UpdateState.Ready || state is UpdateState.Available) vm.installUpdate() else if (!updateBusy(state)) vm.checkForUpdate() },
             Modifier.fillMaxWidth(),
         ) { Text(updateAction(state), fontSize = 20.sp) }
+        TvButton({ vm.setCovers(!covers) }, Modifier.fillMaxWidth()) {
+            Text("Albüm kapakları: " + if (covers) "Açık" else "Kapalı", fontSize = 20.sp)
+        }
         TvButton({ vm.updater.setAuto(!auto) }, Modifier.fillMaxWidth()) {
             Text("Otomatik güncelleme: " + if (auto) "Açık" else "Kapalı", fontSize = 20.sp)
         }

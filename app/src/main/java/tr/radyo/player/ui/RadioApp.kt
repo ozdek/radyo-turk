@@ -301,11 +301,11 @@ private fun HiddenRow(vm: MainViewModel, s: RadioStation, action: String, onActi
 }
 
 @Composable
-internal fun Logo(s: RadioStation, size: Int) {
+internal fun Logo(s: RadioStation, size: Int, cover: String? = null) {
     val shape = RoundedCornerShape(8.dp)
     Box(Modifier.size(size.dp).clip(shape), contentAlignment = Alignment.Center) {
         Icon(Icons.Filled.Radio, null, tint = Color(0xFF777777))
-        if (s.logo != null) AsyncImage(s.logo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        (cover ?: s.logo)?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
     }
 }
 
@@ -321,7 +321,7 @@ private fun NowPlaying(vm: MainViewModel) {
 
     Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Logo(station, 44)
+            Logo(station, 44, play.cover)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(play.song ?: station.name, maxLines = 1, overflow = TextOverflow.Ellipsis)

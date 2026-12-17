@@ -26,6 +26,7 @@ import tr.radyo.core.RadioStation
 import tr.radyo.player.data.Favorites
 import tr.radyo.player.data.HiddenStations
 import tr.radyo.player.data.RadioApi
+import tr.radyo.player.data.Settings
 import tr.radyo.player.data.UpdateState
 import tr.radyo.player.data.Updater
 
@@ -49,6 +50,8 @@ data class PlayState(
     val buffering: Boolean = false,
     /** The song the station says it is playing (from the stream's ICY metadata), if any. */
     val song: String? = null,
+    /** The cover of that song, when one was found (the station's own logo is not a cover). */
+    val cover: String? = null,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -147,6 +150,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** When the sleep timer will pause the radio (epoch millis), or 0 for none. */
     val sleepAt = MutableStateFlow(0L)
 
+    /** Album covers of the playing song (looked up by its title); on by default. */
+    val covers = MutableStateFlow(Settings.covers(app))
+    fun setCovers(on: Boolean) { covers.value = on; Settings.setCovers(getApplication(), on) }
+
     private fun connect() {
         val ctx = getApplication<Application>()
         val token = SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))
@@ -173,6 +180,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // Nothing loaded: nothing playing. Otherwise the station of the current item, which may have been
             // started elsewhere (the car's screen, or before the app was closed and opened again).
             station = station,
+            cover = p.mediaMetadata.artworkUri?.toString()?.takeIf { it != station?.logo },
         )
     }
 

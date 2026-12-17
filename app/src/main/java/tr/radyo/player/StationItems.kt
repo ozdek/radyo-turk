@@ -1,5 +1,6 @@
 package tr.radyo.player
 
+import android.os.Bundle
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -9,6 +10,9 @@ import tr.radyo.core.RadioStation
 
 /** Shown as the title until the station tells which song it is playing. */
 const val LIVE = "Canlı yayın"
+
+/** Key of the station's own logo in an item's extras: the artwork becomes the song's cover while one is known. */
+const val LOGO = "logo"
 
 object StationItems {
     const val ROOT = CarIds.ROOT
@@ -25,6 +29,7 @@ object StationItems {
         .apply { if (s.hls) setMimeType(MimeTypes.APPLICATION_M3U8) }
         .setMediaMetadata(
             MediaMetadata.Builder().setTitle(LIVE).setArtist(s.name).setStation(s.name)
+                .setExtras(Bundle().apply { putString(LOGO, s.logo) })
                 .setArtworkUri(s.logo?.toUri()).setIsBrowsable(false).setIsPlayable(true).build(),
         )
         .build()
