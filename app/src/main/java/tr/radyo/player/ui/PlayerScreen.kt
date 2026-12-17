@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -172,7 +173,7 @@ internal fun PlayerScreen(vm: MainViewModel) {
                 }
             }
             if (landscape) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
                     top()
                     Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         cover(Modifier.weight(1f).fillMaxHeight().padding(8.dp))
@@ -181,7 +182,7 @@ internal fun PlayerScreen(vm: MainViewModel) {
                     }
                 }
             } else {
-                Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
                     top()
                     cover(Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp))
                     info(Modifier.fillMaxWidth())
