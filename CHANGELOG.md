@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 — 2026-12-17
+
+### Fixed
+- Full-screen player: the top row no longer hides under the status bar and the buttons at the bottom no longer sit under
+  the navigation bar (the page now keeps clear of the system bars and display cut-outs).
+
 ## 1.5.0 — 2026-12-17
 
 ### Changed
