@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 — 2026-12-17
+
+### Changed
+- **Split screen with a big cover.** While a radio plays, half of the screen shows its cover (the station's logo when the
+  song has none) over a blurred copy of itself, with the song, the station and the play/pause, stop and sleep-timer buttons.
+  Wide screens (TV, tablets, phones on their side): stations on the left, cover on the right. Upright phones: stations above,
+  cover below. This replaces the small bar at the bottom.
+
 ## 1.4.0 — 2026-12-17
 
 ### Added
