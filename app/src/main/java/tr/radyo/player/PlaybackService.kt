@@ -71,6 +71,7 @@ class PlaybackService : MediaLibraryService() {
     private val known = ConcurrentHashMap<String, RadioStation>()
     private val handler = Handler(Looper.getMainLooper())
     private var retries = 0
+    private var shownId = ""
     private val sleepNow = Runnable { session?.player?.pause() }
 
     override fun onCreate() {
@@ -105,7 +106,10 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onMetadata(metadata: Metadata) {
-                for (k in 0 until metadata.length()) (metadata[k] as? IcyInfo)?.let { StreamDiag.icy.value = "${it.title}" }
+                for (k in 0 until metadata.length()) (metadata[k] as? IcyInfo)?.let { info ->
+                    StreamDiag.icy.value = "${info.title}"
+                    showSong(player, info.title)
+                }
             }
 
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
@@ -116,7 +120,7 @@ class PlaybackService : MediaLibraryService() {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 if (mediaItem == null) return
                 retries = 0
-                StreamDiag.header.value = "—"; StreamDiag.icy.value = "—"
+                if (mediaItem.mediaId != shownId) { shownId = mediaItem.mediaId; StreamDiag.header.value = "—"; StreamDiag.icy.value = "—" }
                 saveLast(mediaItem)
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) api.reportPlay(mediaItem.mediaId)
             }
@@ -168,6 +172,18 @@ class PlaybackService : MediaLibraryService() {
         }
         session = null
         super.onDestroy()
+    }
+
+    /**
+     * The song the stream names becomes the item's title. The player gives the item's own title (the one set when it was
+     * built) priority over what the stream sends, so the stream's title has to be written into the item. Same link, so the
+     * player updates the item without reloading it.
+     */
+    private fun showSong(player: Player, song: String?) {
+        val title = song?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        val item = player.currentMediaItem ?: return
+        if (item.mediaMetadata.title?.toString() == title) return
+        player.replaceMediaItem(player.currentMediaItemIndex, item.buildUpon().setMediaMetadata(item.mediaMetadata.buildUpon().setTitle(title).build()).build())
     }
 
     private val lastPrefs get() = getSharedPreferences("playback", Context.MODE_PRIVATE)
