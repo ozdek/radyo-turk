@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.8 — 2026-12-17
+
+### Fixed
+- The song a station sends (ICY title) now shows in the app, the notification and the car. The player ignored it because
+  the item already carried a title ("Canlı yayın"); the song is now written into the item, without reloading the stream.
+
 ## 1.3.7 — 2026-12-17
 
 ### Added
