@@ -128,6 +128,13 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
+    // The app swiped away from the recent apps means "close it": the radio stops and the notification goes
+    // (minimising the app, or turning the screen off, still plays on).
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        stopPlayback()
+        pauseAllPlayersAndStopSelf()
+    }
+
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         scope.cancel()

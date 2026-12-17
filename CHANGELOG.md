@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.6 — 2026-12-17
+
+### Changed
+- Swiping Dayı Radyo away from the recent apps now stops the radio and removes the notification. Minimising the app or
+  turning the screen off still keeps it playing; the notification's Stop button is unchanged.
+
 ## 1.3.5 — 2026-12-17
 
 ### Changed
