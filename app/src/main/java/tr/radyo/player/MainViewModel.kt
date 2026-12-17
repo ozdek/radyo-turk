@@ -152,6 +152,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Album covers of the playing song (looked up by its title); on by default. */
     val covers = MutableStateFlow(Settings.covers(app))
+    /** True: the full-screen player; false: the split screen with the cover beside the list. */
+    val fullPlayer = MutableStateFlow(Settings.fullPlayer(app))
+    fun setFullPlayer(on: Boolean) { fullPlayer.value = on; if (!on) playerOpen.value = false; Settings.setFullPlayer(getApplication(), on) }
+
+    /** The full-screen player is showing. Picking a radio opens it (in that mode). */
+    val playerOpen = MutableStateFlow(false)
+    fun openPlayer() { if (_play.value.station != null) playerOpen.value = true }
+    fun closePlayer() { playerOpen.value = false }
+
+    fun next() { controller?.seekToNext() }
+    fun previous() { controller?.seekToPrevious() }
+
     fun setCovers(on: Boolean) { covers.value = on; Settings.setCovers(getApplication(), on) }
 
     private fun connect() {
@@ -203,6 +215,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val c = controller ?: return
         val queue = listOf(shown.value.visible, favorites.items.value).firstOrNull { l -> l.any { it.uuid == s.uuid } } ?: listOf(s)
         _play.value = PlayState(station = s, buffering = true)
+        if (fullPlayer.value) playerOpen.value = true
         c.setMediaItems(queue.map { StationItems.play(it) }, queue.indexOfFirst { it.uuid == s.uuid }.coerceAtLeast(0), C.TIME_UNSET)
         c.prepare()
         c.play()
@@ -217,6 +230,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun stop() {
         controller?.run { stop(); clearMediaItems() }
         _play.value = PlayState()
+        playerOpen.value = false
         setSleep(0)
     }
 

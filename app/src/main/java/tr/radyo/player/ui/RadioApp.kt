@@ -1,6 +1,7 @@
 package tr.radyo.player.ui
 
 import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,7 +94,17 @@ internal val SLEEP_MINUTES = listOf(15, 30, 45, 60, 90)
 fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
     MaterialTheme(colorScheme = Scheme) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            if (tv) TvApp(vm) else PhoneApp(vm)
+            Box(Modifier.fillMaxSize()) {
+                if (tv) TvApp(vm) else PhoneApp(vm)
+                // Full-screen player mode: opens over the lists when a radio is picked (Back or the arrow closes it).
+                val full by vm.fullPlayer.collectAsStateWithLifecycle()
+                val open by vm.playerOpen.collectAsStateWithLifecycle()
+                val playing by vm.play.collectAsStateWithLifecycle()
+                if (full && open && playing.station != null) {
+                    BackHandler { vm.closePlayer() }
+                    PlayerScreen(vm)
+                }
+            }
         }
     }
 }
@@ -104,11 +115,13 @@ private fun PhoneApp(vm: MainViewModel) {
         run {
             var tab by remember { mutableStateOf(0) }
             val play by vm.play.collectAsStateWithLifecycle()
+            val full by vm.fullPlayer.collectAsStateWithLifecycle()
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
                     Column {
                         UpdateBanner(vm)
+                        if (full && play.station != null) MiniBar(vm)
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                             NavigationBarItem(
                                 selected = tab == 0, onClick = { tab = 0 },
@@ -141,7 +154,7 @@ private fun PhoneApp(vm: MainViewModel) {
                     Box(m) { when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); 2 -> HiddenScreen(vm); else -> AboutScreen(vm) } }
                 }
                 val panel: @Composable (Modifier) -> Unit = { m -> CoverPanel(vm, m, left) { PhoneControls(vm, left) } }
-                val playing = play.station != null
+                val playing = play.station != null && !full
                 if (!playing) list(Modifier.padding(pad).fillMaxSize())
                 else if (wide) Row(Modifier.padding(pad).fillMaxSize()) {
                     list(Modifier.weight(1f).fillMaxHeight())

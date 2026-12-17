@@ -7,6 +7,9 @@
   song has none) over a blurred copy of itself, with the song, the station and the play/pause, stop and sleep-timer buttons.
   Wide screens (TV, tablets, phones on their side): stations on the left, cover on the right. Upright phones: stations above,
   cover below. This replaces the small bar at the bottom.
+- **Full-screen player** (About → "Tam ekran oynatıcı", off by default): picking a radio opens a music-player page with the
+  big cover, the song, heart, sleep timer, stop, previous/next station and a "CANLI" line; the lists keep a small bar at the
+  bottom that opens it again. Upright and on its side, phone, tablet and TV; Back or the arrow closes it.
 
 ## 1.4.0 — 2026-12-17
 

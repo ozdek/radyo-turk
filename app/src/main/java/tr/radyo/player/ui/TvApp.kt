@@ -113,6 +113,7 @@ fun TvApp(vm: MainViewModel) {
     val first = remember { FocusRequester() }
     var focusedOnce by remember { mutableStateOf(false) }
     val playNow by vm.play.collectAsStateWithLifecycle()
+    val fullNow by vm.fullPlayer.collectAsStateWithLifecycle()
     val sleepAtNow by vm.sleepAt.collectAsStateWithLifecycle()
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(sleepAtNow) { while (sleepAtNow > System.currentTimeMillis()) { clock = System.currentTimeMillis(); delay(1000) } }
@@ -209,7 +210,7 @@ fun TvApp(vm: MainViewModel) {
                 }
             }
             // ---- What is playing: the big cover, on the right ----
-            if (playNow.station != null) {
+            if (playNow.station != null && !fullNow) {
                 Spacer(Modifier.width(24.dp))
                 CoverPanel(vm, Modifier.width(400.dp).fillMaxHeight().padding(bottom = 12.dp), sleepLeft, 24.sp) { TvControls(vm, sleepLeft) }
             }
@@ -294,7 +295,8 @@ private fun TvHiddenRow(vm: MainViewModel, s: RadioStation, onShow: () -> Unit) 
 @Composable
 private fun TvNowPlaying(vm: MainViewModel) {
     val play by vm.play.collectAsStateWithLifecycle()
-    if (play.station != null) return
+    val full by vm.fullPlayer.collectAsStateWithLifecycle()
+    if (play.station != null) { if (full) MiniBar(vm); return }
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 32.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -349,6 +351,7 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
     val state by vm.updater.state.collectAsStateWithLifecycle()
     val auto by vm.updater.auto.collectAsStateWithLifecycle()
     val covers by vm.covers.collectAsStateWithLifecycle()
+    val fullPlayer by vm.fullPlayer.collectAsStateWithLifecycle()
     val uri = LocalUriHandler.current
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.padding(start = 16.dp)) { AboutHeader(vm.updater.current) }
@@ -369,6 +372,9 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
             { if (state is UpdateState.Ready || state is UpdateState.Available) vm.installUpdate() else if (!updateBusy(state)) vm.checkForUpdate() },
             Modifier.fillMaxWidth(),
         ) { Text(updateAction(state), fontSize = 20.sp) }
+        TvButton({ vm.setFullPlayer(!fullPlayer) }, Modifier.fillMaxWidth()) {
+            Text("Oynatıcı: " + if (fullPlayer) "Tam ekran" else "Bölünmüş ekran", fontSize = 20.sp)
+        }
         TvButton({ vm.setCovers(!covers) }, Modifier.fillMaxWidth()) {
             Text("Albüm kapakları: " + if (covers) "Açık" else "Kapalı", fontSize = 20.sp)
         }
