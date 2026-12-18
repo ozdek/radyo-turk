@@ -2,6 +2,9 @@
 
 ## 1.7.0 — beta
 
+### Fixed
+- Beta güncellemesi: GitHub sürümleri etiket adına göre metin olarak sıraladığı için beta.10, beta.9'dan eski sanılıyordu; artık en yüksek beta numarası seçilir.
+
 ### Added
 - Ülke sırası: A-Z (varsayılan) ya da istasyon sayısına göre; Türkiye her zaman başta (Ülkeler sekmesi, ülke menüsü, TV). Ayarlar'dan ya da sekmedeki düğmeden değişir.
 - Eksik logolar: logosu olmayan radyolar için dizinde (aynı radyonun başka kaydı), web sitesinde ve Vikipedi'de logo aranır (Ayarlar'dan kapatılabilir); bulunmazsa addan türeyen renkli, baş harfli simge gösterilir.

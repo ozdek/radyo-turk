@@ -92,4 +92,14 @@ class UpdatesTest {
         assertFalse(Updates.isNewer("1.7.0-beta.10", "1.7.0-beta.9"))
         assertTrue(Updates.isNewer("1.6.2", "1.7.0-beta.1"))
     }
+
+    @Test fun betaChannelPicksTheHighestNumberEvenWhenTheListIsOrderedAsText() {
+        fun pre(n: Int): String {
+            val u = "https://github.com/ozdek/radyo-turk/releases/download/v1.7.0-beta.$n/"
+            return """{"tag_name":"v1.7.0-beta.$n","draft":false,"prerelease":true,"body":"","assets":[{"name":"dayi-radyo-beta.apk","browser_download_url":"${u}dayi-radyo-beta.apk","size":5}]}"""
+        }
+        // GitHub lists tags by name as text: 9, 2, 10, 1.
+        val r = Updates.parseBeta("[" + listOf(9, 2, 10, 1).joinToString(",") { pre(it) } + "]")!!
+        assertEquals("1.7.0-beta.10", r.version)
+    }
 }
