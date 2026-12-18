@@ -1,34 +1,60 @@
 <div align="center"><img src="docs/img/banner.jpg" width="720" alt="Dayı Radyo"></div>
 
+<div align="center">
+
+[![Son sürüm](https://img.shields.io/github/v/release/ozdek/radyo-turk?color=E9702E&label=son%20s%C3%BCr%C3%BCm)](https://github.com/ozdek/radyo-turk/releases/latest)
+[![Toplam indirme](https://img.shields.io/github/downloads/ozdek/radyo-turk/total?color=E9702E&label=toplam%20indirme)](https://github.com/ozdek/radyo-turk/releases)
+[![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-1D2F3D)](LICENSE)
+[![Telegram](https://img.shields.io/badge/Telegram-firetvturk-1D2F3D)](https://t.me/firetvturk)
+
+</div>
+
 # Dayı Radyo
 
-Türkiye'nin en çok dinlenen radyolarını [radio-browser.info](https://www.radio-browser.info/) dizininden listeleyen,
-**ekran kapalıyken ve uygulama kapalıyken de çalmaya devam eden** basit bir Android radyo çalar.
+Türkiye'nin en çok dinlenen radyolarını [radio-browser.info](https://www.radio-browser.info/) dizininden listeleyen, ücretsiz,
+reklamsız ve açık kaynaklı bir Android radyo çalar. **Ekran kapalıyken ve uygulama küçültülmüşken de çalmaya devam eder.**
+Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır.
 
-A small Android internet-radio player for Turkish stations (radio-browser.info API) that keeps playing in the background.
-
-## Özellikler
-- Radio Browser API: en çok dinlenenden başlayarak, bozuk bağlantılar elenmiş (`order=clickcount&reverse=true&hidebroken=true&countrycode=TR`),
-  sayfalı liste, isim araması, etiket süzgeci (pop, haber, türkü…); ülke açılır menüden seçilir (varsayılan Türkiye, "Tüm dünya" dahil)
-- Arka planda çalma: Media3 `MediaSessionService` (foreground service); bildirim, kilit ekranı ve kulaklık/Bluetooth tuşlarıyla kontrol
-- Şarkı bilgisi (ICY metadata) ve istasyon logosu bildirimde
-- Aynı radyo iki kez listelenmişse otomatik tek gösterilir; istemediğiniz radyoları göz simgesiyle gizleyebilir, **Gizlenenler** sayfasından geri getirebilirsiniz
-- Bildirimde ve kilit ekranında Duraklat ve Durdur düğmeleri
-- Favoriler (cihazda saklanır), uyku zamanlayıcısı (15–90 dk)
-- Bağlantı koparsa otomatik yeniden bağlanma (5 deneme)
-- Dinleme sayısı için `/json/url/{uuid}` çağrısı (Radio Browser'ın istediği şekilde)
+A free, ad-free, open-source Android internet-radio player for Turkish stations (radio-browser.info API) that keeps playing in the
+background. Phone, tablet, Android TV / Fire TV and Android Auto.
 
 ## İndirme / Download
 - **Telefon:** <https://github.com/ozdek/radyo-turk/releases/latest/download/dayi-radyo.apk>
 - **Android TV / Fire TV:** Downloader uygulamasında kod: **9447608**
 - **Telegram:** <https://t.me/firetvturk>
 
-Uygulamanın içinde **Hakkında** sayfasından güncellemeler denetlenebilir; otomatik güncelleme açıktır (yeni sürümü indirir, yüklemeyi sizin onayınızla yapar).
+Uygulamanın içinde **Hakkında** sayfasından güncellemeler denetlenebilir; otomatik güncelleme açıktır (yeni sürümü indirir, yüklemeyi
+sizin onayınızla yapar). Toplam indirme sayısı, yayınlardaki tüm dosyaların (APK, sağlama dosyaları, uygulama içi güncellemeler) toplamıdır;
+gerçek kişi sayısından fazla görünür.
+
+## Özellikler
+**Dinleme**
+- En çok dinlenenden başlayan liste (bozuk bağlantılar elenmiş), ülke seçimi (varsayılan Türkiye, "Tüm dünya" dahil), tür düğmeleri ve isim araması.
+  Arama, ülkedeki tüm türlerde arar. Tür düğmeleri aynı türün Türkçe ve İngilizce adlarını birlikte sorar ("klasik" + "classical").
+- Arka planda çalma (ön plan servisi): bildirim, kilit ekranı, kulaklık ve Bluetooth tuşlarıyla kontrol; bildirimde Duraklat ve Durdur.
+  Uygulamayı son uygulamalardan kaydırıp kapatınca radyo durur.
+- Bağlantı koparsa otomatik yeniden bağlanma.
+- Uyku zamanlayıcısı (15–90 dk).
+
+**Şarkı ve kapak**
+- Radyo şarkı adını gönderiyorsa (ICY) ekranda, bildirimde ve arabada gösterilir. Göndermeyen radyolarda bu da yazılır.
+- **Albüm kapağı:** "Sanatçı - Şarkı" biçimindeki şarkı adından iTunes aramasıyla bulunur; emin değilse radyo logosu kalır.
+  Hakkında'dan kapatılabilir. Yalnızca şarkı metni gönderilir.
+
+**Görünüm**
+- **Bölünmüş ekran** (varsayılan): solda liste, sağda büyük kapak ve düğmeler (dik telefonda altta). İsteğe bağlı **tam ekran müzik çalar** sayfası
+  (Hakkında → "Tam ekran oynatıcı"): büyük kapak, kayan şarkı adı, favori, uyku, durdur, önceki/sonraki radyo.
+- Android TV / Fire TV için kumandayla gezilen ayrı arayüz.
+
+**Favoriler ve liste**
+- Favoriler cihazda saklanır; **Sırala** ile yukarı/aşağı alınır, çıkarılır. İsteğe bağlı olarak uygulama favorilerle açılır.
+- **Önceki / sonraki radyo:** kumandanın ileri-geri tuşları, bildirim ve çalar düğmeleri seçtiğiniz listede (favorilerden başladıysanız favorilerde) gezdirir.
+- Aynı radyo iki kez listelenmişse otomatik tek gösterilir; istemediğiniz radyoları göz simgesiyle gizleyip **Gizlenenler** sayfasından geri getirebilirsiniz.
 
 ## Cihazlar
-- **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler, mini oynatıcı).
-- **Android TV / Fire TV:** kumanda ile gezilen ayrı arayüz (sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner). Cihaz türü otomatik seçilir; TV ana ekranında Dayı Radyo logosu ve banner'ı ile görünür.
-- Kumandanın oynat/duraklat tuşu medya oturumu üzerinden çalışır.
+- **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler: İstasyonlar, Favoriler, Gizlenenler, Hakkında).
+- **Android TV / Fire TV:** sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner.
+  Cihaz türü otomatik seçilir; TV ana ekranında logo ve banner ile görünür. Sığmayan radyo adları kendiliğinden kayar.
 - **Android Auto:** araç ekranında medya uygulaması olarak görünür (Favoriler, en çok dinlenenler, türler, ülkeler; sesli komut).
   Google Play dışından kurulan uygulamalar için Android Auto'da bir kez **"Bilinmeyen kaynaklar"** açılmalıdır:
   telefonda Android Auto ayarları → alt kısımdaki sürüm numarasına 10 kez dokunun → sağ üstteki ⋮ → **Geliştirici ayarları** → **Bilinmeyen kaynaklar**'ı işaretleyin; Android Auto'yu kapatıp açın.
@@ -37,8 +63,8 @@ Uygulamanın içinde **Hakkında** sayfasından güncellemeler denetlenebilir; o
 ## Yapı
 | Modül | İçerik |
 |---|---|
-| `core` | Saf Kotlin: API yolları, JSON ayrıştırma, favori kodlama. JVM testleri var (`./gradlew :core:test`) |
-| `app` | Compose arayüz, `PlaybackService` (ExoPlayer + MediaSession), ağ ve favoriler |
+| `core` | Saf Kotlin: API yolları, JSON ayrıştırma, favori kodlama, kopya radyo bulma, tür adları, albüm kapağı eşleştirme, güncelleme denetimi. JVM testleri var (`./gradlew :core:test`) |
+| `app` | Compose arayüz, `PlaybackService` (ExoPlayer + MediaLibrarySession), ağ, favoriler, ayarlar |
 
 Android 8.0+ (minSdk 26). Birçok istasyon düz `http` yayını yaptığı için `usesCleartextTraffic` açık.
 
@@ -47,11 +73,13 @@ Android 8.0+ (minSdk 26). Birçok istasyon düz `http` yayını yaptığı için
 ./gradlew :core:test
 ./gradlew :app:assembleDebug
 ```
-APK: `app/build/outputs/apk/debug/`. Yayınlanmış son sürüm: <https://github.com/ozdek/radyo-turk/releases/latest/download/dayi-radyo.apk>. GitHub Actions her push'ta derler ve APK'yı artifact olarak yükler.
+APK: `app/build/outputs/apk/debug/`. GitHub Actions her push'ta çekirdek testleri ve derlemeyi çalıştırır. Sürüm yayınlama: [RELEASING.md](RELEASING.md).
 
 ## Gizlilik
-Radio Browser'a yalnızca arama sözcüğü, ülke kodu ve çalınan istasyonun kimliği gider. Cihaz veya kullanıcı bilgisi gönderilmez.
+Cihaz veya kullanıcı bilgisi gönderilmez. Dışarı giden isteklerin tam listesi [PRIVACY.md](PRIVACY.md)'de: radio-browser.info'ya arama sözcüğü,
+ülke kodu ve çalınan istasyonun kimliği; GitHub'a güncelleme denetimi; iTunes'a (kapak açıksa) yalnızca "Sanatçı - Şarkı" metni.
+Bu sayfadaki rozetler shields.io'dan yüklenir (yalnızca bu sayfayı açanlar için).
 
 ## Lisans / Licence
-GPL-3.0 — bkz. [LICENSE](LICENSE) ve [NOTICE](NOTICE). Gizlilik: [PRIVACY.md](PRIVACY.md). Sürüm yayınlama: [RELEASING.md](RELEASING.md).
+GPL-3.0 — bkz. [LICENSE](LICENSE) ve [NOTICE](NOTICE).
 Radyo istasyonlarının yayınları sahiplerine aittir; uygulama yalnızca radio-browser.info dizinindeki istasyonları çalar.
