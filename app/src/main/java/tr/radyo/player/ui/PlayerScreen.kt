@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
+import tr.radyo.player.LyricsUi
 import tr.radyo.player.MainViewModel
 import tr.radyo.player.SongEntry
 
@@ -129,6 +130,8 @@ internal fun PlayerScreen(vm: MainViewModel) {
     if (eqOpen) EqualizerDialog { eqOpen = false }
     var dragY by remember { mutableFloatStateOf(0f) }
     val songs by vm.history.songs.collectAsStateWithLifecycle()
+    val lyrics by vm.lyrics.collectAsStateWithLifecycle()
+    val lyricsOn by vm.lyricsOn.collectAsStateWithLifecycle()
     Surface(
         Modifier.fillMaxSize().offset { IntOffset(0, dragY.roundToInt()) }.pointerInput(Unit) {
             // Pull the sheet down to close it (touch only; the lists inside take their own drags first).
@@ -160,28 +163,29 @@ internal fun PlayerScreen(vm: MainViewModel) {
                     var page by remember { mutableStateOf(0) }
                     Column(m) {
                         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Kapak", "Bilgi", "Şarkılar").forEachIndexed { i, label ->
+                            listOf("Kapak", "Bilgi", "Şarkılar", "Sözler").forEachIndexed { i, label ->
                                 FocusClick({ page = i }, Modifier.background(if (page == i) Red else Color(0x33FFFFFF), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 8.dp)) {
                                     Text(label, fontSize = 16.sp)
                                 }
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
-                            when (page) { 0 -> coverImage(Modifier.fillMaxSize()); 1 -> StationInfoPage(station); else -> SongsPage(songs) }
+                            when (page) { 0 -> coverImage(Modifier.fillMaxSize()); 1 -> StationInfoPage(station); 2 -> SongsPage(songs); else -> LyricsPage(lyrics, lyricsOn) }
                         }
                     }
                 } else {
-                    val pager = rememberPagerState { 3 }
+                    val pager = rememberPagerState { 4 }
                     Column(m) {
                         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
                             when (page) {
                                 0 -> coverImage(Modifier.fillMaxSize())
                                 1 -> StationInfoPage(station)
-                                else -> SongsPage(songs)
+                                2 -> SongsPage(songs)
+                                else -> LyricsPage(lyrics, lyricsOn)
                             }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
-                            repeat(3) { i ->
+                            repeat(4) { i ->
                                 Box(Modifier.padding(horizontal = 4.dp).size(8.dp).clip(CircleShape).background(if (pager.currentPage == i) Red else Color(0x66FFFFFF)))
                             }
                         }
@@ -274,6 +278,26 @@ private fun InfoLine(label: String, value: String) {
     Column {
         Text(label, fontSize = 13.sp, color = Color(0xFFAAAAAA))
         Text(value, fontSize = 17.sp)
+    }
+}
+
+@Composable
+private fun LyricsPage(l: LyricsUi, enabled: Boolean) {
+    val msg = when {
+        !enabled -> "Şarkı sözleri kapalı. Ayarlar'dan açabilirsiniz."
+        l.song == null -> "Radyo şarkı adı gönderince sözler burada görünür."
+        l.loading -> "Sözler aranıyor…"
+        l.text == null -> "Bu şarkının sözü bulunamadı."
+        else -> null
+    }
+    if (msg != null) {
+        Box(Modifier.fillMaxSize(), Alignment.Center) { Text(msg, color = Color(0xFFAAAAAA), textAlign = TextAlign.Center) }
+        return
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(8.dp)) {
+        Text(l.song.orEmpty(), fontSize = 14.sp, color = Color(0xFFAAAAAA))
+        Spacer(Modifier.height(8.dp))
+        Text(l.text.orEmpty(), fontSize = 18.sp, lineHeight = 26.sp)
     }
 }
 

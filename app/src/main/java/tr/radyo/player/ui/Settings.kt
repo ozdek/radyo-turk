@@ -57,6 +57,7 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
     val theme by vm.theme.collectAsStateWithLifecycle()
     val round by vm.roundLogos.collectAsStateWithLifecycle()
     val compact by vm.compact.collectAsStateWithLifecycle()
+    val lyricsOn by vm.lyricsOn.collectAsStateWithLifecycle()
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var eqOpen by androidx.compose.runtime.remember { mutableStateOf(false) }
@@ -120,6 +121,7 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
             }
             Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
         }
+        SwitchRow("Şarkı sözleri", "Çalan şarkının sözleri oynatıcıda ayrı bir sayfada gösterilir. Yalnızca \"Sanatçı - Şarkı\" metni LRCLIB'e gönderilir.", lyricsOn) { vm.setLyrics(it) }
         SwitchRow("Kompakt liste", "İstasyon satırları daha sıkı durur, ekrana daha çok radyo sığar.", compact) { vm.setCompact(it) }
         SwitchRow("Yuvarlak logolar", "İstasyon logoları daire olarak gösterilir.", round) { vm.setRoundLogos(it) }
         Text("Ses ve alarm", style = MaterialTheme.typography.titleMedium, color = Red)

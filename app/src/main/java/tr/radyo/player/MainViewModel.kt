@@ -59,6 +59,9 @@ data class PlayState(
 /** A song a station played while the app listened (newest first in [MainViewModel.songLog]). */
 data class SongEntry(val title: String, val station: String, val at: Long)
 
+/** What the lyrics page shows: the song it is for, whether the lookup is running, and the text if one was found. */
+data class LyricsUi(val song: String? = null, val loading: Boolean = false, val text: String? = null)
+
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val api = RadioApi()
     val favorites = Favorites(app)
@@ -228,6 +231,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val station = item?.let { stationOf(it) }
         val songNow = title?.takeIf { it.isNotBlank() && it != LIVE && !it.trim().equals(station?.name?.trim(), ignoreCase = true) }
         if (station != null && songNow != null) history.addSong(SongEntry(songNow, station.name, System.currentTimeMillis()))
+        updateLyrics(songNow)
         _play.value = PlayState(
             playing = p.isPlaying,
             buffering = p.playbackState == Player.STATE_BUFFERING,
@@ -295,6 +299,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (c.mediaItemCount > 0) return
         val s = when (startPlay.value) { 1 -> history.stations.value.firstOrNull(); 2 -> favorites.items.value.firstOrNull(); else -> null } ?: return
         play(s, if (startPlay.value == 2) favorites.items.value else null)
+    }
+
+    // ---- Lyrics ----
+    val lyricsOn = MutableStateFlow(Settings.lyrics(app))
+    val lyrics = MutableStateFlow(LyricsUi())
+    private var lyricsFor: String? = null
+    private var lyricsJob: Job? = null
+    private val lyricsCache = HashMap<String, String>()
+    fun setLyrics(on: Boolean) { lyricsOn.value = on; Settings.setLyrics(getApplication(), on); lyricsFor = null; updateLyrics(_play.value.song) }
+
+    private fun updateLyrics(song: String?) {
+        if (song == lyricsFor) return
+        lyricsFor = song
+        lyricsJob?.cancel()
+        if (song == null || !lyricsOn.value || !tr.radyo.core.Lyrics.lookupable(song)) { lyrics.value = LyricsUi(song); return }
+        lyricsCache[song]?.let { lyrics.value = LyricsUi(song, false, it); return }
+        lyrics.value = LyricsUi(song, loading = true)
+        lyricsJob = viewModelScope.launch {
+            val text = api.lyricsFor(song)
+            if (text != null) lyricsCache[song] = text
+            lyrics.value = LyricsUi(song, false, text)
+        }
     }
 
     // ---- Looks ----
