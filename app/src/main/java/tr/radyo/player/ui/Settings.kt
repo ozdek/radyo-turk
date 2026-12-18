@@ -56,6 +56,7 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
     val headset by vm.headsetResume.collectAsStateWithLifecycle()
     val theme by vm.theme.collectAsStateWithLifecycle()
     val round by vm.roundLogos.collectAsStateWithLifecycle()
+    val compact by vm.compact.collectAsStateWithLifecycle()
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var alarmDialog by androidx.compose.runtime.remember { mutableStateOf(false) }
@@ -117,6 +118,7 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
             }
             Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
         }
+        SwitchRow("Kompakt liste", "İstasyon satırları daha sıkı durur, ekrana daha çok radyo sığar.", compact) { vm.setCompact(it) }
         SwitchRow("Yuvarlak logolar", "İstasyon logoları daire olarak gösterilir.", round) { vm.setRoundLogos(it) }
         Text("Ses ve alarm", style = MaterialTheme.typography.titleMedium, color = Red)
         Row(Modifier.fillMaxWidth().clickable { alarmDialog = true }, verticalAlignment = Alignment.CenterVertically) {
@@ -199,7 +201,7 @@ private fun SwitchRow(title: String, sub: String, value: Boolean, set: (Boolean)
     }
 }
 
-private fun openEqualizer(ctx: android.content.Context) {
+internal fun openEqualizer(ctx: android.content.Context) {
     val session = tr.radyo.player.PlaybackService.audioSession
     if (session == 0) { android.widget.Toast.makeText(ctx, "Önce bir radyo çalın", android.widget.Toast.LENGTH_SHORT).show(); return }
     val i = android.content.Intent(android.media.audiofx.AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL)
@@ -212,7 +214,7 @@ private fun openEqualizer(ctx: android.content.Context) {
 /** Picks the time and the radio (from the favourites) of the alarm. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun AlarmDialog(
+internal fun AlarmDialog(
     favs: List<tr.radyo.core.RadioStation>, current: tr.radyo.player.data.Alarm.Setting,
     onSave: (tr.radyo.player.data.Alarm.Setting) -> Unit, onDismiss: () -> Unit,
 ) {

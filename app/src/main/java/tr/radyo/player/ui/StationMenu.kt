@@ -75,6 +75,7 @@ internal fun StationMenu(vm: MainViewModel, s: RadioStation, canHide: Boolean, e
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val isFav = favs.any { it.uuid == s.uuid }
     var details by remember { mutableStateOf(false) }
+    var alarm by remember { mutableStateOf(false) }
     DropdownMenu(expanded, onDismiss) {
         DropdownMenuItem({ Text("Ayrıntılar") }, { onDismiss(); details = true })
         DropdownMenuItem({ Text(if (isFav) "Favoriden çıkar" else "Favoriye ekle") }, { onDismiss(); vm.favorites.toggle(s) })
@@ -90,9 +91,14 @@ internal fun StationMenu(vm: MainViewModel, s: RadioStation, canHide: Boolean, e
             vm.stop()
             open(ctx, Intent(Intent.ACTION_VIEW).setDataAndType(s.url.toUri(), "audio/*"))
         })
+        DropdownMenuItem({ Text("Alarm kur") }, { onDismiss(); alarm = true })
         if (canHide) DropdownMenuItem({ Text("Gizle") }, { onDismiss(); vm.hidden.hide(s) })
     }
     if (details) StationDetails(vm, s) { details = false }
+    if (alarm) AlarmDialog(
+        listOf(s), tr.radyo.player.data.Alarm.get(ctx).copy(station = s),
+        { tr.radyo.player.data.Alarm.set(ctx, it); Toast.makeText(ctx, "Alarm kuruldu", Toast.LENGTH_SHORT).show(); alarm = false },
+    ) { alarm = false }
 }
 
 @Composable

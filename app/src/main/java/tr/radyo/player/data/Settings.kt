@@ -51,4 +51,8 @@ object Settings {
     /** The station lists as a grid of logos instead of rows (default off). */
     fun grid(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("grid", false)
     fun setGrid(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("grid", on).apply() }
+
+    /** Tighter station rows (default off). */
+    fun compact(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("compact", false)
+    fun setCompact(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("compact", on).apply() }
 }

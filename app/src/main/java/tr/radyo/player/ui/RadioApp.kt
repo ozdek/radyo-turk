@@ -247,14 +247,14 @@ private fun Directory(vm: MainViewModel) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(StationOrder.entries) { o -> FilterChip(order == o, { vm.setOrder(o) }, label = { Text(orderLabel(o)) }) }
+            item { FilterChip(tag.isNotEmpty() && tag !in TAGS, { vm.loadOptions(); picker = 1 }, label = { Text("Türler") }) }
+            item { FilterChip(language.isNotEmpty(), { vm.loadOptions(); picker = 2 }, label = { Text(if (language.isEmpty()) "Diller" else "Dil: $language") }) }
         }
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item { CountryDropdown(country, vm::setCountry) }
-            item { FilterChip(language.isNotEmpty(), { vm.loadOptions(); picker = 2 }, label = { Text(if (language.isEmpty()) "Dil" else "Dil: $language") }) }
-            item { FilterChip(false, { vm.loadOptions(); picker = 1 }, label = { Text("Tüm türler") }) }
             items(TAGS) { t -> FilterChip(tag == t && query.isBlank(), { vm.setTag(t) }, label = { Text(t) }) }
         }
         if (picker == 1) OptionPicker("Türler", tagOptions, { vm.setTag(it) }, { picker = 0 })
@@ -333,11 +333,12 @@ internal fun StationRow(vm: MainViewModel, s: RadioStation, canHide: Boolean = f
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val isFav = favs.any { it.uuid == s.uuid }
     val current = play.station?.uuid == s.uuid
+    val compact by vm.compact.collectAsStateWithLifecycle()
     Row(
-        Modifier.fillMaxWidth().clickable { vm.play(s, queue) }.padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable { vm.play(s, queue) }.padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Logo(s, 48)
+        Logo(s, if (compact) 36 else 48)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
