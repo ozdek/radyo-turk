@@ -9,6 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import tr.radyo.core.RadioBrowser
 import tr.radyo.core.RadioStation
+import tr.radyo.core.Tags
 import java.util.concurrent.TimeUnit
 
 /** Asks radio-browser.info for stations. Only the search words and country go out; nothing about the listener. */
@@ -44,10 +45,19 @@ class RadioApi(
         throw last ?: IllegalStateException("no server")
     }
 
-    /** One page, the most listened first; tries the next server when one fails. */
+    /**
+     * One page, the most listened first; tries the next server when one fails. A genre is asked for under every name it goes by
+     * ("klasik" and "classical"); the answers are merged, so such a genre has only the first page.
+     */
     suspend fun search(country: String, text: String, tag: String, offset: Int): Result<List<RadioStation>> =
         withContext(Dispatchers.IO) {
-            runCatching { RadioBrowser.parse(get(RadioBrowser.searchPath(country, text, tag, offset))) }
+            runCatching {
+                val tags = Tags.asked(tag)
+                if (tags.size <= 1) RadioBrowser.parse(get(RadioBrowser.searchPath(country, text, tags.firstOrNull().orEmpty(), offset)))
+                else if (offset > 0) emptyList()
+                else tags.flatMap { runCatching { RadioBrowser.parse(get(RadioBrowser.searchPath(country, text, it, 0))) }.getOrDefault(emptyList()) }
+                    .distinctBy { it.uuid }.sortedByDescending { it.clicks }.take(RadioBrowser.PAGE)
+            }
         }
 
     /** One station by its id, or null when it isn't found. */

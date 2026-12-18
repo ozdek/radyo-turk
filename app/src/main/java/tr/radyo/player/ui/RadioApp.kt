@@ -204,7 +204,7 @@ private fun Directory(vm: MainViewModel) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item { CountryDropdown(country, vm::setCountry) }
-            items(TAGS) { t -> FilterChip(tag == t, { vm.setTag(t) }, label = { Text(t) }) }
+            items(TAGS) { t -> FilterChip(tag == t && query.isBlank(), { vm.setTag(t) }, label = { Text(t) }) }
         }
         Box(Modifier.fillMaxSize()) {
             LazyColumn(state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {

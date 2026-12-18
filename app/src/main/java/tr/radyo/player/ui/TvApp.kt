@@ -2,6 +2,7 @@ package tr.radyo.player.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,14 +141,14 @@ fun TvApp(vm: MainViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.weight(1f).fillMaxWidth().padding(start = 32.dp, top = 24.dp, end = 32.dp)) {
             // ---- Menu on the left ----
-            LazyColumn(Modifier.width(210.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                item { Text("Dayı Radyo", fontSize = 28.sp, modifier = Modifier.padding(bottom = 12.dp)) }
+            LazyColumn(Modifier.width(190.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                item { Text("Dayı Radyo", fontSize = 24.sp, modifier = Modifier.padding(bottom = 12.dp)) }
                 item {
                     var open by remember { mutableStateOf(false) }
                     Box(Modifier.fillMaxWidth()) {
                         TvButton({ open = true }, Modifier.fillMaxWidth(), selected = inDirectory) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(Countries.name(country), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                Text(Countries.name(country), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 Icon(Icons.Filled.ArrowDropDown, "Ülke seç", modifier = Modifier.size(28.dp))
                             }
                         }
@@ -156,22 +157,22 @@ fun TvApp(vm: MainViewModel) {
                 }
                 item {
                     TvButton({ showFavorites = true; showHidden = false; showAbout = false }, Modifier.fillMaxWidth(), selected = showFavorites) {
-                        Text("Favoriler (${favs.size})", fontSize = 20.sp)
+                        Text("Favoriler (${favs.size})", fontSize = 18.sp)
                     }
                 }
                 item {
                     TvButton({ showHidden = true; showAbout = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showHidden) {
-                        Text("Gizlenenler (${manual.size + vmShown.duplicates.size})", fontSize = 20.sp)
+                        Text("Gizlenenler (${manual.size + vmShown.duplicates.size})", fontSize = 18.sp)
                     }
                 }
                 item {
                     TvButton({ showAbout = true; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showAbout) {
-                        Text("Hakkında", fontSize = 20.sp)
+                        Text("Hakkında", fontSize = 18.sp)
                     }
                 }
                 item {
                     TvButton({ showFavorites = false; showHidden = false; showAbout = false; searching = !searching }, Modifier.fillMaxWidth(), selected = searching || query.isNotEmpty()) {
-                        Text(if (query.isNotEmpty()) "Ara: $query" else "Ara", fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (query.isNotEmpty()) "Ara: $query" else "Ara", fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 if (searching) item {
@@ -183,12 +184,12 @@ fun TvApp(vm: MainViewModel) {
                 }
                 item { Text("Türler", color = Muted, modifier = Modifier.padding(top = 12.dp, start = 16.dp)) }
                 items(TAGS) { t ->
-                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = inDirectory && tag == t) {
+                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = inDirectory && tag == t && query.isBlank()) {
                         Text(t, fontSize = 18.sp)
                     }
                 }
             }
-            Spacer(Modifier.width(24.dp))
+            Spacer(Modifier.width(16.dp))
 
             // ---- Stations ----
             if (showAbout) TvAbout(vm, Modifier.weight(1f).fillMaxHeight()) else if (showHidden) TvHidden(vm, Modifier.weight(1f).fillMaxHeight()) else Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -224,7 +225,7 @@ fun TvApp(vm: MainViewModel) {
             // ---- What is playing: the big cover, on the right ----
             if (playNow.station != null && !fullNow) {
                 Spacer(Modifier.width(24.dp))
-                CoverPanel(vm, Modifier.weight(0.7f).fillMaxHeight().padding(bottom = 12.dp), sleepLeft, 24.sp) { TvControls(vm, sleepLeft) }
+                CoverPanel(vm, Modifier.weight(0.6f).fillMaxHeight().padding(bottom = 12.dp), sleepLeft, 24.sp) { TvControls(vm, sleepLeft) }
             }
         }
         TvUpdateBanner(vm)
@@ -239,14 +240,15 @@ private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, can
     Row(verticalAlignment = Alignment.CenterVertically) {
         TvButton({ vm.play(s, queue) }, Modifier.weight(1f), focusRequester = requester) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Logo(s, 56)
-                Spacer(Modifier.width(16.dp))
-                Column {
-                    Text(s.name, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (current) Red else Color.Unspecified)
+                Logo(s, 44)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    // A name that does not fit scrolls by itself.
+                    Text(s.name, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Clip, color = if (current) Red else Color.Unspecified, modifier = Modifier.basicMarquee(initialDelayMillis = 1500))
                     Text(
                         listOf(s.codec.takeIf { it.isNotBlank() }, s.bitrate.takeIf { it > 0 }?.let { "$it kbps" }, s.tags.split(',').firstOrNull()?.takeIf { it.isNotBlank() })
                             .filterNotNull().joinToString(" · "),
-                        fontSize = 15.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        fontSize = 13.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.basicMarquee(initialDelayMillis = 1500),
                     )
                 }
             }
@@ -255,13 +257,13 @@ private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, can
         TvButton({ vm.favorites.toggle(s) }) {
             Icon(
                 if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (isFav) "Favoriden çıkar" else "Favoriye ekle",
-                tint = if (isFav) Red else Muted, modifier = Modifier.size(28.dp),
+                tint = if (isFav) Red else Muted, modifier = Modifier.size(24.dp),
             )
         }
         if (canHide) {
             Spacer(Modifier.width(8.dp))
             TvButton({ vm.hidden.hide(s) }) {
-                Icon(Icons.Filled.VisibilityOff, "Bu radyoyu gizle", tint = Muted, modifier = Modifier.size(28.dp))
+                Icon(Icons.Filled.VisibilityOff, "Bu radyoyu gizle", tint = Muted, modifier = Modifier.size(24.dp))
             }
         }
     }
@@ -354,9 +356,11 @@ private fun TvControls(vm: MainViewModel, left: Int) {
             vm.setSleep(SLEEP_STEPS[step])
         }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Bedtime, "Uyku zamanlayıcısı", tint = if (left > 0) Red else Color.White, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(if (left > 0) "$left dk" else "Uyku", fontSize = 18.sp)
+                Icon(Icons.Filled.Bedtime, "Uyku zamanlayıcısı", tint = if (left > 0) Red else Color.White, modifier = Modifier.size(32.dp))
+                if (left > 0) {
+                    Spacer(Modifier.width(8.dp))
+                    Text("$left dk", fontSize = 18.sp)
+                }
             }
         }
     }
