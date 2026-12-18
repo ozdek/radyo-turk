@@ -119,11 +119,6 @@ internal fun AboutHeader(version: String) {
 
 @Composable
 fun AboutScreen(vm: MainViewModel) {
-    val state by vm.updater.state.collectAsStateWithLifecycle()
-    val auto by vm.updater.auto.collectAsStateWithLifecycle()
-    val covers by vm.covers.collectAsStateWithLifecycle()
-    val fullPlayer by vm.fullPlayer.collectAsStateWithLifecycle()
-    val startFav by vm.startFavorites.collectAsStateWithLifecycle()
     val uri = LocalUriHandler.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         AboutHeader(vm.updater.current)
@@ -134,58 +129,9 @@ fun AboutScreen(vm: MainViewModel) {
         LinkRow("Telegram kanalı", "t.me/firetvturk") { runCatching { uri.openUri(TELEGRAM_URL) } }
         LinkRow("Kaynak kodu (GPL-3.0)", "github.com/ozdek/radyo-turk") { runCatching { uri.openUri(GITHUB_URL) } }
 
-        Row(Modifier.fillMaxWidth().clickable { vm.setStartFavorites(!startFav) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Açılışta favorilerden başla")
-                Text(
-                    "Uygulama açılınca Favoriler sayfası gelir (favori varsa).",
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
-                )
-            }
-            Switch(startFav, { vm.setStartFavorites(it) })
-        }
-        Row(Modifier.fillMaxWidth().clickable { vm.setFullPlayer(!fullPlayer) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Tam ekran oynatıcı")
-                Text(
-                    "Bir radyo seçince büyük kapaklı tam ekran oynatıcı açılır; listelerde altta küçük bir çubuk kalır. Kapalıyken ekran ikiye bölünür: solda liste, sağda kapak.",
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
-                )
-            }
-            Switch(fullPlayer, { vm.setFullPlayer(it) })
-        }
-        Row(Modifier.fillMaxWidth().clickable { vm.setCovers(!covers) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Albüm kapakları")
-                Text(
-                    "Radyo şarkı adını gönderirse kapağı iTunes'tan bulunur. Yalnızca \"Sanatçı - Şarkı\" metni gönderilir.",
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
-                )
-            }
-            Switch(covers, { vm.setCovers(it) })
-        }
-
         Text("Tanılama (çalan radyo)", style = MaterialTheme.typography.titleMedium, color = Red)
         StreamDiagnostics()
 
-        Text("Güncelleme", style = MaterialTheme.typography.titleMedium, color = Red)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(updateText(state, vm.updater.current), Modifier.weight(1f))
-            if (updateBusy(state)) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-        }
-        Button({ if (state is UpdateState.Ready || state is UpdateState.Available) vm.installUpdate() else vm.checkForUpdate() }, enabled = !updateBusy(state)) {
-            Text(updateAction(state))
-        }
-        Row(Modifier.fillMaxWidth().clickable { vm.updater.setAuto(!auto) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Otomatik güncelleme")
-                Text(
-                    "Açılışta yeni sürüm aranır ve mobil veride değilken indirilir. Android, yüklemeyi her zaman sizin onayınızla yapar.",
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
-                )
-            }
-            Switch(auto, { vm.updater.setAuto(it) })
-        }
     }
 }
 

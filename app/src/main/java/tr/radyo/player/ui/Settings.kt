@@ -1,0 +1,121 @@
+package tr.radyo.player.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import tr.radyo.player.MainViewModel
+import tr.radyo.player.data.UpdateState
+
+private enum class SettingsPage { Main, Hidden, About }
+
+/** The settings tab: switches and the update controls, with Hidden and About one tap away. */
+@Composable
+fun SettingsScreen(vm: MainViewModel) {
+    var page by rememberSaveable { mutableStateOf(SettingsPage.Main) }
+    BackHandler(page != SettingsPage.Main) { page = SettingsPage.Main }
+    when (page) {
+        SettingsPage.Hidden -> HiddenScreen(vm)
+        SettingsPage.About -> AboutScreen(vm)
+        SettingsPage.Main -> SettingsMain(vm, { page = SettingsPage.Hidden }, { page = SettingsPage.About })
+    }
+}
+
+@Composable
+private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: () -> Unit) {
+    val state by vm.updater.state.collectAsStateWithLifecycle()
+    val auto by vm.updater.auto.collectAsStateWithLifecycle()
+    val covers by vm.covers.collectAsStateWithLifecycle()
+    val fullPlayer by vm.fullPlayer.collectAsStateWithLifecycle()
+    val startFav by vm.startFavorites.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("Ayarlar", style = MaterialTheme.typography.headlineSmall)
+        Text("Oynatıcı", style = MaterialTheme.typography.titleMedium, color = Red)
+        Row(Modifier.fillMaxWidth().clickable { vm.setStartFavorites(!startFav) }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Açılışta favorilerden başla")
+                Text(
+                    "Uygulama açılınca Favoriler sayfası gelir (favori varsa).",
+                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
+                )
+            }
+            Switch(startFav, { vm.setStartFavorites(it) })
+        }
+        Row(Modifier.fillMaxWidth().clickable { vm.setFullPlayer(!fullPlayer) }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Tam ekran oynatıcı")
+                Text(
+                    "Bir radyo seçince büyük kapaklı tam ekran oynatıcı açılır; listelerde altta küçük bir çubuk kalır. Kapalıyken ekran ikiye bölünür: solda liste, sağda kapak.",
+                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
+                )
+            }
+            Switch(fullPlayer, { vm.setFullPlayer(it) })
+        }
+        Row(Modifier.fillMaxWidth().clickable { vm.setCovers(!covers) }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Albüm kapakları")
+                Text(
+                    "Radyo şarkı adını gönderirse kapağı iTunes'tan bulunur. Yalnızca \"Sanatçı - Şarkı\" metni gönderilir.",
+                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
+                )
+            }
+            Switch(covers, { vm.setCovers(it) })
+        }
+
+        Text("Güncelleme", style = MaterialTheme.typography.titleMedium, color = Red)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(updateText(state, vm.updater.current), Modifier.weight(1f))
+            if (updateBusy(state)) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        }
+        Button({ if (state is UpdateState.Ready || state is UpdateState.Available) vm.installUpdate() else vm.checkForUpdate() }, enabled = !updateBusy(state)) {
+            Text(updateAction(state))
+        }
+        Row(Modifier.fillMaxWidth().clickable { vm.updater.setAuto(!auto) }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Otomatik güncelleme")
+                Text(
+                    "Açılışta yeni sürüm aranır ve mobil veride değilken indirilir. Android, yüklemeyi her zaman sizin onayınızla yapar.",
+                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
+                )
+            }
+            Switch(auto, { vm.updater.setAuto(it) })
+        }
+        HorizontalDivider()
+        NavRow("Gizlenenler", "Elle gizlediğiniz ve kopya diye gizlenen radyolar", openHidden)
+        NavRow("Hakkında", "Sürüm, teşekkürler, bağlantılar, tanılama", openAbout)
+    }
+}
+
+@Composable
+private fun NavRow(title: String, sub: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+        }
+        Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+    }
+}

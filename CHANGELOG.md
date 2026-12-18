@@ -3,6 +3,7 @@
 ## 1.7.0 — beta
 
 ### Added
+- Ayarlar sekmesi: oynatıcı ve güncelleme ayarları Hakkında'dan buraya taşındı; Gizlenenler ve Hakkında Ayarlar'ın altında (telefon). TV menüsüne Ayarlar eklendi.
 - Beta channel: "Dayı Radyo β", a separate app that installs next to the stable one and follows the beta pre-releases.
 
 ## 1.6.2 — 2026-12-18
