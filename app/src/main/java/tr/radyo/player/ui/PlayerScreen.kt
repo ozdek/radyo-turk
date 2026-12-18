@@ -68,6 +68,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
@@ -170,7 +182,7 @@ internal fun PlayerScreen(vm: MainViewModel) {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
-                            when (page) { 0 -> coverImage(Modifier.fillMaxSize()); 1 -> StationInfoPage(station); 2 -> SongsPage(songs); else -> LyricsPage(lyrics, lyricsOn) }
+                            when (page) { 0 -> coverImage(Modifier.fillMaxSize()); 1 -> StationInfoPage(station, true); 2 -> SongsPage(songs, true); else -> LyricsPage(lyrics, lyricsOn, true) }
                         }
                     }
                 } else {
@@ -179,9 +191,9 @@ internal fun PlayerScreen(vm: MainViewModel) {
                         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
                             when (page) {
                                 0 -> coverImage(Modifier.fillMaxSize())
-                                1 -> StationInfoPage(station)
-                                2 -> SongsPage(songs)
-                                else -> LyricsPage(lyrics, lyricsOn)
+                                1 -> StationInfoPage(station, false)
+                                2 -> SongsPage(songs, false)
+                                else -> LyricsPage(lyrics, lyricsOn, false)
                             }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
@@ -261,9 +273,39 @@ internal fun PlayerScreen(vm: MainViewModel) {
     }
 }
 
+/** Lets the remote's up/down keys scroll a page; at either end the key falls through so the focus moves on. */
 @Composable
-private fun StationInfoPage(station: tr.radyo.core.RadioStation) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun Modifier.remoteScroll(enabled: Boolean, canUp: () -> Boolean, canDown: () -> Boolean, scrollBy: suspend (Float) -> Unit): Modifier {
+    if (!enabled) return this
+    val scope = rememberCoroutineScope()
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(12.dp)
+    return this
+        .onFocusChanged { focused = it.isFocused }
+        .border(if (focused) BorderStroke(3.dp, Red) else BorderStroke(0.dp, Color.Transparent), shape)
+        .onKeyEvent { e ->
+            if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+            when (e.key) {
+                Key.DirectionDown -> if (canDown()) { scope.launch { scrollBy(160f) }; true } else false
+                Key.DirectionUp -> if (canUp()) { scope.launch { scrollBy(-160f) }; true } else false
+                else -> false
+            }
+        }
+        .focusable()
+}
+
+@Composable
+private fun Modifier.remoteScroll(enabled: Boolean, state: ScrollState): Modifier =
+    remoteScroll(enabled, { state.canScrollBackward }, { state.canScrollForward }, { state.animateScrollBy(it) })
+
+@Composable
+private fun Modifier.remoteScroll(enabled: Boolean, state: LazyListState): Modifier =
+    remoteScroll(enabled, { state.canScrollBackward }, { state.canScrollForward }, { state.animateScrollBy(it) })
+
+@Composable
+private fun StationInfoPage(station: tr.radyo.core.RadioStation, tv: Boolean) {
+    val scroll = rememberScrollState()
+    Column(Modifier.fillMaxSize().remoteScroll(tv, scroll).verticalScroll(scroll).padding(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(station.name, fontSize = 22.sp)
         InfoLine("Ülke", station.country)
         InfoLine("Biçim", listOf(station.codec, if (station.bitrate > 0) "${station.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · "))
@@ -282,7 +324,7 @@ private fun InfoLine(label: String, value: String) {
 }
 
 @Composable
-private fun LyricsPage(l: LyricsUi, enabled: Boolean) {
+private fun LyricsPage(l: LyricsUi, enabled: Boolean, tv: Boolean) {
     val msg = when {
         !enabled -> "Şarkı sözleri kapalı. Ayarlar'dan açabilirsiniz."
         l.song == null -> "Radyo şarkı adı gönderince sözler burada görünür."
@@ -294,7 +336,8 @@ private fun LyricsPage(l: LyricsUi, enabled: Boolean) {
         Box(Modifier.fillMaxSize(), Alignment.Center) { Text(msg, color = Color(0xFFAAAAAA), textAlign = TextAlign.Center) }
         return
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(8.dp)) {
+    val scroll = rememberScrollState()
+    Column(Modifier.fillMaxSize().remoteScroll(tv, scroll).verticalScroll(scroll).padding(8.dp)) {
         Text(l.song.orEmpty(), fontSize = 14.sp, color = Color(0xFFAAAAAA))
         Spacer(Modifier.height(8.dp))
         Text(l.text.orEmpty(), fontSize = 18.sp, lineHeight = 26.sp)
@@ -302,12 +345,13 @@ private fun LyricsPage(l: LyricsUi, enabled: Boolean) {
 }
 
 @Composable
-private fun SongsPage(songs: List<SongEntry>) {
+private fun SongsPage(songs: List<SongEntry>, tv: Boolean) {
     if (songs.isEmpty()) {
         Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Henüz şarkı bilgisi yok.", color = Color(0xFFAAAAAA)) }
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
+    val list = rememberLazyListState()
+    LazyColumn(Modifier.fillMaxSize().remoteScroll(tv, list), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
         items(songs) { s -> SongRow(s) }
     }
 }
