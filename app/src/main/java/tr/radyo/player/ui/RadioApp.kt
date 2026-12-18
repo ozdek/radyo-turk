@@ -28,7 +28,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -136,11 +136,7 @@ private fun PhoneApp(vm: MainViewModel) {
                             )
                             NavigationBarItem(
                                 selected = tab == 2, onClick = { tab = 2 },
-                                icon = { Icon(Icons.Filled.VisibilityOff, null) }, label = { Text("Gizlenenler") },
-                            )
-                            NavigationBarItem(
-                                selected = tab == 3, onClick = { tab = 3 },
-                                icon = { Icon(Icons.Filled.Info, null) }, label = { Text("Hakkında") },
+                                icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("Ayarlar") },
                             )
                         }
                     }
@@ -154,7 +150,7 @@ private fun PhoneApp(vm: MainViewModel) {
                 LaunchedEffect(sleepAt) { while (sleepAt > System.currentTimeMillis()) { now = System.currentTimeMillis(); delay(1000) } }
                 val left = if (sleepAt > now) ((sleepAt - now) / 60_000 + 1).toInt() else 0
                 val list: @Composable (Modifier) -> Unit = { m ->
-                    Box(m) { when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); 2 -> HiddenScreen(vm); else -> AboutScreen(vm) } }
+                    Box(m) { when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); else -> SettingsScreen(vm) } }
                 }
                 val panel: @Composable (Modifier) -> Unit = { m -> CoverPanel(vm, m, left) { PhoneControls(vm, left) } }
                 val playing = play.station != null && !full
@@ -299,7 +295,7 @@ private fun StationRow(vm: MainViewModel, s: RadioStation, canHide: Boolean = fa
 
 /** The hidden stations: those hidden by hand and the copies hidden automatically, each with a way to bring it back. */
 @Composable
-private fun HiddenScreen(vm: MainViewModel) {
+internal fun HiddenScreen(vm: MainViewModel) {
     val manual by vm.hidden.manual.collectAsStateWithLifecycle()
     val auto by vm.hidden.auto.collectAsStateWithLifecycle()
     val shown by vm.shown.collectAsStateWithLifecycle()
