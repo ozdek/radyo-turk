@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -62,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import tr.radyo.core.Countries
 import tr.radyo.core.RadioStation
+import tr.radyo.core.StationOrder
 import tr.radyo.player.MainViewModel
 import tr.radyo.player.data.UpdateState
 
@@ -177,6 +179,12 @@ fun TvApp(vm: MainViewModel) {
                     }
                 }
                 item {
+                    val order by vm.order.collectAsStateWithLifecycle()
+                    TvButton({ vm.setOrder(StationOrder.entries[(order.ordinal + 1) % StationOrder.entries.size]); showFavorites = false; showHidden = false; showAbout = false; showSettings = false }, Modifier.fillMaxWidth()) {
+                        Text("Sıra: " + orderLabel(order), fontSize = 18.sp)
+                    }
+                }
+                item {
                     TvButton({ showFavorites = false; showHidden = false; showAbout = false; showSettings = false; searching = !searching }, Modifier.fillMaxWidth(), selected = searching || query.isNotEmpty()) {
                         Text(if (query.isNotEmpty()) "Ara: $query" else "Ara", fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -252,8 +260,7 @@ private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, can
                     // A name that does not fit scrolls by itself.
                     Text(s.name, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Clip, color = if (current) Red else Color.Unspecified, modifier = Modifier.basicMarquee(initialDelayMillis = 1500))
                     Text(
-                        listOf(s.codec.takeIf { it.isNotBlank() }, s.bitrate.takeIf { it > 0 }?.let { "$it kbps" }, s.tags.split(',').firstOrNull()?.takeIf { it.isNotBlank() })
-                            .filterNotNull().joinToString(" · "),
+                        stationSubtitle(s),
                         fontSize = 13.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.basicMarquee(initialDelayMillis = 1500),
                     )
                 }
@@ -266,11 +273,13 @@ private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, can
                 tint = if (isFav) Red else Muted, modifier = Modifier.size(24.dp),
             )
         }
-        if (canHide) {
-            Spacer(Modifier.width(8.dp))
-            TvButton({ vm.hidden.hide(s) }) {
-                Icon(Icons.Filled.VisibilityOff, "Bu radyoyu gizle", tint = Muted, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(8.dp))
+        var menu by remember { mutableStateOf(false) }
+        Box {
+            TvButton({ menu = true }) {
+                Icon(Icons.Filled.MoreVert, "Menü", tint = Muted, modifier = Modifier.size(24.dp))
             }
+            StationMenu(vm, s, canHide, menu) { menu = false }
         }
     }
 }

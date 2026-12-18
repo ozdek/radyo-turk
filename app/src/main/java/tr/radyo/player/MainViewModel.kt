@@ -21,8 +21,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tr.radyo.core.Countries
 import tr.radyo.core.Dedupe
+import tr.radyo.core.NameCount
 import tr.radyo.core.RadioBrowser
 import tr.radyo.core.RadioStation
+import tr.radyo.core.StationOrder
 import tr.radyo.player.data.Favorites
 import tr.radyo.player.data.HiddenStations
 import tr.radyo.player.data.RadioApi
@@ -66,6 +68,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val country = MutableStateFlow(Countries.DEFAULT)
     val query = MutableStateFlow("")
     val tag = MutableStateFlow("")
+    /** How the list is sorted: popular, trending, new, most voted. */
+    val order = MutableStateFlow(StationOrder.Popular)
+    /** Only stations in this language ("" for any). */
+    val language = MutableStateFlow("")
+    fun setOrder(o: StationOrder) { order.value = o; reload() }
+    fun setLanguage(l: String) { language.value = if (language.value == l) "" else l; reload() }
+
+    /** Genres and languages the directory offers, loaded the first time they are asked for. */
+    val tagOptions = MutableStateFlow<List<NameCount>>(emptyList())
+    val languageOptions = MutableStateFlow<List<NameCount>>(emptyList())
+    fun loadOptions() {
+        viewModelScope.launch {
+            if (tagOptions.value.isEmpty()) tagOptions.value = api.names(languages = false)
+            if (languageOptions.value.isEmpty()) languageOptions.value = api.names(languages = true)
+        }
+    }
+
+    /** The station with every detail the directory has (a saved favourite may predate some of them). */
+    suspend fun details(s: RadioStation): RadioStation = api.byUuid(s.uuid) ?: s
+    suspend fun vote(s: RadioStation): Boolean = api.vote(s.uuid)
     private val _list = MutableStateFlow(ListState())
     val list: StateFlow<ListState> = _list
     private var loadJob: Job? = null
@@ -112,7 +134,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun fetch(offset: Int) {
         // A search looks through every genre of the country: a chosen genre only narrows the list when nothing is typed.
-        api.search(country.value, query.value, if (query.value.isBlank()) tag.value else "", offset)
+        api.search(country.value, query.value, if (query.value.isBlank()) tag.value else "", offset, order.value.param, language.value)
             .onSuccess { page ->
                 val old = if (offset == 0) emptyList() else _list.value.stations
                 _list.value = ListState(

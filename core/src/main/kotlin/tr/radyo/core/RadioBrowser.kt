@@ -18,7 +18,23 @@ data class RadioStation(
     val clicks: Int,
     /** True for HLS (.m3u8) streams; the player picks the right source for them. */
     val hls: Boolean = false,
+    /** The station's own website ("" when unknown). */
+    val homepage: String = "",
+    /** The language of the programme, as the directory names it ("turkish"), or "". */
+    val language: String = "",
+    /** How many listeners voted for it. */
+    val votes: Int = 0,
+    /** The directory's trend figure: positive when it is being listened to more than before. */
+    val trend: Int = 0,
 )
+
+/** A genre or language of the directory with the number of stations that carry it. */
+data class NameCount(val name: String, val count: Int)
+
+/** The orders the directory can sort the station list by. */
+enum class StationOrder(val param: String) {
+    Popular("clickcount"), Trending("clicktrend"), New("lastchangetime"), Votes("votes"),
+}
 
 /** Requests to and answers from the radio-browser.info API (https://api.radio-browser.info/). No network in here. */
 object RadioBrowser {
@@ -38,12 +54,44 @@ object RadioBrowser {
      * `/json/stations/search`: the most listened first, broken links left out.
      * [country] is a two-letter code or empty for every country.
      */
-    fun searchPath(country: String, text: String, tag: String, offset: Int, limit: Int = PAGE): String = buildString {
-        append("/json/stations/search?order=clickcount&reverse=true&hidebroken=true")
+    fun searchPath(
+        country: String, text: String, tag: String, offset: Int, limit: Int = PAGE,
+        order: String = StationOrder.Popular.param, language: String = "",
+    ): String = buildString {
+        append("/json/stations/search?order=").append(order).append("&reverse=true&hidebroken=true")
         append("&limit=").append(limit).append("&offset=").append(offset)
         if (country.isNotBlank()) append("&countrycode=").append(enc(country.trim().uppercase()))
         if (text.isNotBlank()) append("&name=").append(enc(text.trim()))
         if (tag.isNotBlank()) append("&tag=").append(enc(tag.trim().lowercase()))
+        if (language.isNotBlank()) append("&language=").append(enc(language.trim().lowercase()))
+    }
+
+    /** `/json/tags` (genres) or `/json/languages`: the most used first. */
+    fun tagsPath() = "/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=80"
+    fun languagesPath() = "/json/languages?order=stationcount&reverse=true&hidebroken=true&limit=80"
+
+    /** `/json/vote/{uuid}`: one vote for a station. */
+    fun votePath(uuid: String) = "/json/vote/" + enc(uuid)
+
+    /** The names and station counts of `/json/tags` or `/json/languages`; entries without a name or any station are left out. */
+    fun parseNames(json: String): List<NameCount> {
+        val out = ArrayList<NameCount>()
+        val r = JsonReader.of(Buffer().writeUtf8(json))
+        if (r.peek() != JsonReader.Token.BEGIN_ARRAY) return out
+        r.beginArray()
+        while (r.hasNext()) {
+            var name = ""; var count = 0
+            r.beginObject()
+            while (r.hasNext()) {
+                val k = r.nextName()
+                if (r.peek() == JsonReader.Token.NULL) { r.skipValue(); continue }
+                when (k) { "name" -> name = r.nextString(); "stationcount" -> count = r.nextInt(); else -> r.skipValue() }
+            }
+            r.endObject()
+            if (name.isNotBlank() && count > 0) out += NameCount(name.trim(), count)
+        }
+        r.endArray()
+        return out
     }
 
     /** `/json/stations/byuuid/{uuid}`: one station by its id (what a car's media list hands back when you pick one). */
@@ -60,6 +108,7 @@ object RadioBrowser {
         while (r.hasNext()) {
             var uuid = ""; var name = ""; var url = ""; var resolved = ""; var logo = ""; var tags = ""
             var cc = ""; var codec = ""; var bitrate = 0; var clicks = 0; var hls = false
+            var home = ""; var lang = ""; var votes = 0; var trend = 0
             r.beginObject()
             while (r.hasNext()) {
                 val k = r.nextName()
@@ -76,6 +125,10 @@ object RadioBrowser {
                     "bitrate" -> bitrate = r.nextInt()
                     "clickcount" -> clicks = r.nextInt()
                     "hls" -> hls = r.nextInt() == 1
+                    "homepage" -> home = r.nextString()
+                    "language" -> lang = r.nextString()
+                    "votes" -> votes = r.nextInt()
+                    "clicktrend" -> trend = r.nextInt()
                     else -> r.skipValue()
                 }
             }
@@ -85,6 +138,7 @@ object RadioBrowser {
                 out += RadioStation(
                     uuid, name.trim(), link, logo.trim().takeIf { it.startsWith("http") },
                     tags, cc, codec, bitrate, clicks, hls,
+                    home.trim().takeIf { it.startsWith("http") }.orEmpty(), lang.trim(), votes, trend,
                 )
             }
         }
@@ -100,7 +154,7 @@ object StationCodec {
     private fun clean(s: String?) = (s ?: "").replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')
 
     fun encode(s: RadioStation): String =
-        listOf(s.uuid, s.name, s.url, s.logo, s.tags, s.country, s.codec, s.bitrate.toString(), s.clicks.toString(), if (s.hls) "1" else "0")
+        listOf(s.uuid, s.name, s.url, s.logo, s.tags, s.country, s.codec, s.bitrate.toString(), s.clicks.toString(), if (s.hls) "1" else "0", s.homepage, s.language, s.votes.toString(), s.trend.toString())
             .joinToString(SEP.toString()) { clean(it) }
 
     fun decode(line: String): RadioStation? {
@@ -109,6 +163,7 @@ object StationCodec {
         return RadioStation(
             p[0], p[1], p[2], p[3].ifBlank { null }, p[4], p[5], p[6],
             p[7].toIntOrNull() ?: 0, p[8].toIntOrNull() ?: 0, p[9] == "1",
+            p.getOrElse(10) { "" }, p.getOrElse(11) { "" }, p.getOrElse(12) { "" }.toIntOrNull() ?: 0, p.getOrElse(13) { "" }.toIntOrNull() ?: 0,
         )
     }
 }
