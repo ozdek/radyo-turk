@@ -75,6 +75,11 @@ class RadioApi(
         runCatching { RadioBrowser.parseNames(get(if (languages) RadioBrowser.languagesPath() else RadioBrowser.tagsPath())) }.getOrDefault(emptyList())
     }
 
+    /** The countries of the directory with their station counts (two-letter codes), the biggest first. */
+    suspend fun countryCounts(): List<NameCount> = withContext(Dispatchers.IO) {
+        runCatching { RadioBrowser.parseNames(get(RadioBrowser.countriesPath())).filter { it.name.length == 2 } }.getOrDefault(emptyList())
+    }
+
     /** One vote for a station; true when the directory took it (it allows one vote per station and listener a day). */
     suspend fun vote(uuid: String): Boolean = withContext(Dispatchers.IO) {
         runCatching { get(RadioBrowser.votePath(uuid)).contains("\"ok\":true") }.getOrDefault(false)

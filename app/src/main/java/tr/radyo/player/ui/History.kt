@@ -68,10 +68,7 @@ internal fun SongRow(song: SongEntry, showTime: Boolean = false) {
     )
 }
 
-private fun view(ctx: Context, url: String) {
-    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        .onFailure { Toast.makeText(ctx, "Açılamadı", Toast.LENGTH_SHORT).show() }
-}
+private fun view(ctx: Context, url: String) = openWithChooser(ctx, url)
 
 /** The history tab: the radios played and the songs heard. */
 @Composable

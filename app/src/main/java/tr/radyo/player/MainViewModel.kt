@@ -86,6 +86,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Countries of the directory with their station counts, loaded the first time the countries page opens. */
+    val countryCounts = MutableStateFlow<List<NameCount>>(emptyList())
+    fun loadCountries() {
+        if (countryCounts.value.isNotEmpty()) return
+        viewModelScope.launch { countryCounts.value = api.countryCounts() }
+    }
+
     /** The station with every detail the directory has (a saved favourite may predate some of them). */
     suspend fun details(s: RadioStation): RadioStation = api.byUuid(s.uuid) ?: s
     suspend fun vote(s: RadioStation): Boolean = api.vote(s.uuid)

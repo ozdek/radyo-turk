@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -78,6 +79,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
@@ -148,7 +150,7 @@ fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
 private fun PhoneApp(vm: MainViewModel) {
     run {
         run {
-            var tab by remember { mutableStateOf(if (vm.openOnFavorites) 1 else 0) }
+            var tab by remember { mutableStateOf(if (vm.openOnFavorites) 2 else 0) }
             val play by vm.play.collectAsStateWithLifecycle()
             val full by vm.fullPlayer.collectAsStateWithLifecycle()
             Scaffold(
@@ -158,22 +160,13 @@ private fun PhoneApp(vm: MainViewModel) {
                         UpdateBanner(vm)
                         if (full && play.station != null) MiniBar(vm)
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                            NavigationBarItem(
-                                selected = tab == 0, onClick = { tab = 0 },
-                                icon = { Icon(Icons.Filled.Radio, null) }, label = { Text("İstasyonlar") },
-                            )
-                            NavigationBarItem(
-                                selected = tab == 1, onClick = { tab = 1 },
-                                icon = { Icon(Icons.Filled.Favorite, null) }, label = { Text("Favoriler") },
-                            )
-                            NavigationBarItem(
-                                selected = tab == 2, onClick = { tab = 2 },
-                                icon = { Icon(Icons.Filled.History, null) }, label = { Text("Geçmiş") },
-                            )
-                            NavigationBarItem(
-                                selected = tab == 3, onClick = { tab = 3 },
-                                icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("Ayarlar") },
-                            )
+                            listOf(
+                                Triple("İstasyonlar", Icons.Filled.Radio, 0), Triple("Ülkeler", Icons.Filled.Public, 1),
+                                Triple("Favoriler", Icons.Filled.Favorite, 2), Triple("Geçmiş", Icons.Filled.History, 3),
+                                Triple("Ayarlar", Icons.Filled.Settings, 4),
+                            ).forEach { (label, icon, i) ->
+                                NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icon, null) }, label = { Text(label, maxLines = 1, fontSize = 11.sp) })
+                            }
                         }
                     }
                 },
@@ -186,7 +179,7 @@ private fun PhoneApp(vm: MainViewModel) {
                 LaunchedEffect(sleepAt) { while (sleepAt > System.currentTimeMillis()) { now = System.currentTimeMillis(); delay(1000) } }
                 val left = if (sleepAt > now) ((sleepAt - now) / 60_000 + 1).toInt() else 0
                 val list: @Composable (Modifier) -> Unit = { m ->
-                    Box(m) { when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); 2 -> HistoryScreen(vm); else -> SettingsScreen(vm) } }
+                    Box(m) { when (tab) { 0 -> Directory(vm); 1 -> CountriesScreen(vm) { tab = 0 }; 2 -> Favorites(vm); 3 -> HistoryScreen(vm); else -> SettingsScreen(vm) } }
                 }
                 val panel: @Composable (Modifier) -> Unit = { m -> CoverPanel(vm, m, left) { PhoneControls(vm, left) } }
                 val playing = play.station != null && !full

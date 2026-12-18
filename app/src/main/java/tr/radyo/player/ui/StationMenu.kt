@@ -84,12 +84,12 @@ internal fun StationMenu(vm: MainViewModel, s: RadioStation, canHide: Boolean, e
             val text = s.name + " — " + s.homepage.ifBlank { s.url }
             open(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), s.name))
         })
-        if (s.homepage.isNotBlank()) DropdownMenuItem({ Text("Web sitesi") }, { onDismiss(); open(ctx, Intent(Intent.ACTION_VIEW, s.homepage.toUri())) })
+        if (s.homepage.isNotBlank()) DropdownMenuItem({ Text("Web sitesi") }, { onDismiss(); openWithChooser(ctx, s.homepage) })
         DropdownMenuItem({ Text("Akış adresini kopyala") }, { onDismiss(); copy(ctx, s.url) })
         DropdownMenuItem({ Text("Harici oynatıcıda aç") }, {
             onDismiss()
             vm.stop()
-            open(ctx, Intent(Intent.ACTION_VIEW).setDataAndType(s.url.toUri(), "audio/*"))
+            openWithChooser(ctx, s.url, "audio/*")
         })
         DropdownMenuItem({ Text("Alarm kur") }, { onDismiss(); alarm = true })
         if (canHide) DropdownMenuItem({ Text("Gizle") }, { onDismiss(); vm.hidden.hide(s) })

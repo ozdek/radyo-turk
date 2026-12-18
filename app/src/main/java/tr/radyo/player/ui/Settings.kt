@@ -59,6 +59,8 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
     val compact by vm.compact.collectAsStateWithLifecycle()
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    var eqOpen by androidx.compose.runtime.remember { mutableStateOf(false) }
+    if (eqOpen) EqualizerDialog { eqOpen = false }
     var alarmDialog by androidx.compose.runtime.remember { mutableStateOf(false) }
     var alarm by androidx.compose.runtime.remember { mutableStateOf(tr.radyo.player.data.Alarm.get(ctx)) }
     val export = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -131,10 +133,10 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
             }
             Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
         }
-        Row(Modifier.fillMaxWidth().clickable { openEqualizer(ctx) }, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clickable { eqOpen = true }, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Ekolayzır")
-                Text("Cihazın ses efektleri ekranını açar (bir radyo çalarken).", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                Text("Ses bantlarını ayarlayın (bir radyo çalarken).", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
             }
             Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
         }
@@ -199,16 +201,6 @@ private fun SwitchRow(title: String, sub: String, value: Boolean, set: (Boolean)
         }
         Switch(value, set)
     }
-}
-
-internal fun openEqualizer(ctx: android.content.Context) {
-    val session = tr.radyo.player.PlaybackService.audioSession
-    if (session == 0) { android.widget.Toast.makeText(ctx, "Önce bir radyo çalın", android.widget.Toast.LENGTH_SHORT).show(); return }
-    val i = android.content.Intent(android.media.audiofx.AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL)
-        .putExtra(android.media.audiofx.AudioEffect.EXTRA_AUDIO_SESSION, session)
-        .putExtra(android.media.audiofx.AudioEffect.EXTRA_PACKAGE_NAME, ctx.packageName)
-        .putExtra(android.media.audiofx.AudioEffect.EXTRA_CONTENT_TYPE, android.media.audiofx.AudioEffect.CONTENT_TYPE_MUSIC)
-    runCatching { ctx.startActivity(i) }.onFailure { android.widget.Toast.makeText(ctx, "Cihazda ekolayzır bulunamadı", android.widget.Toast.LENGTH_SHORT).show() }
 }
 
 /** Picks the time and the radio (from the favourites) of the alarm. */

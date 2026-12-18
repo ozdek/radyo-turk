@@ -119,15 +119,15 @@ internal fun AboutHeader(version: String) {
 
 @Composable
 fun AboutScreen(vm: MainViewModel) {
-    val uri = LocalUriHandler.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         AboutHeader(vm.updater.current)
         Text(ABOUT_SUMMARY)
         Text(ABOUT_SUMMARY_EN, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
         Text("Teşekkürler", style = MaterialTheme.typography.titleMedium, color = Red)
         Text(THANKS)
-        LinkRow("Telegram kanalı", "t.me/firetvturk") { runCatching { uri.openUri(TELEGRAM_URL) } }
-        LinkRow("Kaynak kodu (GPL-3.0)", "github.com/ozdek/radyo-turk") { runCatching { uri.openUri(GITHUB_URL) } }
+        LinkRow("Telegram kanalı", "t.me/firetvturk") { openWithChooser(ctx, TELEGRAM_URL) }
+        LinkRow("Kaynak kodu (GPL-3.0)", "github.com/ozdek/radyo-turk") { openWithChooser(ctx, GITHUB_URL) }
 
         Text("Tanılama (çalan radyo)", style = MaterialTheme.typography.titleMedium, color = Red)
         StreamDiagnostics()

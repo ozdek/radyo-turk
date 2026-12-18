@@ -103,4 +103,10 @@ class RadioBrowserTest {
         assertEquals("\uD83C\uDDF9\uD83C\uDDF7", Countries.flag("tr"))
         assertEquals("", Countries.flag(""))
     }
+
+    @Test fun countryCountsParseLikeNames() {
+        val l = RadioBrowser.parseNames("""[{"name":"TR","stationcount":1500},{"name":"DE","stationcount":900}]""")
+        assertEquals(listOf(NameCount("TR", 1500), NameCount("DE", 900)), l)
+        assertTrue(RadioBrowser.countriesPath().startsWith("/json/countrycodes"))
+    }
 }

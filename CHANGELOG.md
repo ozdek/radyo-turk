@@ -3,6 +3,9 @@
 ## 1.7.0 — beta
 
 ### Added
+- Ülkeler sekmesi: bayrak ve istasyon sayısıyla tüm ülkeler (telefon ve TV); birine dokununca radyoları listelenir.
+- Uygulama içi ekolayzır (bantlar, ön ayarlar, kaydedilir); cihazın sistem ekolayzırına bağlı değil.
+- Bağlantılar (YouTube, Spotify, şarkı sözü, web sitesi, Telegram, GitHub, harici oynatıcı) uygulama seçtirerek açılır.
 - Kompakt liste, Türler/Diller üst sekmesi, ⋮ menüsünde "Alarm kur", oynatıcıda ekolayzır düğmesi.
 - TV: ızgara görünümü ("Görünüm" düğmesi), oynatıcıda Kapak/Bilgi/Şarkılar düğmeleri, geçmişteki şarkıya dokununca kopyala/ara.
 - Izgara görünümü (logo kutucukları, uzun basınca menü), AMOLED siyah tema, yuvarlak logolar.

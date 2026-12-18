@@ -125,6 +125,8 @@ internal fun PlayerScreen(vm: MainViewModel) {
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
     val tv = isTvDevice(LocalContext.current)
+    var eqOpen by remember { mutableStateOf(false) }
+    if (eqOpen) EqualizerDialog { eqOpen = false }
     var dragY by remember { mutableFloatStateOf(0f) }
     val songs by vm.history.songs.collectAsStateWithLifecycle()
     Surface(
@@ -205,8 +207,7 @@ internal fun PlayerScreen(vm: MainViewModel) {
                                 if (left > 0) DropdownMenuItem({ Text("Kapat") }, { vm.setSleep(0); sleepMenu = false })
                             }
                         }
-                        val ctx = LocalContext.current
-                        RoundButton({ openEqualizer(ctx) }, 48.dp) { Icon(Icons.Filled.Equalizer, "Ekolayzır") }
+                        RoundButton({ eqOpen = true }, 48.dp) { Icon(Icons.Filled.Equalizer, "Ekolayzır") }
                         RoundButton({ vm.stop() }, 48.dp) { Icon(Icons.Filled.Stop, "Durdur") }
                     }
                     Spacer(Modifier.height(20.dp))

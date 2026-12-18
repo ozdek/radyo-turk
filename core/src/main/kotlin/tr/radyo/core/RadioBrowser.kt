@@ -68,6 +68,7 @@ object RadioBrowser {
 
     /** `/json/tags` (genres) or `/json/languages`: the most used first. */
     fun tagsPath() = "/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=80"
+    fun countriesPath() = "/json/countrycodes?order=stationcount&reverse=true&hidebroken=true"
     fun languagesPath() = "/json/languages?order=stationcount&reverse=true&hidebroken=true&limit=80"
 
     /** `/json/vote/{uuid}`: one vote for a station. */
