@@ -290,6 +290,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         play(s, if (startPlay.value == 2) favorites.items.value else null)
     }
 
+    // ---- Looks ----
+    val theme = MutableStateFlow(Settings.theme(app))
+    fun setTheme(v: Int) { theme.value = v; Settings.setTheme(getApplication(), v) }
+    val roundLogos = MutableStateFlow(Settings.roundLogos(app))
+    fun setRoundLogos(on: Boolean) { roundLogos.value = on; Settings.setRoundLogos(getApplication(), on) }
+    val grid = MutableStateFlow(Settings.grid(app))
+    fun setGrid(on: Boolean) { grid.value = on; Settings.setGrid(getApplication(), on) }
+
     // ---- Backup ----
     fun exportText(): String = tr.radyo.core.Backup.write(
         tr.radyo.core.Backup.Data(favorites.items.value, hidden.manual.value, history.stations.value),

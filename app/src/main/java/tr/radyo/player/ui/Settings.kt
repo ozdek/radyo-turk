@@ -54,7 +54,12 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
     val warn by vm.warnMobile.collectAsStateWithLifecycle()
     val startPlay by vm.startPlay.collectAsStateWithLifecycle()
     val headset by vm.headsetResume.collectAsStateWithLifecycle()
+    val theme by vm.theme.collectAsStateWithLifecycle()
+    val round by vm.roundLogos.collectAsStateWithLifecycle()
+    val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    var alarmDialog by androidx.compose.runtime.remember { mutableStateOf(false) }
+    var alarm by androidx.compose.runtime.remember { mutableStateOf(tr.radyo.player.data.Alarm.get(ctx)) }
     val export = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri != null) runCatching { ctx.contentResolver.openOutputStream(uri)?.use { it.write(vm.exportText().toByteArray()) } }
             .onSuccess { android.widget.Toast.makeText(ctx, "Yedek kaydedildi", android.widget.Toast.LENGTH_SHORT).show() }
@@ -104,6 +109,34 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
             Switch(covers, { vm.setCovers(it) })
         }
 
+        Text("Görünüm", style = MaterialTheme.typography.titleMedium, color = Red)
+        Row(Modifier.fillMaxWidth().clickable { vm.setTheme((theme + 1) % 2) }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Tema")
+                Text(listOf("Koyu mavi", "Siyah (AMOLED)")[theme], style = MaterialTheme.typography.bodySmall, color = Red)
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+        }
+        SwitchRow("Yuvarlak logolar", "İstasyon logoları daire olarak gösterilir.", round) { vm.setRoundLogos(it) }
+        Text("Ses ve alarm", style = MaterialTheme.typography.titleMedium, color = Red)
+        Row(Modifier.fillMaxWidth().clickable { alarmDialog = true }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Çalar saat radyo")
+                Text(
+                    if (alarm.enabled && alarm.station != null) "%02d:%02d · %s".format(alarm.hour, alarm.minute, alarm.station!!.name) else "Kapalı",
+                    style = MaterialTheme.typography.bodySmall, color = Red,
+                )
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+        }
+        Row(Modifier.fillMaxWidth().clickable { openEqualizer(ctx) }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Ekolayzır")
+                Text("Cihazın ses efektleri ekranını açar (bir radyo çalarken).", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+        }
+        Text("Başlangıç ve bağlantı", style = MaterialTheme.typography.titleMedium, color = Red)
         SwitchRow("Mobil veri uyarısı", "Mobil veride çalmadan önce sorar.", warn) { vm.setWarnMobile(it) }
         SwitchRow("Kulaklık takılınca devam et", "Kablolu veya Bluetooth kulaklık bağlanınca duraklatılmış radyo yeniden çalar.", headset) { vm.setHeadsetResume(it) }
         Row(Modifier.fillMaxWidth().clickable { vm.setStartPlay((startPlay + 1) % 3) }, verticalAlignment = Alignment.CenterVertically) {
@@ -137,6 +170,7 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
             }
             Switch(auto, { vm.updater.setAuto(it) })
         }
+        if (alarmDialog) AlarmDialog(favs, alarm, { alarm = it; tr.radyo.player.data.Alarm.set(ctx, it); alarmDialog = false }) { alarmDialog = false }
         HorizontalDivider()
         NavRow("Gizlenenler", "Elle gizlediğiniz ve kopya diye gizlenen radyolar", openHidden)
         NavRow("Hakkında", "Sürüm, teşekkürler, bağlantılar, tanılama", openAbout)
@@ -163,4 +197,55 @@ private fun SwitchRow(title: String, sub: String, value: Boolean, set: (Boolean)
         }
         Switch(value, set)
     }
+}
+
+private fun openEqualizer(ctx: android.content.Context) {
+    val session = tr.radyo.player.PlaybackService.audioSession
+    if (session == 0) { android.widget.Toast.makeText(ctx, "Önce bir radyo çalın", android.widget.Toast.LENGTH_SHORT).show(); return }
+    val i = android.content.Intent(android.media.audiofx.AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL)
+        .putExtra(android.media.audiofx.AudioEffect.EXTRA_AUDIO_SESSION, session)
+        .putExtra(android.media.audiofx.AudioEffect.EXTRA_PACKAGE_NAME, ctx.packageName)
+        .putExtra(android.media.audiofx.AudioEffect.EXTRA_CONTENT_TYPE, android.media.audiofx.AudioEffect.CONTENT_TYPE_MUSIC)
+    runCatching { ctx.startActivity(i) }.onFailure { android.widget.Toast.makeText(ctx, "Cihazda ekolayzır bulunamadı", android.widget.Toast.LENGTH_SHORT).show() }
+}
+
+/** Picks the time and the radio (from the favourites) of the alarm. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun AlarmDialog(
+    favs: List<tr.radyo.core.RadioStation>, current: tr.radyo.player.data.Alarm.Setting,
+    onSave: (tr.radyo.player.data.Alarm.Setting) -> Unit, onDismiss: () -> Unit,
+) {
+    val time = androidx.compose.material3.rememberTimePickerState(current.hour, current.minute, is24Hour = true)
+    var chosen by androidx.compose.runtime.remember { mutableStateOf(current.station?.uuid ?: favs.firstOrNull()?.uuid) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Çalar saat radyo") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (favs.isEmpty()) Text("Önce favorilere bir radyo ekleyin; alarm favorilerinizden birini çalar.")
+                else {
+                    androidx.compose.material3.TimePicker(time)
+                    Text("Çalacak radyo", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                    favs.forEach { f ->
+                        Row(Modifier.fillMaxWidth().clickable { chosen = f.uuid }, verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.RadioButton(chosen == f.uuid, { chosen = f.uuid })
+                            Text(f.name, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (favs.isNotEmpty()) androidx.compose.material3.TextButton({
+                onSave(tr.radyo.player.data.Alarm.Setting(true, time.hour, time.minute, favs.firstOrNull { it.uuid == chosen }))
+            }) { Text("Kur", color = Red) }
+        },
+        dismissButton = {
+            Row {
+                if (current.enabled) androidx.compose.material3.TextButton({ onSave(current.copy(enabled = false)) }) { Text("Kapat") }
+                androidx.compose.material3.TextButton(onDismiss) { Text("Vazgeç") }
+            }
+        },
+    )
 }

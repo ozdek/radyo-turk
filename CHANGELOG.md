@@ -3,6 +3,8 @@
 ## 1.7.0 — beta
 
 ### Added
+- Izgara görünümü (logo kutucukları, uzun basınca menü), AMOLED siyah tema, yuvarlak logolar.
+- Çalar saat radyo (favorilerden bir radyo, günlük, telefon yeniden açılınca korunur) ve ekolayzır (cihazın ses efektleri ekranı).
 - Geçmiş sekmesi: dinlenen radyolar ve duyulan şarkılar (kalıcı); şarkıya dokununca kopyala, YouTube / Spotify / şarkı sözü ara. TV menüsünde Geçmiş.
 - Ayarlar: yedek (favoriler, gizlenenler, geçmiş) dışa/içe aktarma, mobil veri uyarısı, açılışta çal (son radyo / ilk favori), kulaklık takılınca devam et.
 - ⋮ istasyon menüsü: ayrıntılar, paylaş, web sitesi, akış adresini kopyala, harici oynatıcıda aç, oy ver, gizle, favori. İstasyon verisine web sitesi, dil, oy, trend eklendi (eski favoriler bozulmaz).
