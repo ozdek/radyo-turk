@@ -71,4 +71,8 @@ object Settings {
     /** Look for the logo of stations that have none (default on). */
     fun logoSearch(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("logoSearch", true)
     fun setLogoSearch(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("logoSearch", on).apply() }
+
+    /** The countries page: false alphabetical (default), true by number of stations. Turkey stays first either way. */
+    fun countriesByCount(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("countriesByCount", false)
+    fun setCountriesByCount(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("countriesByCount", on).apply() }
 }

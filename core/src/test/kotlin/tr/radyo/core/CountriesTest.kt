@@ -5,12 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CountriesTest {
-    @Test fun menuStartsWithAllThenTurkey() {
+    @Test fun menuStartsWithTurkeyThenAll() {
         val m = Countries.menu()
-        assertEquals("", m[0].code)
-        assertEquals("Tüm dünya", m[0].name)
-        assertEquals("TR", m[1].code)
-        assertEquals("Türkiye", m[1].name)
+        assertEquals("TR", m[0].code)
+        assertEquals("Türkiye", m[0].name)
+        assertEquals("", m[1].code)
+        assertEquals("Tüm dünya", m[1].name)
     }
 
     @Test fun menuHasManyCountriesWithNoDuplicates() {
@@ -29,5 +29,14 @@ class CountriesTest {
     @Test fun nameOfACode() {
         assertEquals("Türkiye", Countries.name("TR"))
         assertEquals("Tüm dünya", Countries.name(""))
+    }
+
+    @Test fun countriesPageKeepsTurkeyFirstInBothOrders() {
+        val l = listOf(NameCount("DE", 900), NameCount("AT", 100), NameCount("TR", 50), NameCount("US", 2000))
+        val alpha = Countries.page(l, byCount = false).map { it.name }
+        assertEquals(listOf("TR", "", "DE", "US", "AT"), alpha) // Almanya, Amerika Birleşik Devletleri, Avusturya
+        val byCount = Countries.page(l, byCount = true)
+        assertEquals(listOf("TR", "", "US", "DE", "AT"), byCount.map { it.name })
+        assertEquals(3050, byCount[1].count)
     }
 }

@@ -45,7 +45,8 @@ internal fun CountriesScreen(vm: MainViewModel, onPicked: () -> Unit) {
     val counts by vm.countryCounts.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { vm.loadCountries() }
-    val all = remember(counts) { listOf(NameCount("", counts.sumOf { it.count })) + counts }
+    val byCount by vm.countriesByCount.collectAsStateWithLifecycle()
+    val all = remember(counts, byCount) { Countries.page(counts, byCount) }
     val shown = if (query.isBlank()) all else all.filter { Countries.name(it.name).contains(query.trim(), ignoreCase = true) }
     Column(Modifier.fillMaxSize()) {
         Text("Ülkeler", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
@@ -53,6 +54,10 @@ internal fun CountriesScreen(vm: MainViewModel, onPicked: () -> Unit) {
             query, { query = it }, singleLine = true, placeholder = { Text("Ülke ara") }, leadingIcon = { Icon(Icons.Filled.Search, null) },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         )
+        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.FilterChip(!byCount, { vm.setCountriesByCount(false) }, label = { Text("A-Z") })
+            androidx.compose.material3.FilterChip(byCount, { vm.setCountriesByCount(true) }, label = { Text("İstasyon sayısı") })
+        }
         if (counts.isEmpty()) {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.padding(24.dp))
