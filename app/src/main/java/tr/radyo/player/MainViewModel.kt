@@ -326,6 +326,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Looks ----
     val countriesByCount = MutableStateFlow(Settings.countriesByCount(app))
     fun setCountriesByCount(on: Boolean) { countriesByCount.value = on; Settings.setCountriesByCount(getApplication(), on) }
+    val logoLevel = MutableStateFlow(Settings.logoLevel(app))
+    fun setLogoLevel(v: Int) { logoLevel.value = v; Settings.setLogoLevel(getApplication(), v) }
     val logoSearch = MutableStateFlow(Settings.logoSearch(app))
     fun setLogoSearch(on: Boolean) { logoSearch.value = on; Settings.setLogoSearch(getApplication(), on) }
     val theme = MutableStateFlow(Settings.theme(app))

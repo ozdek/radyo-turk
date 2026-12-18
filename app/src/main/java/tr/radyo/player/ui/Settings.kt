@@ -59,6 +59,7 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
     val compact by vm.compact.collectAsStateWithLifecycle()
     val lyricsOn by vm.lyricsOn.collectAsStateWithLifecycle()
     val logoSearch by vm.logoSearch.collectAsStateWithLifecycle()
+    val logoLevel by vm.logoLevel.collectAsStateWithLifecycle()
     val byCount by vm.countriesByCount.collectAsStateWithLifecycle()
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -133,6 +134,22 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
         }
         SwitchRow("Kompakt liste", "İstasyon satırları daha sıkı durur, ekrana daha çok radyo sığar.", compact) { vm.setCompact(it) }
         SwitchRow("Eksik logoları internetten ara", "Logosu olmayan radyolar için dizinde, web sitesinde ve Vikipedi'de logo aranır; bulunamazsa baş harfli simge görünür. Yalnızca radyonun adı ve sitesi kullanılır.", logoSearch) { vm.setLogoSearch(it) }
+        if (logoSearch) Row(Modifier.fillMaxWidth().clickable { vm.setLogoLevel((logoLevel + 1) % 3) }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Logo arama düzeyi")
+                Text(
+                    listOf("Sıkı: yalnızca kesin eşleşmeler", "Dengeli: aynı akış adresi ve sitedeki daha çok simge", "Agresif: adı gevşek eşleştirir, siteyi akış adresinden tahmin eder")[logoLevel],
+                    style = MaterialTheme.typography.bodySmall, color = Red,
+                )
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+        }
+        if (logoSearch) Row(Modifier.fillMaxWidth().clickable { tr.radyo.player.data.LogoFinder.reset(ctx); android.widget.Toast.makeText(ctx, "Logolar yeniden aranacak", android.widget.Toast.LENGTH_SHORT).show() }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Logoları yeniden ara")
+                Text("Bulunan ve bulunamayan tüm sonuçlar silinir, kendi seçtiğiniz logolar kalır.", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+            }
+        }
         SwitchRow("Yuvarlak logolar", "İstasyon logoları daire olarak gösterilir.", round) { vm.setRoundLogos(it) }
         Text("Ses ve alarm", style = MaterialTheme.typography.titleMedium, color = Red)
         Row(Modifier.fillMaxWidth().clickable { alarmDialog = true }, verticalAlignment = Alignment.CenterVertically) {

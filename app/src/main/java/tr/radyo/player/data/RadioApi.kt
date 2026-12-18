@@ -98,6 +98,11 @@ class RadioApi(
         runCatching { RadioBrowser.parse(get(LogoSearch.byNamePath(name))) }.getOrDefault(emptyList())
     }
 
+    /** Entries with the same stream link as [url]. */
+    suspend fun byUrl(url: String): List<RadioStation> = withContext(Dispatchers.IO) {
+        runCatching { RadioBrowser.parse(get(LogoSearch.byUrlPath(url))) }.getOrDefault(emptyList())
+    }
+
     /** One vote for a station; true when the directory took it (it allows one vote per station and listener a day). */
     suspend fun vote(uuid: String): Boolean = withContext(Dispatchers.IO) {
         runCatching { get(RadioBrowser.votePath(uuid)).contains("\"ok\":true") }.getOrDefault(false)

@@ -76,6 +76,7 @@ internal fun StationMenu(vm: MainViewModel, s: RadioStation, canHide: Boolean, e
     val isFav = favs.any { it.uuid == s.uuid }
     var details by remember { mutableStateOf(false) }
     var alarm by remember { mutableStateOf(false) }
+    var logoDialog by remember { mutableStateOf(false) }
     DropdownMenu(expanded, onDismiss) {
         DropdownMenuItem({ Text("Ayrıntılar") }, { onDismiss(); details = true })
         DropdownMenuItem({ Text(if (isFav) "Favoriden çıkar" else "Favoriye ekle") }, { onDismiss(); vm.favorites.toggle(s) })
@@ -91,10 +92,12 @@ internal fun StationMenu(vm: MainViewModel, s: RadioStation, canHide: Boolean, e
             vm.stop()
             openWithChooser(ctx, s.url, "audio/*")
         })
+        DropdownMenuItem({ Text("Logoyu değiştir") }, { onDismiss(); logoDialog = true })
         DropdownMenuItem({ Text("Alarm kur") }, { onDismiss(); alarm = true })
         if (canHide) DropdownMenuItem({ Text("Gizle") }, { onDismiss(); vm.hidden.hide(s) })
     }
     if (details) StationDetails(vm, s) { details = false }
+    if (logoDialog) LogoDialog(s) { logoDialog = false }
     if (alarm) AlarmDialog(
         listOf(s), tr.radyo.player.data.Alarm.get(ctx).copy(station = s),
         { tr.radyo.player.data.Alarm.set(ctx, it); Toast.makeText(ctx, "Alarm kuruldu", Toast.LENGTH_SHORT).show(); alarm = false },
@@ -152,5 +155,43 @@ internal fun OptionPicker(title: String, options: List<NameCount>, onPick: (Stri
             }
         },
         confirmButton = { TextButton(onDismiss) { Text("Kapat") } },
+    )
+}
+
+/** Lets the listener give a station its own logo: a web link, a picture from the gallery, or back to the automatic one. */
+@Composable
+private fun LogoDialog(s: RadioStation, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val tv = isTvDevice(ctx)
+    var link by remember { mutableStateOf(tr.radyo.player.data.CustomLogos.get(ctx, s.uuid)?.takeIf { it.startsWith("http") }.orEmpty()) }
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            val ok = tr.radyo.player.data.CustomLogos.setPicture(ctx, s.uuid, uri)
+            toast(ctx, if (ok) "Logo kaydedildi" else "Resim okunamadı")
+            if (ok) onClose()
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Logo: " + s.name) },
+        text = {
+            Column {
+                androidx.compose.material3.OutlinedTextField(
+                    link, { link = it }, singleLine = true, label = { Text("Resim adresi (https://…)") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (!tv) TextButton({ pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+                    Text("Galeriden seç")
+                }
+                TextButton({ tr.radyo.player.data.CustomLogos.clear(ctx, s.uuid); toast(ctx, "Otomatik logoya dönüldü"); onClose() }) { Text("Otomatiğe dön") }
+            }
+        },
+        confirmButton = {
+            TextButton({
+                if (link.startsWith("http")) { tr.radyo.player.data.CustomLogos.setUrl(ctx, s.uuid, link); toast(ctx, "Logo kaydedildi"); onClose() }
+                else toast(ctx, "Geçerli bir adres yazın")
+            }) { Text("Kaydet", color = Red) }
+        },
+        dismissButton = { TextButton(onClose) { Text("Vazgeç") } },
     )
 }
