@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.1 — 2026-12-18
+
+### Fixed
+- **Search looks through every genre** of the chosen country. Before, a genre button that was still selected (for example "pop")
+  also limited the search, so a radio of another genre was not found; now typing a name ignores the genre (and the button shows
+  as not selected).
+- **Genre buttons ask under every name a genre goes by**: "klasik" also asks for "classical", "haber" for "news", "türkü" for
+  "turku", "dini" for "religious"/"islamic", "spor" for "sports". Many radios are tagged in English, so "klasik" often came up empty.
+- TV: the sleep-timer button shows only the moon (and the minutes left while it runs), without the word "Uyku".
+
 ## 1.6.0 — 2026-12-18
 
 ### Added

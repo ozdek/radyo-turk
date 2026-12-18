@@ -85,7 +85,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setCountry(code: String) { country.value = code; reload() }
-    fun setTag(t: String) { tag.value = if (tag.value == t) "" else t; reload() }
+    // Choosing a genre ends a search (a search ignores genres).
+    fun setTag(t: String) { tag.value = if (tag.value == t && query.value.isBlank()) "" else t; query.value = ""; reload() }
     fun setQuery(q: String) { query.value = q; reload(debounce = true) }
 
     private fun reload(debounce: Boolean = false) {
@@ -107,7 +108,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun retry() = reload()
 
     private suspend fun fetch(offset: Int) {
-        api.search(country.value, query.value, tag.value, offset)
+        // A search looks through every genre of the country: a chosen genre only narrows the list when nothing is typed.
+        api.search(country.value, query.value, if (query.value.isBlank()) tag.value else "", offset)
             .onSuccess { page ->
                 val old = if (offset == 0) emptyList() else _list.value.stations
                 _list.value = ListState(

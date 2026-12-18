@@ -183,7 +183,7 @@ fun TvApp(vm: MainViewModel) {
                 }
                 item { Text("Türler", color = Muted, modifier = Modifier.padding(top = 12.dp, start = 16.dp)) }
                 items(TAGS) { t ->
-                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = inDirectory && tag == t) {
+                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = inDirectory && tag == t && query.isBlank()) {
                         Text(t, fontSize = 18.sp)
                     }
                 }
@@ -354,9 +354,11 @@ private fun TvControls(vm: MainViewModel, left: Int) {
             vm.setSleep(SLEEP_STEPS[step])
         }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Bedtime, "Uyku zamanlayıcısı", tint = if (left > 0) Red else Color.White, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(if (left > 0) "$left dk" else "Uyku", fontSize = 18.sp)
+                Icon(Icons.Filled.Bedtime, "Uyku zamanlayıcısı", tint = if (left > 0) Red else Color.White, modifier = Modifier.size(32.dp))
+                if (left > 0) {
+                    Spacer(Modifier.width(8.dp))
+                    Text("$left dk", fontSize = 18.sp)
+                }
             }
         }
     }
