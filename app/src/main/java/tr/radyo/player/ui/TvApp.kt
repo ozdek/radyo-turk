@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import tr.radyo.core.Countries
+import tr.radyo.core.NameCount
 import tr.radyo.core.RadioStation
 import tr.radyo.core.StationOrder
 import tr.radyo.player.MainViewModel
@@ -116,7 +117,8 @@ fun TvApp(vm: MainViewModel) {
     var showAbout by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
-    val inDirectory = !showFavorites && !showHidden && !showAbout && !showSettings && !showHistory
+    var showCountries by remember { mutableStateOf(false) }
+    val inDirectory = !showFavorites && !showHidden && !showAbout && !showSettings && !showHistory && !showCountries
     var searching by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val first = remember { FocusRequester() }
@@ -139,7 +141,7 @@ fun TvApp(vm: MainViewModel) {
             runCatching { first.requestFocus() }
         }
     }
-    LaunchedEffect(listState, vmShown.visible.size, state.stations.size, showFavorites, showHidden, showAbout, showSettings, showHistory) {
+    LaunchedEffect(listState, vmShown.visible.size, state.stations.size, showFavorites, showHidden, showAbout, showSettings, showHistory, showCountries) {
         if (!inDirectory) return@LaunchedEffect
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
             .collect { last -> if (last >= vmShown.visible.size - 6) vm.loadMore() }
@@ -165,31 +167,36 @@ fun TvApp(vm: MainViewModel) {
                                 Icon(Icons.Filled.ArrowDropDown, "Ülke seç", modifier = Modifier.size(28.dp))
                             }
                         }
-                        CountryMenu(open, { open = false }, country) { showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; vm.setCountry(it) }
+                        CountryMenu(open, { open = false }, country) { showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; showCountries = false; vm.setCountry(it) }
                     }
                 }
                 item {
-                    TvButton({ showFavorites = true; showHidden = false; showAbout = false; showSettings = false; showHistory = false }, Modifier.fillMaxWidth(), selected = showFavorites) {
+                    TvButton({ showFavorites = true; showHidden = false; showAbout = false; showSettings = false; showHistory = false; showCountries = false }, Modifier.fillMaxWidth(), selected = showFavorites) {
                         Text("Favoriler (${favs.size})", fontSize = 18.sp)
                     }
                 }
                 item {
-                    TvButton({ showHidden = true; showAbout = false; showSettings = false; showHistory = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showHidden) {
+                    TvButton({ showHidden = true; showAbout = false; showSettings = false; showHistory = false; showCountries = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showHidden) {
                         Text("Gizlenenler (${manual.size + vmShown.duplicates.size})", fontSize = 18.sp)
                     }
                 }
                 item {
-                    TvButton({ showHistory = true; showSettings = false; showAbout = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showHistory) {
+                    TvButton({ showCountries = true; showHistory = false; showSettings = false; showAbout = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showCountries) {
+                        Text("Ülkeler", fontSize = 18.sp)
+                    }
+                }
+                item {
+                    TvButton({ showHistory = true; showCountries = false; showSettings = false; showAbout = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showHistory) {
                         Text("Geçmiş", fontSize = 18.sp)
                     }
                 }
                 item {
-                    TvButton({ showSettings = true; showHistory = false; showAbout = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showSettings) {
+                    TvButton({ showSettings = true; showHistory = false; showCountries = false; showAbout = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showSettings) {
                         Text("Ayarlar", fontSize = 18.sp)
                     }
                 }
                 item {
-                    TvButton({ showAbout = true; showSettings = false; showHistory = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showAbout) {
+                    TvButton({ showAbout = true; showSettings = false; showHistory = false; showCountries = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showAbout) {
                         Text("Hakkında", fontSize = 18.sp)
                     }
                 }
@@ -198,12 +205,12 @@ fun TvApp(vm: MainViewModel) {
                 }
                 item {
                     val order by vm.order.collectAsStateWithLifecycle()
-                    TvButton({ vm.setOrder(StationOrder.entries[(order.ordinal + 1) % StationOrder.entries.size]); showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false }, Modifier.fillMaxWidth()) {
+                    TvButton({ vm.setOrder(StationOrder.entries[(order.ordinal + 1) % StationOrder.entries.size]); showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; showCountries = false }, Modifier.fillMaxWidth()) {
                         Text("Sıra: " + orderLabel(order), fontSize = 18.sp)
                     }
                 }
                 item {
-                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; searching = !searching }, Modifier.fillMaxWidth(), selected = searching || query.isNotEmpty()) {
+                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; showCountries = false; searching = !searching }, Modifier.fillMaxWidth(), selected = searching || query.isNotEmpty()) {
                         Text(if (query.isNotEmpty()) "Ara: $query" else "Ara", fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -216,7 +223,7 @@ fun TvApp(vm: MainViewModel) {
                 }
                 item { Text("Türler", color = Muted, modifier = Modifier.padding(top = 12.dp, start = 16.dp)) }
                 items(TAGS) { t ->
-                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = inDirectory && tag == t && query.isBlank()) {
+                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; showCountries = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = inDirectory && tag == t && query.isBlank()) {
                         Text(t, fontSize = 18.sp)
                     }
                 }
@@ -224,7 +231,7 @@ fun TvApp(vm: MainViewModel) {
             Spacer(Modifier.width(16.dp))
 
             // ---- Stations ----
-            if (showHistory) TvHistory(vm, Modifier.weight(1f).fillMaxHeight()) else if (showSettings) TvSettings(vm, Modifier.weight(1f).fillMaxHeight()) else if (showAbout) TvAbout(vm, Modifier.weight(1f).fillMaxHeight()) else if (showHidden) TvHidden(vm, Modifier.weight(1f).fillMaxHeight()) else Box(Modifier.weight(1f).fillMaxHeight()) {
+            if (showCountries) TvCountries(vm, Modifier.weight(1f).fillMaxHeight()) { showCountries = false } else if (showHistory) TvHistory(vm, Modifier.weight(1f).fillMaxHeight()) else if (showSettings) TvSettings(vm, Modifier.weight(1f).fillMaxHeight()) else if (showAbout) TvAbout(vm, Modifier.weight(1f).fillMaxHeight()) else if (showHidden) TvHidden(vm, Modifier.weight(1f).fillMaxHeight()) else Box(Modifier.weight(1f).fillMaxHeight()) {
                 if (grid && !(showFavorites && editFavs)) androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                     androidx.compose.foundation.lazy.grid.GridCells.Adaptive(150.dp), state = gridState, contentPadding = PaddingValues(bottom = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -432,17 +439,17 @@ private fun TvUpdateBanner(vm: MainViewModel) {
 /** About, with the Telegram link and the update controls, for the remote. */
 @Composable
 private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
-    val uri = LocalUriHandler.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.padding(start = 16.dp)) { AboutHeader(vm.updater.current) }
         Text(ABOUT_SUMMARY, fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp, top = 6.dp))
         Text(ABOUT_SUMMARY_EN, fontSize = 15.sp, color = Muted, modifier = Modifier.padding(start = 16.dp))
         Text("Teşekkürler", fontSize = 20.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Text(THANKS, fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp))
-        TvButton({ runCatching { uri.openUri(TELEGRAM_URL) } }, Modifier.fillMaxWidth()) {
+        TvButton({ openWithChooser(ctx, TELEGRAM_URL) }, Modifier.fillMaxWidth()) {
             Column { Text("Telegram kanalı", fontSize = 14.sp, color = Muted); Text("t.me/firetvturk", fontSize = 20.sp, color = Red) }
         }
-        TvButton({ runCatching { uri.openUri(GITHUB_URL) } }, Modifier.fillMaxWidth()) {
+        TvButton({ openWithChooser(ctx, GITHUB_URL) }, Modifier.fillMaxWidth()) {
             Column { Text("Kaynak kodu (GPL-3.0)", fontSize = 14.sp, color = Muted); Text("github.com/ozdek/radyo-turk", fontSize = 20.sp, color = Red) }
         }
         Text("Tanılama (çalan radyo)", fontSize = 20.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
@@ -496,6 +503,29 @@ private fun TvHistory(vm: MainViewModel, modifier: Modifier) {
         if (songs.isEmpty()) item { Text("Henüz şarkı bilgisi yok.", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
         items(songs.take(30)) { e ->
             Box(Modifier.padding(start = 16.dp)) { SongRow(e) }
+        }
+    }
+}
+
+/** Every country with its flag and number of stations; OK on one lists its radios. */
+@Composable
+private fun TvCountries(vm: MainViewModel, modifier: Modifier, onPicked: () -> Unit) {
+    val counts by vm.countryCounts.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { vm.loadCountries() }
+    val all = remember(counts) { listOf(NameCount("", counts.sumOf { it.count })) + counts }
+    LazyColumn(modifier, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        item { Text("Ülkeler", fontSize = 22.sp, color = Red, modifier = Modifier.padding(start = 16.dp)) }
+        if (counts.isEmpty()) item { Text("Yükleniyor…", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
+        items(all, key = { it.name }) { c ->
+            val (flag, name, n) = countryLine(c)
+            TvButton({ vm.setCountry(c.name); onPicked() }, Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(flag, fontSize = 24.sp)
+                    Spacer(Modifier.width(14.dp))
+                    Text(name, fontSize = 18.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("$n istasyon", fontSize = 14.sp, color = Muted)
+                }
+            }
         }
     }
 }

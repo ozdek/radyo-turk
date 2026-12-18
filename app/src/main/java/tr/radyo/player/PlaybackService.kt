@@ -101,6 +101,7 @@ class PlaybackService : MediaLibraryService() {
         player.addListener(object : Player.Listener {
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
                 audioSession = audioSessionId
+                attachEqualizer(audioSessionId)
                 sendBroadcast(
                     Intent(android.media.audiofx.AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)
                         .putExtra(android.media.audiofx.AudioEffect.EXTRA_AUDIO_SESSION, audioSessionId)
@@ -110,7 +111,10 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onPlaybackStateChanged(state: Int) {
-                if (state == Player.STATE_READY) retries = 0
+                if (state == Player.STATE_READY) {
+                    retries = 0
+                    if (equalizer == null) attachEqualizer(player.audioSessionId)
+                }
             }
 
             override fun onTracksChanged(tracks: Tracks) {
@@ -185,6 +189,20 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /** The equalizer sits on the player's audio session; the listener's saved setting is applied to it. */
+    private fun attachEqualizer(sessionId: Int) {
+        if (sessionId == 0) return
+        runCatching {
+            equalizer?.release()
+            equalizer = android.media.audiofx.Equalizer(0, sessionId).also { eq ->
+                val saved = Settings.eqLevels(this)
+                val bands = eq.numberOfBands.toInt()
+                if (saved.size == bands) for (b in 0 until bands) eq.setBandLevel(b.toShort(), saved[b].toShort())
+                eq.enabled = Settings.eqOn(this)
+            }
+        }.onFailure { equalizer = null }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_ALARM) {
             intent.getStringExtra(KEY_STATION)?.let { StationCodec.decode(it) }?.let { s ->
@@ -205,6 +223,8 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        runCatching { equalizer?.release() }
+        equalizer = null
         handler.removeCallbacksAndMessages(null)
         scope.cancel()
         session?.run {
@@ -453,6 +473,8 @@ class PlaybackService : MediaLibraryService() {
         const val KEY_STATION = "station"
         /** The player's audio session, for the system equalizer (0 until known). */
         @Volatile var audioSession = 0
+        /** The equalizer on that session, once a radio has started. */
+        @Volatile var equalizer: android.media.audiofx.Equalizer? = null
         private const val LAST = "last"
         const val KEY_MINUTES = "minutes"
         private const val MAX_RETRIES = 5

@@ -55,4 +55,12 @@ object Settings {
     /** Tighter station rows (default off). */
     fun compact(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("compact", false)
     fun setCompact(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("compact", on).apply() }
+
+    /** The equalizer: on or off, and the level of each band in millibels (comma separated). */
+    fun eqOn(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("eqOn", false)
+    fun eqLevels(ctx: Context): List<Int> =
+        (ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("eqLevels", "") ?: "").split(',').mapNotNull { it.toIntOrNull() }
+    fun setEq(ctx: Context, on: Boolean, levels: List<Int>) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("eqOn", on).putString("eqLevels", levels.joinToString(",")).apply()
+    }
 }
