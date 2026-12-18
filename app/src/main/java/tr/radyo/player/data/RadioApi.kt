@@ -7,6 +7,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import tr.radyo.core.LogoSearch
 import tr.radyo.core.Lyrics
 import tr.radyo.core.NameCount
 import tr.radyo.core.RadioBrowser
@@ -90,6 +91,11 @@ class RadioApi(
                 Lyrics.pick(song, Lyrics.parse(resp.body.string()))
             }
         }.getOrNull()
+    }
+
+    /** Stations whose name contains [name] (to borrow the logo of another entry of the same radio). */
+    suspend fun byName(name: String): List<RadioStation> = withContext(Dispatchers.IO) {
+        runCatching { RadioBrowser.parse(get(LogoSearch.byNamePath(name))) }.getOrDefault(emptyList())
     }
 
     /** One vote for a station; true when the directory took it (it allows one vote per station and listener a day). */

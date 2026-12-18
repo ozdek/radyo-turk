@@ -67,4 +67,8 @@ object Settings {
     /** Lyrics of the playing song, looked up by its title (default on). */
     fun lyrics(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("lyrics", true)
     fun setLyrics(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("lyrics", on).apply() }
+
+    /** Look for the logo of stations that have none (default on). */
+    fun logoSearch(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("logoSearch", true)
+    fun setLogoSearch(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("logoSearch", on).apply() }
 }

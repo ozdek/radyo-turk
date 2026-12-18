@@ -120,7 +120,7 @@ internal fun PlayerScreen(vm: MainViewModel) {
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val isFav = favs.any { it.uuid == station.uuid }
     val left = rememberSleepLeft(vm)
-    val art = play.cover ?: station.logo
+    val art = play.cover ?: rememberLogoUrl(station)
     var sleepMenu by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
