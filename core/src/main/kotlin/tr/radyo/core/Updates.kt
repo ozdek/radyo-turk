@@ -8,7 +8,7 @@ object Updates {
     const val LATEST_URL = "https://api.github.com/repos/ozdek/radyo-turk/releases/latest"
 
     /** The newest releases, for the beta channel (pre-releases are not in `releases/latest`). */
-    const val LIST_URL = "https://api.github.com/repos/ozdek/radyo-turk/releases?per_page=15"
+    const val LIST_URL = "https://api.github.com/repos/ozdek/radyo-turk/releases?per_page=100"
 
     /** The APK is only ever fetched from this repository's release downloads. */
     const val ALLOWED_PREFIX = "https://github.com/ozdek/radyo-turk/releases/download/"
@@ -29,7 +29,10 @@ object Updates {
         return if (r.peek() == JsonReader.Token.BEGIN_OBJECT) readRelease(r, beta = false) else null
     }
 
-    /** The newest beta pre-release (with its `dayi-radyo-beta.apk`) in GitHub's list of releases, or null. */
+    /**
+     * The newest beta pre-release (with its `dayi-radyo-beta.apk`) in GitHub's list of releases, or null. The list is ordered by
+     * tag name as text ("beta.9" before "beta.10"), so the highest beta number is picked, not the first one.
+     */
     fun parseBeta(json: String): Release? {
         val r = JsonReader.of(Buffer().writeUtf8(json))
         if (r.peek() != JsonReader.Token.BEGIN_ARRAY) return null
@@ -37,7 +40,7 @@ object Updates {
         var found: Release? = null
         while (r.hasNext()) {
             val one = readRelease(r, beta = true)
-            if (found == null) found = one
+            if (one != null && (found == null || isNewer(found.version, one.version))) found = one
         }
         r.endArray()
         return found
