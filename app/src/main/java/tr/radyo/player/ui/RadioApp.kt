@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -262,7 +263,7 @@ private fun Directory(vm: MainViewModel) {
             if (grid) androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 androidx.compose.foundation.lazy.grid.GridCells.Adaptive(104.dp), state = gridState, contentPadding = PaddingValues(8.dp),
             ) {
-                items(shown.visible, key = { it.uuid }) { s -> StationTile(vm, s, canHide = true) }
+                gridItems(shown.visible, key = { it.uuid }) { s -> StationTile(vm, s, canHide = true) }
             } else LazyColumn(state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(shown.visible, key = { it.uuid }) { s -> StationRow(vm, s, canHide = true) }
                 if (state.loading && state.stations.isNotEmpty()) {
@@ -303,7 +304,7 @@ private fun Favorites(vm: MainViewModel) {
             if (grid && !edit) androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 androidx.compose.foundation.lazy.grid.GridCells.Adaptive(104.dp), contentPadding = PaddingValues(8.dp),
             ) {
-                items(favs, key = { it.uuid }) { s -> StationTile(vm, s, canHide = false, queue = favs) }
+                gridItems(favs, key = { it.uuid }) { s -> StationTile(vm, s, canHide = false, queue = favs) }
             } else LazyColumn {
                 itemsIndexed(favs, key = { _, s -> s.uuid }) { i, s ->
                     if (edit) FavoriteEditRow(vm, s, first = i == 0, last = i == favs.lastIndex) else StationRow(vm, s, queue = favs)
