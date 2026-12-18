@@ -208,6 +208,7 @@ class PlaybackService : MediaLibraryService() {
             intent.getStringExtra(KEY_STATION)?.let { StationCodec.decode(it) }?.let { s ->
                 session?.player?.run { setMediaItem(StationItems.play(s)); prepare(); play() }
                 api.reportPlay(s.uuid)
+                setSleep(intent.getIntExtra(KEY_MINUTES, 0))
             }
         }
         return super.onStartCommand(intent, flags, startId)
