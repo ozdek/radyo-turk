@@ -99,6 +99,16 @@ class PlaybackService : MediaLibraryService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         player.addListener(object : Player.Listener {
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                audioSession = audioSessionId
+                sendBroadcast(
+                    Intent(android.media.audiofx.AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)
+                        .putExtra(android.media.audiofx.AudioEffect.EXTRA_AUDIO_SESSION, audioSessionId)
+                        .putExtra(android.media.audiofx.AudioEffect.EXTRA_PACKAGE_NAME, packageName)
+                        .putExtra(android.media.audiofx.AudioEffect.EXTRA_CONTENT_TYPE, android.media.audiofx.AudioEffect.CONTENT_TYPE_MUSIC),
+                )
+            }
+
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_READY) retries = 0
             }
@@ -173,6 +183,16 @@ class PlaybackService : MediaLibraryService() {
                 ),
             )
         }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_ALARM) {
+            intent.getStringExtra(KEY_STATION)?.let { StationCodec.decode(it) }?.let { s ->
+                session?.player?.run { setMediaItem(StationItems.play(s)); prepare(); play() }
+                api.reportPlay(s.uuid)
+            }
+        }
+        return super.onStartCommand(intent, flags, startId)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -429,6 +449,10 @@ class PlaybackService : MediaLibraryService() {
     companion object {
         const val ACTION_SLEEP = "tr.radyo.player.SLEEP"
         const val ACTION_STOP = "tr.radyo.player.STOP"
+        const val ACTION_ALARM = "tr.radyo.player.ALARM_START"
+        const val KEY_STATION = "station"
+        /** The player's audio session, for the system equalizer (0 until known). */
+        @Volatile var audioSession = 0
         private const val LAST = "last"
         const val KEY_MINUTES = "minutes"
         private const val MAX_RETRIES = 5

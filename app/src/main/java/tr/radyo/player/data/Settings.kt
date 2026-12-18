@@ -39,4 +39,16 @@ object Settings {
     /** Carry on playing when a wired or Bluetooth headset is connected (default off). */
     fun headsetResume(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("headsetResume", false)
     fun setHeadsetResume(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("headsetResume", on).apply() }
+
+    /** 0 dark blue (default), 1 black for OLED screens. */
+    fun theme(ctx: Context): Int = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt("theme", 0)
+    fun setTheme(ctx: Context, v: Int) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putInt("theme", v).apply() }
+
+    /** Round station logos (default off). */
+    fun roundLogos(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("roundLogos", false)
+    fun setRoundLogos(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("roundLogos", on).apply() }
+
+    /** The station lists as a grid of logos instead of rows (default off). */
+    fun grid(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("grid", false)
+    fun setGrid(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("grid", on).apply() }
 }

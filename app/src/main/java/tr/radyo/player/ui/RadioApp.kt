@@ -3,6 +3,9 @@ package tr.radyo.player.ui
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.automirrored.filled.List as ListIcon
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,12 +97,20 @@ internal val Scheme = darkColorScheme(
     onSurface = Color(0xFFEDEDED),
 )
 
+/** Black background for OLED screens. */
+internal val Amoled = Scheme.copy(background = Color.Black, surface = Color(0xFF0D0D0D), surfaceVariant = Color(0xFF1C1C1C))
+
+internal val LocalRoundLogos = androidx.compose.runtime.compositionLocalOf { false }
+
 internal val TAGS = listOf("pop", "haber", "türkü", "arabesk", "rock", "klasik", "slow", "dini", "spor", "jazz")
 internal val SLEEP_MINUTES = listOf(15, 30, 45, 60, 90)
 
 @Composable
 fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
-    MaterialTheme(colorScheme = Scheme) {
+    val theme by vm.theme.collectAsStateWithLifecycle()
+    val round by vm.roundLogos.collectAsStateWithLifecycle()
+    MaterialTheme(colorScheme = if (theme == 1) Amoled else Scheme) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalRoundLogos provides round) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.fillMaxSize()) {
                 if (tv) TvApp(vm) else PhoneApp(vm)
@@ -128,6 +140,7 @@ fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
                 ) { PlayerScreen(vm) }
             }
         }
+      }
     }
 }
 
@@ -198,6 +211,12 @@ private fun Directory(vm: MainViewModel) {
     val query by vm.query.collectAsStateWithLifecycle()
     val tag by vm.tag.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    val grid by vm.grid.collectAsStateWithLifecycle()
+    LaunchedEffect(gridState, shown.visible.size, state.stations.size) {
+        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+            .collect { last -> if (grid && last >= shown.visible.size - 6) vm.loadMore() }
+    }
 
     // Near the bottom of the list: the next page.
     LaunchedEffect(listState, shown.visible.size, state.stations.size) {
@@ -206,10 +225,10 @@ private fun Directory(vm: MainViewModel) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        Text(
-            "Dayı Radyo", style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
-        )
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Dayı Radyo", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            GridToggle(vm)
+        }
         OutlinedTextField(
             value = query, onValueChange = vm::setQuery, singleLine = true,
             placeholder = { Text("İstasyon ara") },
@@ -241,7 +260,11 @@ private fun Directory(vm: MainViewModel) {
         if (picker == 1) OptionPicker("Türler", tagOptions, { vm.setTag(it) }, { picker = 0 })
         if (picker == 2) OptionPicker("Diller", languageOptions, { vm.setLanguage(it) }, { picker = 0 })
         Box(Modifier.fillMaxSize()) {
-            LazyColumn(state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
+            if (grid) androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                androidx.compose.foundation.lazy.grid.GridCells.Adaptive(104.dp), state = gridState, contentPadding = PaddingValues(8.dp),
+            ) {
+                gridItems(shown.visible, key = { it.uuid }) { s -> StationTile(vm, s, canHide = true) }
+            } else LazyColumn(state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(shown.visible, key = { it.uuid }) { s -> StationRow(vm, s, canHide = true) }
                 if (state.loading && state.stations.isNotEmpty()) {
                     item { Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) } }
@@ -271,12 +294,18 @@ private fun Favorites(vm: MainViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Favoriler", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            GridToggle(vm)
             if (favs.size > 1) TextButton({ edit = !edit }) { Text(if (edit) "Bitti" else "Sırala", color = Red) }
         }
         if (favs.isEmpty()) {
             Text("Henüz favori yok. Bir istasyonun yanındaki kalbe dokunun.", Modifier.padding(horizontal = 16.dp))
         } else {
-            LazyColumn {
+            val grid by vm.grid.collectAsStateWithLifecycle()
+            if (grid && !edit) androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                androidx.compose.foundation.lazy.grid.GridCells.Adaptive(104.dp), contentPadding = PaddingValues(8.dp),
+            ) {
+                gridItems(favs, key = { it.uuid }) { s -> StationTile(vm, s, canHide = false, queue = favs) }
+            } else LazyColumn {
                 itemsIndexed(favs, key = { _, s -> s.uuid }) { i, s ->
                     if (edit) FavoriteEditRow(vm, s, first = i == 0, last = i == favs.lastIndex) else StationRow(vm, s, queue = favs)
                 }
@@ -393,7 +422,7 @@ private fun HiddenRow(vm: MainViewModel, s: RadioStation, action: String, onActi
 
 @Composable
 internal fun Logo(s: RadioStation, size: Int, cover: String? = null) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = if (LocalRoundLogos.current) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(8.dp)
     Box(Modifier.size(size.dp).clip(shape), contentAlignment = Alignment.Center) {
         Icon(Icons.Filled.Radio, null, tint = Color(0xFF777777))
         (cover ?: s.logo)?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
@@ -447,3 +476,41 @@ private fun CountryDropdown(country: String, onPick: (String) -> Unit) {
         CountryMenu(open, { open = false }, country, onPick)
     }
 }
+
+/** Switches the station lists between rows and a grid of logos. */
+@Composable
+internal fun GridToggle(vm: MainViewModel) {
+    val grid by vm.grid.collectAsStateWithLifecycle()
+    IconButton({ vm.setGrid(!grid) }) {
+        Icon(if (grid) Icons.AutoMirrored.Filled.ListIcon else Icons.Filled.GridView, if (grid) "Liste görünümü" else "Izgara görünümü")
+    }
+}
+
+/** A station as a tile in the grid: logo and name; a long press opens its menu. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+internal fun StationTile(vm: MainViewModel, s: RadioStation, canHide: Boolean, queue: List<RadioStation>? = null) {
+    val play by vm.play.collectAsStateWithLifecycle()
+    val favs by vm.favorites.items.collectAsStateWithLifecycle()
+    val current = play.station?.uuid == s.uuid
+    var menu by remember { mutableStateOf(false) }
+    Box(
+        Modifier.padding(4.dp).clip(RoundedCornerShape(12.dp))
+            .androidx_combined({ vm.play(s, queue) }, { menu = true }).padding(8.dp),
+    ) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Logo(s, 72)
+            Spacer(Modifier.size(6.dp))
+            Text(
+                (if (favs.any { it.uuid == s.uuid }) "♥ " else "") + s.name, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall, color = if (current) Red else MaterialTheme.colorScheme.onSurface,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
+        StationMenu(vm, s, canHide, menu) { menu = false }
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun Modifier.androidx_combined(onClick: () -> Unit, onLong: () -> Unit): Modifier =
+    this.then(Modifier.combinedClickable(onClick = onClick, onLongClick = onLong))
