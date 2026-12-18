@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.2 — 2026-12-18
+
+### Changed
+- The About page describes the app as a radio player for Turkey **and the world** (it always could play any country), in Turkish
+  and English. README likewise.
+
 ## 1.6.1 — 2026-12-18
 
 ### Fixed

@@ -392,6 +392,7 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.padding(start = 16.dp)) { AboutHeader(vm.updater.current) }
         Text(ABOUT_SUMMARY, fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp, top = 6.dp))
+        Text(ABOUT_SUMMARY_EN, fontSize = 15.sp, color = Muted, modifier = Modifier.padding(start = 16.dp))
         Text("Teşekkürler", fontSize = 20.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Text(THANKS, fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp))
         TvButton({ runCatching { uri.openUri(TELEGRAM_URL) } }, Modifier.fillMaxWidth()) {
