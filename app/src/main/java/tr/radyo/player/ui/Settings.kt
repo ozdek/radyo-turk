@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -292,13 +294,13 @@ internal fun AlarmDialog(
                     androidx.compose.material3.TimePicker(time)
                     Text("Günler", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
                     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        androidx.compose.foundation.lazy.itemsIndexed(DAY_NAMES) { i, d ->
+                        itemsIndexed(DAY_NAMES) { i, d ->
                             androidx.compose.material3.FilterChip(days and (1 shl i) != 0, { days = days xor (1 shl i) }, label = { Text(d) })
                         }
                     }
                     Text("Kendiliğinden kapanma", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
                     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        androidx.compose.foundation.lazy.items(listOf(0, 15, 30, 60, 90)) { m ->
+                        items(listOf(0, 15, 30, 60, 90)) { m ->
                             androidx.compose.material3.FilterChip(stopAfter == m, { stopAfter = m }, label = { Text(if (m == 0) "Hiç" else "$m dk") })
                         }
                     }
