@@ -11,12 +11,14 @@
 
 # Dayı Radyo
 
-Türkiye'nin en çok dinlenen radyolarını [radio-browser.info](https://www.radio-browser.info/) dizininden listeleyen, ücretsiz,
-reklamsız ve açık kaynaklı bir Android radyo çalar. **Ekran kapalıyken ve uygulama küçültülmüşken de çalmaya devam eder.**
-Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır.
+Türkiye'nin ve dünyanın radyolarını [radio-browser.info](https://www.radio-browser.info/) topluluk dizininden listeleyen, ücretsiz,
+reklamsız ve açık kaynaklı bir Android radyo çalar. Varsayılan ülke Türkiye, ama menüden herhangi bir ülkeyi ya da "Tüm dünya"yı seçebilirsiniz.
+**Ekran kapalıyken ve uygulama küçültülmüşken de çalmaya devam eder.** Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır.
 
-A free, ad-free, open-source Android internet-radio player for Turkish stations (radio-browser.info API) that keeps playing in the
-background. Phone, tablet, Android TV / Fire TV and Android Auto.
+A free, ad-free, open-source Android internet-radio player for stations from Turkey **and the whole world**, using the community
+directory [radio-browser.info](https://www.radio-browser.info/). Turkey is the default country; pick any country or "Tüm dünya" (all
+countries) from the menu. It keeps playing in the background with the screen off. Works on phones, tablets, Android TV / Fire TV and
+Android Auto.
 
 ## İndirme / Download
 - **Telefon:** <https://github.com/ozdek/radyo-turk/releases/latest/download/dayi-radyo.apk>
@@ -29,7 +31,7 @@ gerçek kişi sayısından fazla görünür.
 
 ## Özellikler
 **Dinleme**
-- En çok dinlenenden başlayan liste (bozuk bağlantılar elenmiş), ülke seçimi (varsayılan Türkiye, "Tüm dünya" dahil), tür düğmeleri ve isim araması.
+- En çok dinlenenden başlayan liste (bozuk bağlantılar elenmiş), her ülkeden radyo (varsayılan Türkiye, "Tüm dünya" dahil), tür düğmeleri ve isim araması.
   Arama, ülkedeki tüm türlerde arar. Tür düğmeleri aynı türün Türkçe ve İngilizce adlarını birlikte sorar ("klasik" + "classical").
 - Arka planda çalma (ön plan servisi): bildirim, kilit ekranı, kulaklık ve Bluetooth tuşlarıyla kontrol; bildirimde Duraklat ve Durdur.
   Uygulamayı son uygulamalardan kaydırıp kapatınca radyo durur.
