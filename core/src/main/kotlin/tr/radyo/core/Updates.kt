@@ -7,6 +7,9 @@ import okio.Buffer
 object Updates {
     const val LATEST_URL = "https://api.github.com/repos/ozdek/radyo-turk/releases/latest"
 
+    /** The newest releases, for the beta channel (pre-releases are not in `releases/latest`). */
+    const val LIST_URL = "https://api.github.com/repos/ozdek/radyo-turk/releases?per_page=100"
+
     /** The APK is only ever fetched from this repository's release downloads. */
     const val ALLOWED_PREFIX = "https://github.com/ozdek/radyo-turk/releases/download/"
 
@@ -23,7 +26,27 @@ object Updates {
     /** The release in GitHub's `releases/latest` answer, or null when it has no usable APK. */
     fun parse(json: String): Release? {
         val r = JsonReader.of(Buffer().writeUtf8(json))
-        if (r.peek() != JsonReader.Token.BEGIN_OBJECT) return null
+        return if (r.peek() == JsonReader.Token.BEGIN_OBJECT) readRelease(r, beta = false) else null
+    }
+
+    /**
+     * The newest beta pre-release (with its `dayi-radyo-beta.apk`) in GitHub's list of releases, or null. The list is ordered by
+     * tag name as text ("beta.9" before "beta.10"), so the highest beta number is picked, not the first one.
+     */
+    fun parseBeta(json: String): Release? {
+        val r = JsonReader.of(Buffer().writeUtf8(json))
+        if (r.peek() != JsonReader.Token.BEGIN_ARRAY) return null
+        r.beginArray()
+        var found: Release? = null
+        while (r.hasNext()) {
+            val one = readRelease(r, beta = true)
+            if (one != null && (found == null || isNewer(found.version, one.version))) found = one
+        }
+        r.endArray()
+        return found
+    }
+
+    private fun readRelease(r: JsonReader, beta: Boolean): Release? {
         var tag = ""; var notes = ""; var draft = false; var pre = false
         class Asset(val name: String, val url: String, val size: Long)
         val assets = ArrayList<Asset>()
@@ -60,10 +83,12 @@ object Updates {
             }
         }
         r.endObject()
-        if (draft || pre || tag.isBlank()) return null
-        val apk = assets.firstOrNull { it.name == "dayi-radyo.apk" }
-            ?: assets.firstOrNull { it.name.endsWith(".apk") }
-            ?: return null
+        if (draft || tag.isBlank()) return null
+        // The stable channel never takes a pre-release; the beta channel takes only one.
+        if (pre == !beta) return null
+        val apk = if (beta) assets.firstOrNull { it.name == "dayi-radyo-beta.apk" }
+        else assets.firstOrNull { it.name == "dayi-radyo.apk" } ?: assets.firstOrNull { it.name.endsWith(".apk") }
+        apk ?: return null
         if (!apk.url.startsWith(ALLOWED_PREFIX)) return null
         val sha = assets.firstOrNull { it.name == apk.name + ".sha256" }?.url?.takeIf { it.startsWith(ALLOWED_PREFIX) }
         return Release(tag.removePrefix("v"), apk.url, apk.size, sha, notes.trim())
@@ -77,8 +102,13 @@ object Updates {
             val x = a.getOrElse(i) { 0 }; val y = b.getOrElse(i) { 0 }
             if (y != x) return y > x
         }
+        // Betas of the same version are told apart by their number ("1.7.0-beta.12" < "1.7.0-beta.13").
+        val x = beta(current); val y = beta(latest)
+        if (x != null && y != null) return y > x
         return current.contains('-') && !latest.contains('-')
     }
+
+    private fun beta(v: String): Int? = Regex("-beta\\.(\\d+)").find(v)?.groupValues?.get(1)?.toIntOrNull()
 
     /** The hash in a `sha256sum` file ("<64 hex>  name"), lowercase, or null. */
     fun parseSha256(text: String): String? =

@@ -72,4 +72,41 @@ class RadioBrowserTest {
         assertNull(StationCodec.decode("nonsense"))
         assertNull(StationCodec.decode(""))
     }
+
+    @Test fun searchPathTakesAnOrderAndALanguage() {
+        val p = RadioBrowser.searchPath("TR", "", "", 0, order = StationOrder.Trending.param, language = "Turkish")
+        assertTrue(p.startsWith("/json/stations/search?order=clicktrend&reverse=true"))
+        assertTrue(p.endsWith("&language=turkish"))
+    }
+
+    @Test fun parseNamesKeepsNamedEntriesWithStations() {
+        val l = RadioBrowser.parseNames("""[{"name":"pop","stationcount":9},{"name":"","stationcount":3},{"name":"x","stationcount":0}]""")
+        assertEquals(listOf(NameCount("pop", 9)), l)
+    }
+
+    @Test fun parseReadsTheExtraFieldsAndTheCodecKeepsThem() {
+        val s = RadioBrowser.parse("""[{"stationuuid":"u","name":"A","url":"http://a/x","homepage":"https://a.example","language":"turkish","votes":7,"clicktrend":-2}]""").single()
+        assertEquals("https://a.example", s.homepage)
+        assertEquals(7, s.votes)
+        assertEquals(-2, s.trend)
+        assertEquals(s, StationCodec.decode(StationCodec.encode(s)))
+    }
+
+    @Test fun oldSavedFavouritesStillDecode() {
+        val old = "u\tA\thttp://a/x\t\tpop\tTR\tMP3\t128\t5\t0"
+        val s = StationCodec.decode(old)!!
+        assertEquals("", s.homepage)
+        assertEquals(0, s.votes)
+    }
+
+    @Test fun flagsAreRegionalIndicators() {
+        assertEquals("\uD83C\uDDF9\uD83C\uDDF7", Countries.flag("tr"))
+        assertEquals("", Countries.flag(""))
+    }
+
+    @Test fun countryCountsParseLikeNames() {
+        val l = RadioBrowser.parseNames("""[{"name":"TR","stationcount":1500},{"name":"DE","stationcount":900}]""")
+        assertEquals(listOf(NameCount("TR", 1500), NameCount("DE", 900)), l)
+        assertTrue(RadioBrowser.countriesPath().startsWith("/json/countrycodes"))
+    }
 }

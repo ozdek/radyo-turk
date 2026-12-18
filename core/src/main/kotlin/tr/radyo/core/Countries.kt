@@ -24,11 +24,29 @@ object Countries {
             .sortedWith { a, b -> collator.compare(a.name, b.name) }
     }
 
-    /** The menu: every country first, then Turkey (the default), then the rest. */
+    /** The menu: Turkey (the default) first, then every country, then the rest. */
     fun menu(language: Locale = Locale.forLanguageTag("tr"), allName: String = "Tüm dünya"): List<Country> {
         val all = list(language)
         val turkey = all.firstOrNull { it.code == DEFAULT }
-        return listOfNotNull(Country(ALL, allName), turkey) + all.filter { it.code != DEFAULT }
+        return listOfNotNull(turkey, Country(ALL, allName)) + all.filter { it.code != DEFAULT }
+    }
+
+    /**
+     * The countries page: Turkey always first, then "all countries" (with the total), then the rest either in Turkish alphabetical
+     * order or by number of stations (the biggest first).
+     */
+    fun page(counts: List<NameCount>, byCount: Boolean, language: Locale = Locale.forLanguageTag("tr")): List<NameCount> {
+        val collator = Collator.getInstance(language)
+        val rest = counts.filter { it.name != DEFAULT }
+        val sorted = if (byCount) rest.sortedByDescending { it.count } else rest.sortedWith { a, b -> collator.compare(name(a.name, language), name(b.name, language)) }
+        return listOfNotNull(counts.firstOrNull { it.name == DEFAULT }, NameCount(ALL, counts.sumOf { it.count })) + sorted
+    }
+
+    /** The flag emoji of a two-letter [code], or "" for anything else. */
+    fun flag(code: String): String {
+        val c = code.trim().uppercase()
+        if (c.length != 2 || c.any { it !in 'A'..'Z' }) return ""
+        return c.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
     }
 
     fun name(code: String, language: Locale = Locale.forLanguageTag("tr"), allName: String = "Tüm dünya"): String =

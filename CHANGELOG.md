@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.0.0 — 2026-12-18
+
+Büyük sürüm: yeni arayüz ve çok sayıda yeni özellik. Önce beta kanalında ("Dayı Radyo β") denendi.
+
+### Arayüz
+- Telefonda alt sekmeler: İstasyonlar, Ülkeler, Favoriler, Geçmiş, Ayarlar. Ayarlar'da oynatıcı, görünüm, ses/alarm, yedek ve güncelleme seçenekleri; Gizlenenler ve Hakkında bunun altında.
+- Alt-sayfa oynatıcı: alttan kayarak açılır, aşağı çekilince kapanır, küçük çubuk yukarı kaydırılınca açılır. Sayfalar: Kapak, Bilgi, Şarkılar, Sözler (TV'de düğmelerle).
+- ⋮ istasyon menüsü: ayrıntılar, paylaş, web sitesi, akış adresini kopyala, harici oynatıcıda aç, oy ver, alarm kur, logoyu değiştir, gizle, favori.
+- Liste ya da logo ızgarası (telefon ve TV), kompakt liste, yuvarlak logolar, AMOLED siyah tema.
+- Sıralama (Popüler, Trend, Yeni, Oy), tür ve dil seçici, satırlarda bayrak ve trend oku. İstasyon verisine web sitesi, dil, oy, trend eklendi (eski favoriler bozulmaz).
+- Ülkeler sekmesi: bayrak ve istasyon sayısıyla tüm ülkeler, Türkiye hep başta; A-Z ya da istasyon sayısına göre sıralanır.
+- Bağlantılar (YouTube, Spotify, şarkı sözü, web sitesi, Telegram, GitHub, harici oynatıcı) uygulama seçtirerek açılır.
+
+### Özellikler
+- Geçmiş: dinlenen radyolar ve duyulan şarkılar (kalıcı); şarkıya dokununca kopyala, YouTube / Spotify / şarkı sözü ara.
+- Şarkı sözleri (LRCLIB): çalan şarkının sözleri oynatıcıda ayrı sayfada, Ayarlar'dan kapatılabilir.
+- Eksik logolar: dizinde, web sitesinde, sitenin simgelerinde ve Vikipedi'de aranır (Sıkı / Dengeli / Agresif düzey, "Logoları yeniden ara"); bulunmazsa renkli, baş harfli simge. Radyoya özel logo seçilebilir (adres ya da galeri).
+- Uygulama içi ekolayzır (bantlar, ön ayarlar, kaydedilir).
+- Çalar saat radyo: gün seçimi, kendiliğinden kapanma; telefon yeniden açılınca korunur.
+- Kendi radyonu ekle (yayın adresiyle); M3U/PLS çalma listesi içe ve dışa aktarma; yedek (favoriler, gizlenenler, geçmiş) dışa/içe aktarma.
+- Mobil veri uyarısı, açılışta çal (son radyo / ilk favori), kulaklık takılınca devam et, pil tasarrufu kısayolu.
+- Beta kanalı: "Dayı Radyo β" ayrı uygulama olarak kararlı sürümün yanına kurulur ve beta ön sürümlerinden güncellenir.
+
 ## 1.6.2 — 2026-12-18
 
 ### Changed

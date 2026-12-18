@@ -25,11 +25,22 @@ Android Auto.
 - **Android TV / Fire TV:** Downloader uygulamasında kod: **9447608**
 - **Telegram:** <https://t.me/firetvturk>
 
-Uygulamanın içinde **Hakkında** sayfasından güncellemeler denetlenebilir; otomatik güncelleme açıktır (yeni sürümü indirir, yüklemeyi
+Uygulamanın içinde **Ayarlar** sayfasından güncellemeler denetlenebilir; otomatik güncelleme açıktır (yeni sürümü indirir, yüklemeyi
 sizin onayınızla yapar). Toplam indirme sayısı, yayınlardaki tüm dosyaların (APK, sağlama dosyaları, uygulama içi güncellemeler) toplamıdır;
 gerçek kişi sayısından fazla görünür.
 
+## Beta
+Yeni özellikler önce **beta** kanalında denenir: ayrı bir uygulama olarak ("Dayı Radyo β") kararlı sürümün yanına kurulur, kendi ön sürümlerinden
+güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https://github.com/ozdek/radyo-turk/releases) sayfasında "Pre-release" olarak işaretlidir
+(`dayi-radyo-beta.apk`).
+
 ## Özellikler
+**2.0 ile gelenler**
+- **Ülkeler** sekmesi (bayrak ve istasyon sayısıyla), **Geçmiş** (radyolar ve şarkılar), liste/ızgara görünümü, AMOLED tema, kompakt liste.
+- **Alt-sayfa oynatıcı:** kapak, istasyon bilgisi, dinlenen şarkılar ve **şarkı sözleri** (LRCLIB); ⋮ menüsüyle ayrıntı, paylaş, oy ver, alarm, logo değiştir.
+- **Eksik logolar** otomatik aranır (dizin, radyonun sitesi, Vikipedi); bulunmazsa baş harfli simge. Radyoya özel logo seçilebilir.
+- **Uygulama içi ekolayzır**, **çalar saat radyo** (gün seçimi), **kendi radyonu ekle**, **M3U/PLS** ve yedek aktarma, mobil veri uyarısı, kulaklık takılınca devam.
+- Sıralama (Popüler, Trend, Yeni, Oy), tür ve dil seçici.
 **Dinleme**
 - En çok dinlenenden başlayan liste (bozuk bağlantılar elenmiş), her ülkeden radyo (varsayılan Türkiye, "Tüm dünya" dahil), tür düğmeleri ve isim araması.
   Arama, ülkedeki tüm türlerde arar. Tür düğmeleri aynı türün Türkçe ve İngilizce adlarını birlikte sorar ("klasik" + "classical").
@@ -41,11 +52,11 @@ gerçek kişi sayısından fazla görünür.
 **Şarkı ve kapak**
 - Radyo şarkı adını gönderiyorsa (ICY) ekranda, bildirimde ve arabada gösterilir. Göndermeyen radyolarda bu da yazılır.
 - **Albüm kapağı:** "Sanatçı - Şarkı" biçimindeki şarkı adından iTunes aramasıyla bulunur; emin değilse radyo logosu kalır.
-  Hakkında'dan kapatılabilir. Yalnızca şarkı metni gönderilir.
+  Ayarlar'dan kapatılabilir. Yalnızca şarkı metni gönderilir.
 
 **Görünüm**
 - **Bölünmüş ekran** (varsayılan): solda liste, sağda büyük kapak ve düğmeler (dik telefonda altta). İsteğe bağlı **tam ekran müzik çalar** sayfası
-  (Hakkında → "Tam ekran oynatıcı"): büyük kapak, kayan şarkı adı, favori, uyku, durdur, önceki/sonraki radyo.
+  (Ayarlar → "Tam ekran oynatıcı"): büyük kapak, kayan şarkı adı, favori, uyku, durdur, önceki/sonraki radyo.
 - Android TV / Fire TV için kumandayla gezilen ayrı arayüz.
 
 **Favoriler ve liste**
@@ -54,7 +65,7 @@ gerçek kişi sayısından fazla görünür.
 - Aynı radyo iki kez listelenmişse otomatik tek gösterilir; istemediğiniz radyoları göz simgesiyle gizleyip **Gizlenenler** sayfasından geri getirebilirsiniz.
 
 ## Cihazlar
-- **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler: İstasyonlar, Favoriler, Gizlenenler, Hakkında).
+- **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler: İstasyonlar, Ülkeler, Favoriler, Geçmiş, Ayarlar; Gizlenenler ve Hakkında Ayarlar'ın altında).
 - **Android TV / Fire TV:** sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner.
   Cihaz türü otomatik seçilir; TV ana ekranında logo ve banner ile görünür. Sığmayan radyo adları kendiliğinden kayar.
 - **Android Auto:** araç ekranında medya uygulaması olarak görünür (Favoriler, en çok dinlenenler, türler, ülkeler; sesli komut).

@@ -76,6 +76,7 @@ class PlaybackService : MediaLibraryService() {
     private val known = ConcurrentHashMap<String, RadioStation>()
     private val handler = Handler(Looper.getMainLooper())
     private var retries = 0
+    private var audioManager: android.media.AudioManager? = null
     private var shownId = ""
     private val sleepNow = Runnable { session?.player?.pause() }
 
@@ -98,8 +99,22 @@ class PlaybackService : MediaLibraryService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         player.addListener(object : Player.Listener {
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                audioSession = audioSessionId
+                attachEqualizer(audioSessionId)
+                sendBroadcast(
+                    Intent(android.media.audiofx.AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)
+                        .putExtra(android.media.audiofx.AudioEffect.EXTRA_AUDIO_SESSION, audioSessionId)
+                        .putExtra(android.media.audiofx.AudioEffect.EXTRA_PACKAGE_NAME, packageName)
+                        .putExtra(android.media.audiofx.AudioEffect.EXTRA_CONTENT_TYPE, android.media.audiofx.AudioEffect.CONTENT_TYPE_MUSIC),
+                )
+            }
+
             override fun onPlaybackStateChanged(state: Int) {
-                if (state == Player.STATE_READY) retries = 0
+                if (state == Player.STATE_READY) {
+                    retries = 0
+                    if (equalizer == null) attachEqualizer(player.audioSessionId)
+                }
             }
 
             override fun onTracksChanged(tracks: Tracks) {
@@ -141,6 +156,20 @@ class PlaybackService : MediaLibraryService() {
                 }, 2000L * retries)
             }
         })
+        // A wired or Bluetooth headset connected: carry on with the radio (when the listener asked for that).
+        audioManager = getSystemService(android.media.AudioManager::class.java)
+        audioManager?.registerAudioDeviceCallback(object : android.media.AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out android.media.AudioDeviceInfo>) {
+                if (!Settings.headsetResume(this@PlaybackService)) return
+                val headset = addedDevices.any {
+                    it.isSink && it.type in listOf(
+                        android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET, android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+                        android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_USB_HEADSET,
+                    )
+                }
+                if (headset && player.mediaItemCount > 0 && !player.isPlaying) { player.prepare(); player.play() }
+            }
+        }, handler)
         // Tapping the notification (or the lock-screen player) brings the running app back, not a second copy.
         val openApp = PendingIntent.getActivity(
             this, 0,
@@ -160,6 +189,31 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /** The equalizer sits on the player's audio session; the listener's saved setting is applied to it. */
+    private fun attachEqualizer(sessionId: Int) {
+        if (sessionId == 0) return
+        runCatching {
+            equalizer?.release()
+            equalizer = android.media.audiofx.Equalizer(0, sessionId).also { eq ->
+                val saved = Settings.eqLevels(this)
+                val bands = eq.numberOfBands.toInt()
+                if (saved.size == bands) for (b in 0 until bands) eq.setBandLevel(b.toShort(), saved[b].toShort())
+                eq.enabled = Settings.eqOn(this)
+            }
+        }.onFailure { equalizer = null }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_ALARM) {
+            intent.getStringExtra(KEY_STATION)?.let { StationCodec.decode(it) }?.let { s ->
+                session?.player?.run { setMediaItem(StationItems.play(s)); prepare(); play() }
+                api.reportPlay(s.uuid)
+                setSleep(intent.getIntExtra(KEY_MINUTES, 0))
+            }
+        }
+        return super.onStartCommand(intent, flags, startId)
+    }
+
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
     // The app swiped away from the recent apps means "close it": the radio stops and the notification goes
@@ -170,6 +224,8 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        runCatching { equalizer?.release() }
+        equalizer = null
         handler.removeCallbacksAndMessages(null)
         scope.cancel()
         session?.run {
@@ -414,6 +470,12 @@ class PlaybackService : MediaLibraryService() {
     companion object {
         const val ACTION_SLEEP = "tr.radyo.player.SLEEP"
         const val ACTION_STOP = "tr.radyo.player.STOP"
+        const val ACTION_ALARM = "tr.radyo.player.ALARM_START"
+        const val KEY_STATION = "station"
+        /** The player's audio session, for the system equalizer (0 until known). */
+        @Volatile var audioSession = 0
+        /** The equalizer on that session, once a radio has started. */
+        @Volatile var equalizer: android.media.audiofx.Equalizer? = null
         private const val LAST = "last"
         const val KEY_MINUTES = "minutes"
         private const val MAX_RETRIES = 5
