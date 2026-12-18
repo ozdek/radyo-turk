@@ -53,7 +53,7 @@ internal fun statusLine(play: PlayState, sleepLeft: Int): String =
 internal fun CoverPanel(vm: MainViewModel, modifier: Modifier, sleepLeft: Int, titleSize: TextUnit = 20.sp, controls: @Composable () -> Unit) {
     val play by vm.play.collectAsStateWithLifecycle()
     val station = play.station ?: return
-    val art = play.cover ?: station.logo
+    val art = play.cover ?: rememberLogoUrl(station)
     Box(modifier.background(MaterialTheme.colorScheme.surface).clip(RoundedCornerShape(16.dp))) {
         // Blurred backdrop (Android 12+ blurs; older versions show it darkened and sharp).
         if (art != null) AsyncImage(art, null, Modifier.fillMaxSize().blur(48.dp).alpha(0.7f), contentScale = ContentScale.Crop)

@@ -2,6 +2,7 @@ package tr.radyo.player.ui
 
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.automirrored.filled.List as ListIcon
@@ -84,6 +85,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tr.radyo.core.Countries
+import tr.radyo.core.LogoSearch
 import tr.radyo.core.RadioStation
 import tr.radyo.core.StationOrder
 import tr.radyo.player.MainViewModel
@@ -103,6 +105,19 @@ internal val Scheme = darkColorScheme(
 internal val Amoled = Scheme.copy(background = Color.Black, surface = Color(0xFF0D0D0D), surfaceVariant = Color(0xFF1C1C1C))
 
 internal val LocalRoundLogos = androidx.compose.runtime.compositionLocalOf { false }
+internal val LocalLogoSearch = androidx.compose.runtime.compositionLocalOf { true }
+
+/** The station's own logo, or one found on the internet for a station that has none (null while none is known). */
+@Composable
+internal fun rememberLogoUrl(s: RadioStation): String? {
+    if (s.logo != null) return s.logo
+    val ctx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val on = LocalLogoSearch.current
+    val found by androidx.compose.runtime.produceState<String?>(tr.radyo.player.data.LogoFinder.cached(ctx, s.uuid)?.ifEmpty { null }, s.uuid, on) {
+        if (on && value == null) value = tr.radyo.player.data.LogoFinder.find(ctx, s)
+    }
+    return found
+}
 
 internal val TAGS = listOf("pop", "haber", "türkü", "arabesk", "rock", "klasik", "slow", "dini", "spor", "jazz")
 internal val SLEEP_MINUTES = listOf(15, 30, 45, 60, 90)
@@ -111,8 +126,9 @@ internal val SLEEP_MINUTES = listOf(15, 30, 45, 60, 90)
 fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
     val theme by vm.theme.collectAsStateWithLifecycle()
     val round by vm.roundLogos.collectAsStateWithLifecycle()
+    val logoSearch by vm.logoSearch.collectAsStateWithLifecycle()
     MaterialTheme(colorScheme = if (theme == 1) Amoled else Scheme) {
-      androidx.compose.runtime.CompositionLocalProvider(LocalRoundLogos provides round) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalRoundLogos provides round, LocalLogoSearch provides logoSearch) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.fillMaxSize()) {
                 if (tv) TvApp(vm) else PhoneApp(vm)
@@ -417,9 +433,14 @@ private fun HiddenRow(vm: MainViewModel, s: RadioStation, action: String, onActi
 @Composable
 internal fun Logo(s: RadioStation, size: Int, cover: String? = null) {
     val shape = if (LocalRoundLogos.current) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(8.dp)
+    val url = cover ?: rememberLogoUrl(s)
+    var loaded by remember(url) { mutableStateOf(false) }
     Box(Modifier.size(size.dp).clip(shape), contentAlignment = Alignment.Center) {
-        Icon(Icons.Filled.Radio, null, tint = Color(0xFF777777))
-        (cover ?: s.logo)?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        // No logo (or it did not load): a tile with the station's initials in a colour taken from its name.
+        if (!loaded) Box(Modifier.fillMaxSize().background(Color(LogoSearch.color(s.name))), contentAlignment = Alignment.Center) {
+            Text(LogoSearch.initials(s.name), color = Color.White, fontSize = (size * 0.38f).sp, maxLines = 1)
+        }
+        url?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { loaded = true }) }
     }
 }
 

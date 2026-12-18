@@ -324,6 +324,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---- Looks ----
+    val logoSearch = MutableStateFlow(Settings.logoSearch(app))
+    fun setLogoSearch(on: Boolean) { logoSearch.value = on; Settings.setLogoSearch(getApplication(), on) }
     val theme = MutableStateFlow(Settings.theme(app))
     fun setTheme(v: Int) { theme.value = v; Settings.setTheme(getApplication(), v) }
     val roundLogos = MutableStateFlow(Settings.roundLogos(app))
