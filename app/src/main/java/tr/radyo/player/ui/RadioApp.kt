@@ -107,14 +107,23 @@ internal val Amoled = Scheme.copy(background = Color.Black, surface = Color(0xFF
 internal val LocalRoundLogos = androidx.compose.runtime.compositionLocalOf { false }
 internal val LocalLogoSearch = androidx.compose.runtime.compositionLocalOf { true }
 
-/** The station's own logo, or one found on the internet for a station that has none (null while none is known). */
+internal val LocalLogoLevel = androidx.compose.runtime.compositionLocalOf { 2 }
+
+/** The logo to show: one the listener chose, else the station's own, else one found on the internet (null while none is known). */
 @Composable
 internal fun rememberLogoUrl(s: RadioStation): String? {
-    if (s.logo != null) return s.logo
     val ctx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val custom = tr.radyo.player.data.CustomLogos.version.let { tr.radyo.player.data.CustomLogos.get(ctx, s.uuid) }
+    if (custom != null) return custom
+    if (s.logo != null) return s.logo
     val on = LocalLogoSearch.current
-    val found by androidx.compose.runtime.produceState<String?>(tr.radyo.player.data.LogoFinder.cached(ctx, s.uuid)?.ifEmpty { null }, s.uuid, on) {
-        if (on && value == null) value = tr.radyo.player.data.LogoFinder.find(ctx, s)
+    val level = LocalLogoLevel.current
+    val reset = tr.radyo.player.data.LogoFinder.version
+    val found by androidx.compose.runtime.produceState<String?>(
+        tr.radyo.player.data.LogoFinder.cached(ctx, s.uuid, level)?.ifEmpty { null }, s.uuid, on, level, reset,
+    ) {
+        value = tr.radyo.player.data.LogoFinder.cached(ctx, s.uuid, level)?.ifEmpty { null }
+        if (on && value == null) value = tr.radyo.player.data.LogoFinder.find(ctx, s, level)
     }
     return found
 }
@@ -127,8 +136,9 @@ fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
     val theme by vm.theme.collectAsStateWithLifecycle()
     val round by vm.roundLogos.collectAsStateWithLifecycle()
     val logoSearch by vm.logoSearch.collectAsStateWithLifecycle()
+    val logoLevel by vm.logoLevel.collectAsStateWithLifecycle()
     MaterialTheme(colorScheme = if (theme == 1) Amoled else Scheme) {
-      androidx.compose.runtime.CompositionLocalProvider(LocalRoundLogos provides round, LocalLogoSearch provides logoSearch) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalRoundLogos provides round, LocalLogoSearch provides logoSearch, LocalLogoLevel provides logoLevel) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.fillMaxSize()) {
                 if (tv) TvApp(vm) else PhoneApp(vm)
