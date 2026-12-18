@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
@@ -77,6 +78,7 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tr.radyo.core.Countries
 import tr.radyo.core.RadioStation
+import tr.radyo.core.StationOrder
 import tr.radyo.player.MainViewModel
 
 internal val Red = Color(0xFFE9702E)
@@ -198,13 +200,28 @@ private fun Directory(vm: MainViewModel) {
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         )
+        val order by vm.order.collectAsStateWithLifecycle()
+        val language by vm.language.collectAsStateWithLifecycle()
+        val tagOptions by vm.tagOptions.collectAsStateWithLifecycle()
+        val languageOptions by vm.languageOptions.collectAsStateWithLifecycle()
+        var picker by remember { mutableStateOf(0) } // 0 none, 1 genres, 2 languages
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(StationOrder.entries) { o -> FilterChip(order == o, { vm.setOrder(o) }, label = { Text(orderLabel(o)) }) }
+        }
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item { CountryDropdown(country, vm::setCountry) }
+            item { FilterChip(language.isNotEmpty(), { vm.loadOptions(); picker = 2 }, label = { Text(if (language.isEmpty()) "Dil" else "Dil: $language") }) }
+            item { FilterChip(false, { vm.loadOptions(); picker = 1 }, label = { Text("Tüm türler") }) }
             items(TAGS) { t -> FilterChip(tag == t && query.isBlank(), { vm.setTag(t) }, label = { Text(t) }) }
         }
+        if (picker == 1) OptionPicker("Türler", tagOptions, { vm.setTag(it) }, { picker = 0 })
+        if (picker == 2) OptionPicker("Diller", languageOptions, { vm.setLanguage(it) }, { picker = 0 })
         Box(Modifier.fillMaxSize()) {
             LazyColumn(state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(shown.visible, key = { it.uuid }) { s -> StationRow(vm, s, canHide = true) }
@@ -281,8 +298,7 @@ private fun StationRow(vm: MainViewModel, s: RadioStation, canHide: Boolean = fa
                 color = if (current) Red else MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                listOf(s.codec.takeIf { it.isNotBlank() }, s.bitrate.takeIf { it > 0 }?.let { "$it kbps" }, s.tags.split(',').firstOrNull()?.takeIf { it.isNotBlank() })
-                    .filterNotNull().joinToString(" · "),
+                stationSubtitle(s),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
             )
@@ -290,8 +306,10 @@ private fun StationRow(vm: MainViewModel, s: RadioStation, canHide: Boolean = fa
         IconButton({ vm.favorites.toggle(s) }) {
             Icon(if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (isFav) "Favoriden çıkar" else "Favoriye ekle", tint = if (isFav) Red else Color(0xFFAAAAAA))
         }
-        if (canHide) IconButton({ vm.hidden.hide(s) }) {
-            Icon(Icons.Filled.VisibilityOff, "Bu radyoyu gizle", tint = Color(0xFFAAAAAA))
+        var menu by remember { mutableStateOf(false) }
+        Box {
+            IconButton({ menu = true }) { Icon(Icons.Filled.MoreVert, "Menü", tint = Color(0xFFAAAAAA)) }
+            StationMenu(vm, s, canHide, menu) { menu = false }
         }
     }
 }

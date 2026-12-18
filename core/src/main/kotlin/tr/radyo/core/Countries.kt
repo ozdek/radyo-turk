@@ -31,6 +31,13 @@ object Countries {
         return listOfNotNull(Country(ALL, allName), turkey) + all.filter { it.code != DEFAULT }
     }
 
+    /** The flag emoji of a two-letter [code], or "" for anything else. */
+    fun flag(code: String): String {
+        val c = code.trim().uppercase()
+        if (c.length != 2 || c.any { it !in 'A'..'Z' }) return ""
+        return c.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
+    }
+
     fun name(code: String, language: Locale = Locale.forLanguageTag("tr"), allName: String = "Tüm dünya"): String =
         if (code.isBlank()) allName else Locale.Builder().setRegion(code).build().getDisplayCountry(language).ifBlank { code }
 }
