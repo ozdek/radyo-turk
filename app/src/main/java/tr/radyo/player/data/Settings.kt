@@ -17,6 +17,13 @@ object Settings {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("fullPlayer", on).apply()
     }
 
+    /** Open on the favourites when the app starts (default off). */
+    fun startFavorites(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("startFavorites", false)
+
+    fun setStartFavorites(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("startFavorites", on).apply()
+    }
+
     fun setCovers(ctx: Context, on: Boolean) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(COVERS, on).apply()
     }

@@ -152,6 +152,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Album covers of the playing song (looked up by its title); on by default. */
     val covers = MutableStateFlow(Settings.covers(app))
+    /** Open on the favourites when the app starts. */
+    val startFavorites = MutableStateFlow(Settings.startFavorites(app))
+    fun setStartFavorites(on: Boolean) { startFavorites.value = on; Settings.setStartFavorites(getApplication(), on) }
+    /** Whether this start should open on the favourites (decided once, when the app opens). */
+    val openOnFavorites: Boolean = startFavorites.value && favorites.items.value.isNotEmpty()
+
     /** True: the full-screen player; false: the split screen with the cover beside the list. */
     val fullPlayer = MutableStateFlow(Settings.fullPlayer(app))
     fun setFullPlayer(on: Boolean) { fullPlayer.value = on; if (!on) playerOpen.value = false; Settings.setFullPlayer(getApplication(), on) }
@@ -211,9 +217,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * Plays [s] and queues the stations around it in the list it was picked from (the shown list, else favourites), so the
      * remote's next/previous (and fast-forward/rewind) keys, the notification and the car move to the next or previous station.
      */
-    fun play(s: RadioStation) {
+    fun play(s: RadioStation, from: List<RadioStation>? = null) {
         val c = controller ?: return
-        val queue = listOf(shown.value.visible, favorites.items.value).firstOrNull { l -> l.any { it.uuid == s.uuid } } ?: listOf(s)
+        // The list it was picked from (favourites, when picked there) is what next/previous walk through.
+        val queue = from?.takeIf { l -> l.any { it.uuid == s.uuid } }
+            ?: listOf(shown.value.visible, favorites.items.value).firstOrNull { l -> l.any { it.uuid == s.uuid } } ?: listOf(s)
         _play.value = PlayState(station = s, buffering = true)
         if (fullPlayer.value) playerOpen.value = true
         c.setMediaItems(queue.map { StationItems.play(it) }, queue.indexOfFirst { it.uuid == s.uuid }.coerceAtLeast(0), C.TIME_UNSET)

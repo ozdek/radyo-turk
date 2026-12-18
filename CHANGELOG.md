@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.0 — 2026-12-18
+
+### Added
+- **Favourites can be arranged**: "Sırala" (phone) / "Sırala" row (TV) shows up, down and remove for each favourite. The order is kept
+  (new favourites go to the end; before, they were alphabetical).
+- **Open on the favourites** (About → "Açılışta favorilerden başla", off by default).
+- **Next/previous inside the favourites**: a radio started from the Favoriler page walks through the favourites with next/previous
+  (remote keys, notification, full-screen player); started from the station list it walks through that list.
+
+### Fixed
+- TV, split screen: the station list was squeezed so only logos and buttons showed. The side menu is narrower and the cover
+  panel takes a smaller share, so the station names are readable again.
+
 ## 1.5.1 — 2026-12-17
 
 ### Fixed

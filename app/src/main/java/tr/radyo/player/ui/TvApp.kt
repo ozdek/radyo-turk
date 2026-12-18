@@ -26,6 +26,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
@@ -104,7 +106,8 @@ fun TvApp(vm: MainViewModel) {
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val vmShown by vm.shown.collectAsStateWithLifecycle()
     val manual by vm.hidden.manual.collectAsStateWithLifecycle()
-    var showFavorites by remember { mutableStateOf(false) }
+    var showFavorites by remember { mutableStateOf(vm.openOnFavorites) }
+    var editFavs by remember { mutableStateOf(false) }
     var showHidden by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     val inDirectory = !showFavorites && !showHidden && !showAbout
@@ -137,7 +140,7 @@ fun TvApp(vm: MainViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.weight(1f).fillMaxWidth().padding(start = 32.dp, top = 24.dp, end = 32.dp)) {
             // ---- Menu on the left ----
-            LazyColumn(Modifier.width(260.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(Modifier.width(210.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 item { Text("Dayı Radyo", fontSize = 28.sp, modifier = Modifier.padding(bottom = 12.dp)) }
                 item {
                     var open by remember { mutableStateOf(false) }
@@ -190,8 +193,17 @@ fun TvApp(vm: MainViewModel) {
             // ---- Stations ----
             if (showAbout) TvAbout(vm, Modifier.weight(1f).fillMaxHeight()) else if (showHidden) TvHidden(vm, Modifier.weight(1f).fillMaxHeight()) else Box(Modifier.weight(1f).fillMaxHeight()) {
                 LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (showFavorites && favs.size > 1) item(key = "arrange") {
+                        TvButton({ editFavs = !editFavs }, Modifier.fillMaxWidth()) {
+                            Text("Sırala: " + if (editFavs) "Açık (bitirmek için OK)" else "Kapalı", fontSize = 18.sp, color = Red)
+                        }
+                    }
                     items(rows, key = { it.uuid }) { s ->
-                        TvStationRow(vm, s, isFav = favs.any { it.uuid == s.uuid }, canHide = inDirectory, requester = if (s.uuid == rows.first().uuid) first else null)
+                        if (showFavorites && editFavs) TvFavoriteEditRow(vm, s, first = s.uuid == favs.first().uuid, last = s.uuid == favs.last().uuid)
+                        else TvStationRow(
+                            vm, s, isFav = favs.any { it.uuid == s.uuid }, canHide = inDirectory,
+                            requester = if (s.uuid == rows.first().uuid) first else null, queue = if (showFavorites) favs else null,
+                        )
                     }
                     if (inDirectory && state.loading && state.stations.isNotEmpty()) {
                         item { Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(32.dp)) } }
@@ -212,7 +224,7 @@ fun TvApp(vm: MainViewModel) {
             // ---- What is playing: the big cover, on the right ----
             if (playNow.station != null && !fullNow) {
                 Spacer(Modifier.width(24.dp))
-                CoverPanel(vm, Modifier.width(400.dp).fillMaxHeight().padding(bottom = 12.dp), sleepLeft, 24.sp) { TvControls(vm, sleepLeft) }
+                CoverPanel(vm, Modifier.weight(0.7f).fillMaxHeight().padding(bottom = 12.dp), sleepLeft, 24.sp) { TvControls(vm, sleepLeft) }
             }
         }
         TvUpdateBanner(vm)
@@ -221,11 +233,11 @@ fun TvApp(vm: MainViewModel) {
 }
 
 @Composable
-private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, canHide: Boolean, requester: FocusRequester?) {
+private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, canHide: Boolean, requester: FocusRequester?, queue: List<RadioStation>? = null) {
     val play by vm.play.collectAsStateWithLifecycle()
     val current = play.station?.uuid == s.uuid
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TvButton({ vm.play(s) }, Modifier.weight(1f), focusRequester = requester) {
+        TvButton({ vm.play(s, queue) }, Modifier.weight(1f), focusRequester = requester) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Logo(s, 56)
                 Spacer(Modifier.width(16.dp))
@@ -252,6 +264,25 @@ private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, can
                 Icon(Icons.Filled.VisibilityOff, "Bu radyoyu gizle", tint = Muted, modifier = Modifier.size(28.dp))
             }
         }
+    }
+}
+
+/** A favourite while the list is being arranged: its name, then up, down and remove. */
+@Composable
+private fun TvFavoriteEditRow(vm: MainViewModel, s: RadioStation, first: Boolean, last: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Logo(s, 44)
+            Spacer(Modifier.width(16.dp))
+            Text(s.name, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (!first) TvButton({ vm.favorites.move(s.uuid, -1) }) { Icon(Icons.Filled.KeyboardArrowUp, "Yukarı al", modifier = Modifier.size(28.dp)) }
+        else Spacer(Modifier.width(60.dp))
+        Spacer(Modifier.width(8.dp))
+        if (!last) TvButton({ vm.favorites.move(s.uuid, 1) }) { Icon(Icons.Filled.KeyboardArrowDown, "Aşağı al", modifier = Modifier.size(28.dp)) }
+        else Spacer(Modifier.width(60.dp))
+        Spacer(Modifier.width(8.dp))
+        TvButton({ vm.favorites.toggle(s) }) { Icon(Icons.Filled.Favorite, "Favoriden çıkar", tint = Red, modifier = Modifier.size(28.dp)) }
     }
 }
 
@@ -352,6 +383,7 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
     val auto by vm.updater.auto.collectAsStateWithLifecycle()
     val covers by vm.covers.collectAsStateWithLifecycle()
     val fullPlayer by vm.fullPlayer.collectAsStateWithLifecycle()
+    val startFav by vm.startFavorites.collectAsStateWithLifecycle()
     val uri = LocalUriHandler.current
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.padding(start = 16.dp)) { AboutHeader(vm.updater.current) }
@@ -372,6 +404,9 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier) {
             { if (state is UpdateState.Ready || state is UpdateState.Available) vm.installUpdate() else if (!updateBusy(state)) vm.checkForUpdate() },
             Modifier.fillMaxWidth(),
         ) { Text(updateAction(state), fontSize = 20.sp) }
+        TvButton({ vm.setStartFavorites(!startFav) }, Modifier.fillMaxWidth()) {
+            Text("Açılışta favorilerden başla: " + if (startFav) "Açık" else "Kapalı", fontSize = 20.sp)
+        }
         TvButton({ vm.setFullPlayer(!fullPlayer) }, Modifier.fillMaxWidth()) {
             Text("Oynatıcı: " + if (fullPlayer) "Tam ekran" else "Bölünmüş ekran", fontSize = 20.sp)
         }
