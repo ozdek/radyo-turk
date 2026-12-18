@@ -114,7 +114,8 @@ fun TvApp(vm: MainViewModel) {
     var showHidden by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
-    val inDirectory = !showFavorites && !showHidden && !showAbout && !showSettings
+    var showHistory by remember { mutableStateOf(false) }
+    val inDirectory = !showFavorites && !showHidden && !showAbout && !showSettings && !showHistory
     var searching by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val first = remember { FocusRequester() }
@@ -135,7 +136,7 @@ fun TvApp(vm: MainViewModel) {
             runCatching { first.requestFocus() }
         }
     }
-    LaunchedEffect(listState, vmShown.visible.size, state.stations.size, showFavorites, showHidden, showAbout, showSettings) {
+    LaunchedEffect(listState, vmShown.visible.size, state.stations.size, showFavorites, showHidden, showAbout, showSettings, showHistory) {
         if (!inDirectory) return@LaunchedEffect
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
             .collect { last -> if (last >= vmShown.visible.size - 6) vm.loadMore() }
@@ -155,37 +156,42 @@ fun TvApp(vm: MainViewModel) {
                                 Icon(Icons.Filled.ArrowDropDown, "Ülke seç", modifier = Modifier.size(28.dp))
                             }
                         }
-                        CountryMenu(open, { open = false }, country) { showFavorites = false; showHidden = false; showAbout = false; showSettings = false; vm.setCountry(it) }
+                        CountryMenu(open, { open = false }, country) { showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; vm.setCountry(it) }
                     }
                 }
                 item {
-                    TvButton({ showFavorites = true; showHidden = false; showAbout = false; showSettings = false }, Modifier.fillMaxWidth(), selected = showFavorites) {
+                    TvButton({ showFavorites = true; showHidden = false; showAbout = false; showSettings = false; showHistory = false }, Modifier.fillMaxWidth(), selected = showFavorites) {
                         Text("Favoriler (${favs.size})", fontSize = 18.sp)
                     }
                 }
                 item {
-                    TvButton({ showHidden = true; showAbout = false; showSettings = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showHidden) {
+                    TvButton({ showHidden = true; showAbout = false; showSettings = false; showHistory = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showHidden) {
                         Text("Gizlenenler (${manual.size + vmShown.duplicates.size})", fontSize = 18.sp)
                     }
                 }
                 item {
-                    TvButton({ showSettings = true; showAbout = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showSettings) {
+                    TvButton({ showHistory = true; showSettings = false; showAbout = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showHistory) {
+                        Text("Geçmiş", fontSize = 18.sp)
+                    }
+                }
+                item {
+                    TvButton({ showSettings = true; showHistory = false; showAbout = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showSettings) {
                         Text("Ayarlar", fontSize = 18.sp)
                     }
                 }
                 item {
-                    TvButton({ showAbout = true; showSettings = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showAbout) {
+                    TvButton({ showAbout = true; showSettings = false; showHistory = false; showHidden = false; showFavorites = false; searching = false }, Modifier.fillMaxWidth(), selected = showAbout) {
                         Text("Hakkında", fontSize = 18.sp)
                     }
                 }
                 item {
                     val order by vm.order.collectAsStateWithLifecycle()
-                    TvButton({ vm.setOrder(StationOrder.entries[(order.ordinal + 1) % StationOrder.entries.size]); showFavorites = false; showHidden = false; showAbout = false; showSettings = false }, Modifier.fillMaxWidth()) {
+                    TvButton({ vm.setOrder(StationOrder.entries[(order.ordinal + 1) % StationOrder.entries.size]); showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false }, Modifier.fillMaxWidth()) {
                         Text("Sıra: " + orderLabel(order), fontSize = 18.sp)
                     }
                 }
                 item {
-                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; showSettings = false; searching = !searching }, Modifier.fillMaxWidth(), selected = searching || query.isNotEmpty()) {
+                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; searching = !searching }, Modifier.fillMaxWidth(), selected = searching || query.isNotEmpty()) {
                         Text(if (query.isNotEmpty()) "Ara: $query" else "Ara", fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -198,7 +204,7 @@ fun TvApp(vm: MainViewModel) {
                 }
                 item { Text("Türler", color = Muted, modifier = Modifier.padding(top = 12.dp, start = 16.dp)) }
                 items(TAGS) { t ->
-                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; showSettings = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = inDirectory && tag == t && query.isBlank()) {
+                    TvButton({ showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false; vm.setTag(t) }, Modifier.fillMaxWidth(), selected = inDirectory && tag == t && query.isBlank()) {
                         Text(t, fontSize = 18.sp)
                     }
                 }
@@ -206,7 +212,7 @@ fun TvApp(vm: MainViewModel) {
             Spacer(Modifier.width(16.dp))
 
             // ---- Stations ----
-            if (showSettings) TvSettings(vm, Modifier.weight(1f).fillMaxHeight()) else if (showAbout) TvAbout(vm, Modifier.weight(1f).fillMaxHeight()) else if (showHidden) TvHidden(vm, Modifier.weight(1f).fillMaxHeight()) else Box(Modifier.weight(1f).fillMaxHeight()) {
+            if (showHistory) TvHistory(vm, Modifier.weight(1f).fillMaxHeight()) else if (showSettings) TvSettings(vm, Modifier.weight(1f).fillMaxHeight()) else if (showAbout) TvAbout(vm, Modifier.weight(1f).fillMaxHeight()) else if (showHidden) TvHidden(vm, Modifier.weight(1f).fillMaxHeight()) else Box(Modifier.weight(1f).fillMaxHeight()) {
                 LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (showFavorites && favs.size > 1) item(key = "arrange") {
                         TvButton({ editFavs = !editFavs }, Modifier.fillMaxWidth()) {
@@ -443,6 +449,28 @@ private fun TvSettings(vm: MainViewModel, modifier: Modifier) {
         }
         TvButton({ vm.updater.setAuto(!auto) }, Modifier.fillMaxWidth()) {
             Text("Otomatik güncelleme: " + if (auto) "Açık" else "Kapalı", fontSize = 20.sp)
+        }
+    }
+}
+
+/** The radios played lately and the songs heard, for the remote. */
+@Composable
+private fun TvHistory(vm: MainViewModel, modifier: Modifier) {
+    val stations by vm.history.stations.collectAsStateWithLifecycle()
+    val songs by vm.history.songs.collectAsStateWithLifecycle()
+    LazyColumn(modifier, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        item { Text("Son dinlenen radyolar", fontSize = 22.sp, color = Red, modifier = Modifier.padding(start = 16.dp)) }
+        if (stations.isEmpty()) item { Text("Henüz radyo dinlenmedi.", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
+        items(stations, key = { "s:" + it.uuid }) { s ->
+            TvStationRow(vm, s, isFav = vm.favorites.isFavorite(s.uuid), canHide = false, requester = null, queue = stations)
+        }
+        item { Text("Son şarkılar", fontSize = 22.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
+        if (songs.isEmpty()) item { Text("Henüz şarkı bilgisi yok.", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
+        items(songs.take(30)) { e ->
+            Column(Modifier.padding(start = 16.dp)) {
+                Text(e.title, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(e.station, fontSize = 14.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

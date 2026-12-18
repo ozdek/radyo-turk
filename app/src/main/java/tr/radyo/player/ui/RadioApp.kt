@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -105,6 +106,19 @@ fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
                 val full by vm.fullPlayer.collectAsStateWithLifecycle()
                 val open by vm.playerOpen.collectAsStateWithLifecycle()
                 val playing by vm.play.collectAsStateWithLifecycle()
+                val pending by vm.pendingMobile.collectAsStateWithLifecycle()
+                if (pending != null) androidx.compose.material3.AlertDialog(
+                    onDismissRequest = vm::cancelMobile,
+                    title = { Text("Mobil veri kullanılıyor") },
+                    text = { Text("Radyo yayını mobil veri harcar. Yine de çalınsın mı?") },
+                    confirmButton = { TextButton({ vm.confirmMobile(false) }) { Text("Çal", color = Red) } },
+                    dismissButton = {
+                        Column {
+                            TextButton({ vm.confirmMobile(true) }) { Text("Çal, bir daha sorma") }
+                            TextButton(vm::cancelMobile) { Text("Vazgeç") }
+                        }
+                    },
+                )
                 val sheet = full && open && playing.station != null
                 if (sheet) BackHandler { vm.closePlayer() }
                 androidx.compose.animation.AnimatedVisibility(
@@ -141,6 +155,10 @@ private fun PhoneApp(vm: MainViewModel) {
                             )
                             NavigationBarItem(
                                 selected = tab == 2, onClick = { tab = 2 },
+                                icon = { Icon(Icons.Filled.History, null) }, label = { Text("Geçmiş") },
+                            )
+                            NavigationBarItem(
+                                selected = tab == 3, onClick = { tab = 3 },
                                 icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("Ayarlar") },
                             )
                         }
@@ -155,7 +173,7 @@ private fun PhoneApp(vm: MainViewModel) {
                 LaunchedEffect(sleepAt) { while (sleepAt > System.currentTimeMillis()) { now = System.currentTimeMillis(); delay(1000) } }
                 val left = if (sleepAt > now) ((sleepAt - now) / 60_000 + 1).toInt() else 0
                 val list: @Composable (Modifier) -> Unit = { m ->
-                    Box(m) { when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); else -> SettingsScreen(vm) } }
+                    Box(m) { when (tab) { 0 -> Directory(vm); 1 -> Favorites(vm); 2 -> HistoryScreen(vm); else -> SettingsScreen(vm) } }
                 }
                 val panel: @Composable (Modifier) -> Unit = { m -> CoverPanel(vm, m, left) { PhoneControls(vm, left) } }
                 val playing = play.station != null && !full
@@ -281,7 +299,7 @@ private fun FavoriteEditRow(vm: MainViewModel, s: RadioStation, first: Boolean, 
 }
 
 @Composable
-private fun StationRow(vm: MainViewModel, s: RadioStation, canHide: Boolean = false, queue: List<RadioStation>? = null) {
+internal fun StationRow(vm: MainViewModel, s: RadioStation, canHide: Boolean = false, queue: List<RadioStation>? = null) {
     val play by vm.play.collectAsStateWithLifecycle()
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val isFav = favs.any { it.uuid == s.uuid }

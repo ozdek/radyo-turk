@@ -62,6 +62,7 @@ data class SongEntry(val title: String, val station: String, val at: Long)
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val api = RadioApi()
     val favorites = Favorites(app)
+    val history = tr.radyo.player.data.History(app)
 
     // ---- Directory ----
     /** Two-letter country code, or empty for every country. Turkey first, as on radio-browser.info/search?countrycode=TR. */
@@ -174,9 +175,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _play = MutableStateFlow(PlayState())
     val play: StateFlow<PlayState> = _play
 
-    /** The songs heard since the app started, newest first. */
-    val songLog = MutableStateFlow<List<SongEntry>>(emptyList())
-
     /** When the sleep timer will pause the radio (epoch millis), or 0 for none. */
     val sleepAt = MutableStateFlow(0L)
 
@@ -213,6 +211,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 override fun onEvents(player: Player, events: Player.Events) = publish(player)
             })
             publish(c)
+            startPlayback(c)
         }, androidx.core.content.ContextCompat.getMainExecutor(ctx))
     }
 
@@ -221,12 +220,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val item = p.currentMediaItem
         val station = item?.let { stationOf(it) }
         val songNow = title?.takeIf { it.isNotBlank() && it != LIVE && !it.trim().equals(station?.name?.trim(), ignoreCase = true) }
-        if (station != null && songNow != null) {
-            val last = songLog.value.firstOrNull()
-            if (last == null || last.title != songNow || last.station != station.name) {
-                songLog.value = (listOf(SongEntry(songNow, station.name, System.currentTimeMillis())) + songLog.value).take(100)
-            }
-        }
+        if (station != null && songNow != null) history.addSong(SongEntry(songNow, station.name, System.currentTimeMillis()))
         _play.value = PlayState(
             playing = p.isPlaying,
             buffering = p.playbackState == Player.STATE_BUFFERING,
@@ -254,8 +248,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * Plays [s] and queues the stations around it in the list it was picked from (the shown list, else favourites), so the
      * remote's next/previous (and fast-forward/rewind) keys, the notification and the car move to the next or previous station.
      */
-    fun play(s: RadioStation, from: List<RadioStation>? = null) {
+    fun play(s: RadioStation, from: List<RadioStation>? = null, confirmed: Boolean = false) {
         val c = controller ?: return
+        if (!confirmed && warnMobile.value && !mobileOk && updater.onMobileData()) { pendingMobile.value = s to from; return }
+        history.addStation(s)
         // The list it was picked from (favourites, when picked there) is what next/previous walk through.
         val queue = from?.takeIf { l -> l.any { it.uuid == s.uuid } }
             ?: listOf(shown.value.visible, favorites.items.value).firstOrNull { l -> l.any { it.uuid == s.uuid } } ?: listOf(s)
@@ -265,6 +261,47 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         c.prepare()
         c.play()
         api.reportPlay(s.uuid)
+    }
+
+    // ---- Mobile data ----
+    val warnMobile = MutableStateFlow(Settings.warnMobile(app))
+    fun setWarnMobile(on: Boolean) { warnMobile.value = on; Settings.setWarnMobile(getApplication(), on) }
+    /** A radio waiting for the listener's say-so because the phone is on mobile data. */
+    val pendingMobile = MutableStateFlow<Pair<RadioStation, List<RadioStation>?>?>(null)
+    private var mobileOk = false
+    fun confirmMobile(never: Boolean) {
+        val p = pendingMobile.value ?: return
+        pendingMobile.value = null
+        mobileOk = true
+        if (never) setWarnMobile(false)
+        play(p.first, p.second, confirmed = true)
+    }
+    fun cancelMobile() { pendingMobile.value = null }
+
+    // ---- Start-up ----
+    val startPlay = MutableStateFlow(Settings.startPlay(app))
+    fun setStartPlay(v: Int) { startPlay.value = v; Settings.setStartPlay(getApplication(), v) }
+    val headsetResume = MutableStateFlow(Settings.headsetResume(app))
+    fun setHeadsetResume(on: Boolean) { headsetResume.value = on; Settings.setHeadsetResume(getApplication(), on) }
+
+    private fun startPlayback(c: Player) {
+        if (c.mediaItemCount > 0) return
+        val s = when (startPlay.value) { 1 -> history.stations.value.firstOrNull(); 2 -> favorites.items.value.firstOrNull(); else -> null } ?: return
+        play(s, if (startPlay.value == 2) favorites.items.value else null)
+    }
+
+    // ---- Backup ----
+    fun exportText(): String = tr.radyo.core.Backup.write(
+        tr.radyo.core.Backup.Data(favorites.items.value, hidden.manual.value, history.stations.value),
+    )
+
+    /** Adds what a backup file holds to what is here; returns how many favourites, hidden and history entries it had, or null if it isn't a backup. */
+    fun importText(text: String): Triple<Int, Int, Int>? {
+        val d = tr.radyo.core.Backup.read(text) ?: return null
+        d.favorites.filterNot { favorites.isFavorite(it.uuid) }.forEach { favorites.toggle(it) }
+        d.hidden.forEach { hidden.hide(it) }
+        d.history.reversed().forEach { history.addStation(it) }
+        return Triple(d.favorites.size, d.hidden.size, d.history.size)
     }
 
     fun togglePlay() {
