@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,6 +29,8 @@ import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -113,7 +116,7 @@ fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
 private fun PhoneApp(vm: MainViewModel) {
     run {
         run {
-            var tab by remember { mutableStateOf(0) }
+            var tab by remember { mutableStateOf(if (vm.openOnFavorites) 1 else 0) }
             val play by vm.play.collectAsStateWithLifecycle()
             val full by vm.fullPlayer.collectAsStateWithLifecycle()
             Scaffold(
@@ -230,24 +233,45 @@ private fun Directory(vm: MainViewModel) {
 @Composable
 private fun Favorites(vm: MainViewModel) {
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
+    var edit by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        Text("Favoriler", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Favoriler", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            if (favs.size > 1) TextButton({ edit = !edit }) { Text(if (edit) "Bitti" else "Sırala", color = Red) }
+        }
         if (favs.isEmpty()) {
             Text("Henüz favori yok. Bir istasyonun yanındaki kalbe dokunun.", Modifier.padding(horizontal = 16.dp))
         } else {
-            LazyColumn { items(favs, key = { it.uuid }) { s -> StationRow(vm, s) } }
+            LazyColumn {
+                itemsIndexed(favs, key = { _, s -> s.uuid }) { i, s ->
+                    if (edit) FavoriteEditRow(vm, s, first = i == 0, last = i == favs.lastIndex) else StationRow(vm, s, queue = favs)
+                }
+            }
         }
     }
 }
 
+/** A favourite while the list is being arranged: up, down and remove. */
 @Composable
-private fun StationRow(vm: MainViewModel, s: RadioStation, canHide: Boolean = false) {
+private fun FavoriteEditRow(vm: MainViewModel, s: RadioStation, first: Boolean, last: Boolean) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Logo(s, 40)
+        Spacer(Modifier.width(12.dp))
+        Text(s.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        IconButton({ vm.favorites.move(s.uuid, -1) }, enabled = !first) { Icon(Icons.Filled.KeyboardArrowUp, "Yukarı al") }
+        IconButton({ vm.favorites.move(s.uuid, 1) }, enabled = !last) { Icon(Icons.Filled.KeyboardArrowDown, "Aşağı al") }
+        IconButton({ vm.favorites.toggle(s) }) { Icon(Icons.Filled.Favorite, "Favoriden çıkar", tint = Red) }
+    }
+}
+
+@Composable
+private fun StationRow(vm: MainViewModel, s: RadioStation, canHide: Boolean = false, queue: List<RadioStation>? = null) {
     val play by vm.play.collectAsStateWithLifecycle()
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val isFav = favs.any { it.uuid == s.uuid }
     val current = play.station?.uuid == s.uuid
     Row(
-        Modifier.fillMaxWidth().clickable { vm.play(s) }.padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable { vm.play(s, queue) }.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Logo(s, 48)
