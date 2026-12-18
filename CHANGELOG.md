@@ -8,6 +8,8 @@
   as not selected).
 - **Genre buttons ask under every name a genre goes by**: "klasik" also asks for "classical", "haber" for "news", "türkü" for
   "turku", "dini" for "religious"/"islamic", "spor" for "sports". Many radios are tagged in English, so "klasik" often came up empty.
+- TV, split screen: more room for the station list (narrower side menu and cover panel, smaller texts and logos), and a
+  station name that does not fit scrolls by itself.
 - TV: the sleep-timer button shows only the moon (and the minutes left while it runs), without the word "Uyku".
 
 ## 1.6.0 — 2026-12-18
