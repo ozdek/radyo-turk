@@ -512,9 +512,11 @@ private fun TvHistory(vm: MainViewModel, modifier: Modifier) {
 private fun TvCountries(vm: MainViewModel, modifier: Modifier, onPicked: () -> Unit) {
     val counts by vm.countryCounts.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.loadCountries() }
-    val all = remember(counts) { listOf(NameCount("", counts.sumOf { it.count })) + counts }
+    val byCount by vm.countriesByCount.collectAsStateWithLifecycle()
+    val all = remember(counts, byCount) { Countries.page(counts, byCount) }
     LazyColumn(modifier, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item { Text("Ülkeler", fontSize = 22.sp, color = Red, modifier = Modifier.padding(start = 16.dp)) }
+        item { TvButton({ vm.setCountriesByCount(!byCount) }, Modifier.fillMaxWidth()) { Text("Sıra: " + if (byCount) "İstasyon sayısı" else "A-Z", fontSize = 18.sp) } }
         if (counts.isEmpty()) item { Text("Yükleniyor…", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
         items(all, key = { it.name }) { c ->
             val (flag, name, n) = countryLine(c)

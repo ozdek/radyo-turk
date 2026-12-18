@@ -3,6 +3,7 @@
 ## 1.7.0 — beta
 
 ### Added
+- Ülke sırası: A-Z (varsayılan) ya da istasyon sayısına göre; Türkiye her zaman başta (Ülkeler sekmesi, ülke menüsü, TV). Ayarlar'dan ya da sekmedeki düğmeden değişir.
 - Eksik logolar: logosu olmayan radyolar için dizinde (aynı radyonun başka kaydı), web sitesinde ve Vikipedi'de logo aranır (Ayarlar'dan kapatılabilir); bulunmazsa addan türeyen renkli, baş harfli simge gösterilir.
 - Şarkı sözleri: oynatıcıda dördüncü sayfa (LRCLIB; Ayarlar'dan kapatılabilir, varsayılan açık). Radyo "Sanatçı - Şarkı" gönderiyorsa otomatik aranır.
 - Ülkeler sekmesi: bayrak ve istasyon sayısıyla tüm ülkeler (telefon ve TV); birine dokununca radyoları listelenir.
