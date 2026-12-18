@@ -1,32 +1,27 @@
 # Changelog
 
-## 1.7.0 — beta
+## 2.0.0 — 2026-12-18
 
-### Fixed
-- Beta güncellemesi: GitHub sürümleri etiket adına göre metin olarak sıraladığı için beta.10, beta.9'dan eski sanılıyordu; artık en yüksek beta numarası seçilir.
+Büyük sürüm: yeni arayüz ve çok sayıda yeni özellik. Önce beta kanalında ("Dayı Radyo β") denendi.
 
-### Added
-- Kendi radyonu ekle (yayın adresiyle, favorilere eklenir); M3U/PLS çalma listesi içe ve dışa aktarma.
-- Alarm: gün seçimi (hafta içi/sonu dahil) ve kendiliğinden kapanma süresi. Pil tasarrufu kısayolu.
-- Logo arama düzeyi (Sıkı / Dengeli / Agresif, varsayılan Agresif): aynı akış adresli kayıtlar, "FM/Radyo" sözcüksüz ad eşleşmesi, sitenin daha çok simgesi ve manifesti, akış adresinden tahmin edilen site, gevşek Vikipedi eşleşmesi. "Logoları yeniden ara" düğmesi.
-- Radyoya özel logo: ⋮ → Logoyu değiştir (web adresi ya da galeriden resim); otomatiğe dönülebilir.
-- Ülke sırası: A-Z (varsayılan) ya da istasyon sayısına göre; Türkiye her zaman başta (Ülkeler sekmesi, ülke menüsü, TV). Ayarlar'dan ya da sekmedeki düğmeden değişir.
-- Eksik logolar: logosu olmayan radyolar için dizinde (aynı radyonun başka kaydı), web sitesinde ve Vikipedi'de logo aranır (Ayarlar'dan kapatılabilir); bulunmazsa addan türeyen renkli, baş harfli simge gösterilir.
-- Şarkı sözleri: oynatıcıda dördüncü sayfa (LRCLIB; Ayarlar'dan kapatılabilir, varsayılan açık). Radyo "Sanatçı - Şarkı" gönderiyorsa otomatik aranır.
-- Ülkeler sekmesi: bayrak ve istasyon sayısıyla tüm ülkeler (telefon ve TV); birine dokununca radyoları listelenir.
-- Uygulama içi ekolayzır (bantlar, ön ayarlar, kaydedilir); cihazın sistem ekolayzırına bağlı değil.
+### Arayüz
+- Telefonda alt sekmeler: İstasyonlar, Ülkeler, Favoriler, Geçmiş, Ayarlar. Ayarlar'da oynatıcı, görünüm, ses/alarm, yedek ve güncelleme seçenekleri; Gizlenenler ve Hakkında bunun altında.
+- Alt-sayfa oynatıcı: alttan kayarak açılır, aşağı çekilince kapanır, küçük çubuk yukarı kaydırılınca açılır. Sayfalar: Kapak, Bilgi, Şarkılar, Sözler (TV'de düğmelerle).
+- ⋮ istasyon menüsü: ayrıntılar, paylaş, web sitesi, akış adresini kopyala, harici oynatıcıda aç, oy ver, alarm kur, logoyu değiştir, gizle, favori.
+- Liste ya da logo ızgarası (telefon ve TV), kompakt liste, yuvarlak logolar, AMOLED siyah tema.
+- Sıralama (Popüler, Trend, Yeni, Oy), tür ve dil seçici, satırlarda bayrak ve trend oku. İstasyon verisine web sitesi, dil, oy, trend eklendi (eski favoriler bozulmaz).
+- Ülkeler sekmesi: bayrak ve istasyon sayısıyla tüm ülkeler, Türkiye hep başta; A-Z ya da istasyon sayısına göre sıralanır.
 - Bağlantılar (YouTube, Spotify, şarkı sözü, web sitesi, Telegram, GitHub, harici oynatıcı) uygulama seçtirerek açılır.
-- Kompakt liste, Türler/Diller üst sekmesi, ⋮ menüsünde "Alarm kur", oynatıcıda ekolayzır düğmesi.
-- TV: ızgara görünümü ("Görünüm" düğmesi), oynatıcıda Kapak/Bilgi/Şarkılar düğmeleri, geçmişteki şarkıya dokununca kopyala/ara.
-- Izgara görünümü (logo kutucukları, uzun basınca menü), AMOLED siyah tema, yuvarlak logolar.
-- Çalar saat radyo (favorilerden bir radyo, günlük, telefon yeniden açılınca korunur) ve ekolayzır (cihazın ses efektleri ekranı).
-- Geçmiş sekmesi: dinlenen radyolar ve duyulan şarkılar (kalıcı); şarkıya dokununca kopyala, YouTube / Spotify / şarkı sözü ara. TV menüsünde Geçmiş.
-- Ayarlar: yedek (favoriler, gizlenenler, geçmiş) dışa/içe aktarma, mobil veri uyarısı, açılışta çal (son radyo / ilk favori), kulaklık takılınca devam et.
-- ⋮ istasyon menüsü: ayrıntılar, paylaş, web sitesi, akış adresini kopyala, harici oynatıcıda aç, oy ver, gizle, favori. İstasyon verisine web sitesi, dil, oy, trend eklendi (eski favoriler bozulmaz).
-- Sıralama sekmeleri (Popüler, Trend, Yeni, Oy), tür ve dil seçici (tüm dizin); satırlarda bayrak ve trend oku. TV'de "Sıra" düğmesi.
-- Alt-sayfa oynatıcı: tam ekran oynatıcı alttan kayarak açılır, aşağı çekilince kapanır; alt çubuğu yukarı kaydırınca açılır. Telefonda üç sayfa: kapak, istasyon bilgisi, dinlenen şarkılar.
-- Ayarlar sekmesi: oynatıcı ve güncelleme ayarları Hakkında'dan buraya taşındı; Gizlenenler ve Hakkında Ayarlar'ın altında (telefon). TV menüsüne Ayarlar eklendi.
-- Beta channel: "Dayı Radyo β", a separate app that installs next to the stable one and follows the beta pre-releases.
+
+### Özellikler
+- Geçmiş: dinlenen radyolar ve duyulan şarkılar (kalıcı); şarkıya dokununca kopyala, YouTube / Spotify / şarkı sözü ara.
+- Şarkı sözleri (LRCLIB): çalan şarkının sözleri oynatıcıda ayrı sayfada, Ayarlar'dan kapatılabilir.
+- Eksik logolar: dizinde, web sitesinde, sitenin simgelerinde ve Vikipedi'de aranır (Sıkı / Dengeli / Agresif düzey, "Logoları yeniden ara"); bulunmazsa renkli, baş harfli simge. Radyoya özel logo seçilebilir (adres ya da galeri).
+- Uygulama içi ekolayzır (bantlar, ön ayarlar, kaydedilir).
+- Çalar saat radyo: gün seçimi, kendiliğinden kapanma; telefon yeniden açılınca korunur.
+- Kendi radyonu ekle (yayın adresiyle); M3U/PLS çalma listesi içe ve dışa aktarma; yedek (favoriler, gizlenenler, geçmiş) dışa/içe aktarma.
+- Mobil veri uyarısı, açılışta çal (son radyo / ilk favori), kulaklık takılınca devam et, pil tasarrufu kısayolu.
+- Beta kanalı: "Dayı Radyo β" ayrı uygulama olarak kararlı sürümün yanına kurulur ve beta ön sürümlerinden güncellenir.
 
 ## 1.6.2 — 2026-12-18
 
