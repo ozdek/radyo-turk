@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 — beta
+
+### Added
+- Beta channel: "Dayı Radyo β", a separate app that installs next to the stable one and follows the beta pre-releases.
+
 ## 1.6.2 — 2026-12-18
 
 ### Changed
