@@ -41,14 +41,14 @@ internal const val GITHUB_URL = "https://github.com/ozdek/radyo-turk"
 
 internal const val ABOUT_SUMMARY =
     "Türkiye'nin ve dünyanın radyolarını tek yerde dinleten, ekran kapalıyken bile çalmaya devam eden ücretsiz, " +
-        "reklamsız ve açık kaynaklı bir radyo çalar. Ülke ve türe göre gezin, isimle arayın, favorilerinizi sıralayın; " +
-        "şarkı adı ve albüm kapağı gösterilir. Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır. " +
+        "reklamsız ve açık kaynaklı bir radyo çalar. Ülke ve türe göre gezin, isimle arayın, favorilerinizi sıralayın, geçmişe bakın, alarm kurun; " +
+        "şarkı adı, albüm kapağı ve şarkı sözleri gösterilir. Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır. " +
         "İstasyon listesi radio-browser.info topluluk veritabanından gelir."
 
 internal const val ABOUT_SUMMARY_EN =
     "A free, ad-free, open-source radio player for stations from Turkey and the whole world. It keeps playing with the " +
-        "screen off. Browse by country and genre, search by name, arrange your favourites; the song title and album cover " +
-        "are shown. Works on phones, tablets, Android TV / Fire TV and Android Auto. The station list comes from the " +
+        "screen off. Browse by country and genre, search by name, arrange your favourites, set an alarm; the song title, album cover " +
+        "and lyrics are shown. Works on phones, tablets, Android TV / Fire TV and Android Auto. The station list comes from the " +
         "community database radio-browser.info."
 
 internal const val THANKS = "Fikir ve test için Aykut Çakır'a teşekkürler."
