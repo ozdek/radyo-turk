@@ -54,6 +54,9 @@ data class PlayState(
     val cover: String? = null,
 )
 
+/** A song a station played while the app listened (newest first in [MainViewModel.songLog]). */
+data class SongEntry(val title: String, val station: String, val at: Long)
+
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val api = RadioApi()
     val favorites = Favorites(app)
@@ -149,6 +152,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _play = MutableStateFlow(PlayState())
     val play: StateFlow<PlayState> = _play
 
+    /** The songs heard since the app started, newest first. */
+    val songLog = MutableStateFlow<List<SongEntry>>(emptyList())
+
     /** When the sleep timer will pause the radio (epoch millis), or 0 for none. */
     val sleepAt = MutableStateFlow(0L)
 
@@ -192,6 +198,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val title = p.mediaMetadata.title?.toString()
         val item = p.currentMediaItem
         val station = item?.let { stationOf(it) }
+        val songNow = title?.takeIf { it.isNotBlank() && it != LIVE && !it.trim().equals(station?.name?.trim(), ignoreCase = true) }
+        if (station != null && songNow != null) {
+            val last = songLog.value.firstOrNull()
+            if (last == null || last.title != songNow || last.station != station.name) {
+                songLog.value = (listOf(SongEntry(songNow, station.name, System.currentTimeMillis())) + songLog.value).take(100)
+            }
+        }
         _play.value = PlayState(
             playing = p.isPlaying,
             buffering = p.playbackState == Player.STATE_BUFFERING,
