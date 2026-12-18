@@ -42,6 +42,9 @@ class Updater(private val context: Context) {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
     }.getOrNull().orEmpty()
 
+    /** The beta app ("Dayı Radyo β") follows the beta pre-releases; the stable app follows the stable releases. */
+    private val beta = context.packageName.endsWith(".beta")
+
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state
 
@@ -69,9 +72,10 @@ class Updater(private val context: Context) {
         if (_state.value is UpdateState.Downloading) return@withContext _state.value
         _state.value = UpdateState.Checking
         val next = try {
-            get(Updates.LATEST_URL, api = true).use { resp ->
+            get(if (beta) Updates.LIST_URL else Updates.LATEST_URL, api = true).use { resp ->
                 if (!resp.isSuccessful) error("HTTP ${resp.code}")
-                val release = Updates.parse(resp.body.string())
+                val body = resp.body.string()
+                val release = if (beta) Updates.parseBeta(body) else Updates.parse(body)
                 prefs.edit().putLong(LAST, System.currentTimeMillis()).apply()
                 when {
                     release == null || !Updates.isNewer(current, release.version) -> UpdateState.UpToDate

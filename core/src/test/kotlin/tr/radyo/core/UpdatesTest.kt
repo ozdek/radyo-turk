@@ -63,4 +63,33 @@ class UpdatesTest {
         assertEquals(h, Updates.parseSha256(h.uppercase()))
         assertNull(Updates.parseSha256("no hash here"))
     }
+
+    private fun pre(tag: String, n: Int, name: String = "dayi-radyo-beta.apk") =
+        """{"tag_name":"$tag","draft":false,"prerelease":true,"body":"b$n","assets":[
+            {"name":"$name","browser_download_url":"${"https://github.com/ozdek/radyo-turk/releases/download/$tag/"}$name","size":$n}]}"""
+
+    @Test fun betaChannelTakesTheNewestPrerelease() {
+        val stable = release(asset("dayi-radyo.apk"))
+        val list = "[" + listOf(pre("v1.7.0-beta.9", 9), stable, pre("v1.7.0-beta.8", 8)).joinToString(",") + "]"
+        val r = Updates.parseBeta(list)!!
+        assertEquals("1.7.0-beta.9", r.version)
+        assertEquals(9L, r.apkSize)
+    }
+
+    @Test fun betaChannelIgnoresStableReleases() {
+        assertNull(Updates.parseBeta("[" + release(asset("dayi-radyo.apk")) + "]"))
+        assertNull(Updates.parseBeta("[]"))
+        assertNull(Updates.parseBeta(pre("v1.7.0-beta.1", 1)))
+    }
+
+    @Test fun stableChannelIgnoresPrereleases() {
+        assertNull(Updates.parse(pre("v1.7.0-beta.1", 1, "dayi-radyo.apk")))
+    }
+
+    @Test fun betasAreOrderedByNumber() {
+        assertTrue(Updates.isNewer("1.7.0-beta.9", "1.7.0-beta.10"))
+        assertFalse(Updates.isNewer("1.7.0-beta.10", "1.7.0-beta.10"))
+        assertFalse(Updates.isNewer("1.7.0-beta.10", "1.7.0-beta.9"))
+        assertTrue(Updates.isNewer("1.6.2", "1.7.0-beta.1"))
+    }
 }

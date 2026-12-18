@@ -14,8 +14,9 @@ android {
         applicationId = "tr.radyo.player"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "1.6.2"
+        // The beta build (a pre-release from the beta branch) counts up with the CI run number so betas update each other.
+        versionCode = (project.findProperty("betaRun") as String?)?.toIntOrNull()?.let { 100_000 + it } ?: 21
+        versionName = "1.7.0"
     }
 
     val keystoreProps = Properties().apply {
@@ -40,6 +41,13 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // "Dayı Radyo β": the release build under another name, so it installs next to the stable app (own settings and favourites).
+        create("beta") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta.${project.findProperty("betaRun") ?: "0"}"
+            matchingFallbacks += "release"
         }
     }
 
