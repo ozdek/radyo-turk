@@ -5,6 +5,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -67,6 +80,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tr.radyo.player.MainViewModel
+import tr.radyo.player.SongEntry
 
 /** Minutes left on the sleep timer (0 when off), counting down once a second. */
 @Composable
@@ -109,18 +123,50 @@ internal fun PlayerScreen(vm: MainViewModel) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    val tv = isTvDevice(LocalContext.current)
+    var dragY by remember { mutableFloatStateOf(0f) }
+    val songs by vm.songLog.collectAsStateWithLifecycle()
+    Surface(
+        Modifier.fillMaxSize().offset { IntOffset(0, dragY.roundToInt()) }.pointerInput(Unit) {
+            // Pull the sheet down to close it (touch only; the lists inside take their own drags first).
+            detectVerticalDragGestures(
+                onDragEnd = { if (dragY > size.height / 5f) vm.closePlayer(); dragY = 0f },
+                onDragCancel = { dragY = 0f },
+            ) { _, d -> dragY = (dragY + d).coerceAtLeast(0f) }
+        },
+        color = MaterialTheme.colorScheme.background,
+    ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             if (art != null) AsyncImage(art, null, Modifier.fillMaxSize().blur(64.dp).alpha(0.75f), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Color(0xAA000000)))
             val landscape = maxWidth > maxHeight
 
-            val cover: @Composable (Modifier) -> Unit = { m ->
+            val coverImage: @Composable (Modifier) -> Unit = { m ->
                 BoxWithConstraints(m, contentAlignment = Alignment.Center) {
                     val side = min(maxWidth, maxHeight)
                     Box(Modifier.size(side).clip(RoundedCornerShape(20.dp)).background(Color(0x33FFFFFF)), contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.Radio, null, tint = Color(0xFF999999), modifier = Modifier.size(side / 3))
                         if (art != null) AsyncImage(art, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    }
+                }
+            }
+            // On touch screens the cover area is three pages: cover, station details, songs heard.
+            val cover: @Composable (Modifier) -> Unit = { m ->
+                if (tv) coverImage(m) else {
+                    val pager = rememberPagerState { 3 }
+                    Column(m) {
+                        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
+                            when (page) {
+                                0 -> coverImage(Modifier.fillMaxSize())
+                                1 -> StationInfoPage(station)
+                                else -> SongsPage(songs)
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
+                            repeat(3) { i ->
+                                Box(Modifier.padding(horizontal = 4.dp).size(8.dp).clip(CircleShape).background(if (pager.currentPage == i) Red else Color(0x66FFFFFF)))
+                            }
+                        }
                     }
                 }
             }
@@ -192,13 +238,59 @@ internal fun PlayerScreen(vm: MainViewModel) {
     }
 }
 
+@Composable
+private fun StationInfoPage(station: tr.radyo.core.RadioStation) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(station.name, fontSize = 22.sp)
+        InfoLine("Ülke", station.country)
+        InfoLine("Biçim", listOf(station.codec, if (station.bitrate > 0) "${station.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · "))
+        InfoLine("Türler", station.tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", "))
+        InfoLine("Dinlenme", if (station.clicks > 0) station.clicks.toString() else "")
+    }
+}
+
+@Composable
+private fun InfoLine(label: String, value: String) {
+    if (value.isBlank()) return
+    Column {
+        Text(label, fontSize = 13.sp, color = Color(0xFFAAAAAA))
+        Text(value, fontSize = 17.sp)
+    }
+}
+
+@Composable
+private fun SongsPage(songs: List<SongEntry>) {
+    if (songs.isEmpty()) {
+        Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Henüz şarkı bilgisi yok.", color = Color(0xFFAAAAAA)) }
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(songs) { s ->
+            Column {
+                Text(s.title, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(s.station, fontSize = 13.sp, color = Color(0xFFAAAAAA), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
 /** The small bar at the bottom of the lists (full-screen player mode): the song and play/pause; tapping it opens the player. */
 @Composable
 internal fun MiniBar(vm: MainViewModel) {
     val play by vm.play.collectAsStateWithLifecycle()
     val station = play.station ?: return
     val left = rememberSleepLeft(vm)
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+    var pulled by remember { mutableFloatStateOf(0f) }
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
+            // Swipe up on the bar to open the player.
+            detectVerticalDragGestures(
+                onDragEnd = { if (pulled < -40f) vm.openPlayer(); pulled = 0f },
+                onDragCancel = { pulled = 0f },
+            ) { _, d -> pulled += d }
+        },
+    ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             FocusClick({ vm.openPlayer() }, Modifier.weight(1f)) {
                 Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {

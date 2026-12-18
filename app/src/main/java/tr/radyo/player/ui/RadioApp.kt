@@ -103,10 +103,13 @@ fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
                 val full by vm.fullPlayer.collectAsStateWithLifecycle()
                 val open by vm.playerOpen.collectAsStateWithLifecycle()
                 val playing by vm.play.collectAsStateWithLifecycle()
-                if (full && open && playing.station != null) {
-                    BackHandler { vm.closePlayer() }
-                    PlayerScreen(vm)
-                }
+                val sheet = full && open && playing.station != null
+                if (sheet) BackHandler { vm.closePlayer() }
+                androidx.compose.animation.AnimatedVisibility(
+                    sheet,
+                    enter = androidx.compose.animation.slideInVertically { it },
+                    exit = androidx.compose.animation.slideOutVertically { it },
+                ) { PlayerScreen(vm) }
             }
         }
     }

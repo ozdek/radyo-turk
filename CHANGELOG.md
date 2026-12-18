@@ -3,6 +3,7 @@
 ## 1.7.0 — beta
 
 ### Added
+- Alt-sayfa oynatıcı: tam ekran oynatıcı alttan kayarak açılır, aşağı çekilince kapanır; alt çubuğu yukarı kaydırınca açılır. Telefonda üç sayfa: kapak, istasyon bilgisi, dinlenen şarkılar.
 - Ayarlar sekmesi: oynatıcı ve güncelleme ayarları Hakkında'dan buraya taşındı; Gizlenenler ve Hakkında Ayarlar'ın altında (telefon). TV menüsüne Ayarlar eklendi.
 - Beta channel: "Dayı Radyo β", a separate app that installs next to the stable one and follows the beta pre-releases.
 
