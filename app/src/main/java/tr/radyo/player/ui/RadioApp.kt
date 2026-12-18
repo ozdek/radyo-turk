@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Close
@@ -313,6 +314,9 @@ private fun Favorites(vm: MainViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Favoriler", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            var add by remember { mutableStateOf(false) }
+            if (add) AddStationDialog(vm) { add = false }
+            IconButton({ add = true }) { Icon(Icons.Filled.Add, "Kendi radyonu ekle") }
             GridToggle(vm)
             if (favs.size > 1) TextButton({ edit = !edit }) { Text(if (edit) "Bitti" else "Sırala", color = Red) }
         }

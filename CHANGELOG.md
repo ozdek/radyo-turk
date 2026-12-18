@@ -6,6 +6,8 @@
 - Beta güncellemesi: GitHub sürümleri etiket adına göre metin olarak sıraladığı için beta.10, beta.9'dan eski sanılıyordu; artık en yüksek beta numarası seçilir.
 
 ### Added
+- Kendi radyonu ekle (yayın adresiyle, favorilere eklenir); M3U/PLS çalma listesi içe ve dışa aktarma.
+- Alarm: gün seçimi (hafta içi/sonu dahil) ve kendiliğinden kapanma süresi. Pil tasarrufu kısayolu.
 - Logo arama düzeyi (Sıkı / Dengeli / Agresif, varsayılan Agresif): aynı akış adresli kayıtlar, "FM/Radyo" sözcüksüz ad eşleşmesi, sitenin daha çok simgesi ve manifesti, akış adresinden tahmin edilen site, gevşek Vikipedi eşleşmesi. "Logoları yeniden ara" düğmesi.
 - Radyoya özel logo: ⋮ → Logoyu değiştir (web adresi ya da galeriden resim); otomatiğe dönülebilir.
 - Ülke sırası: A-Z (varsayılan) ya da istasyon sayısına göre; Türkiye her zaman başta (Ülkeler sekmesi, ülke menüsü, TV). Ayarlar'dan ya da sekmedeki düğmeden değişir.

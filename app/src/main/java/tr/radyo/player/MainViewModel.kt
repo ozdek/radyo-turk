@@ -339,6 +339,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val grid = MutableStateFlow(Settings.grid(app))
     fun setGrid(on: Boolean) { grid.value = on; Settings.setGrid(getApplication(), on) }
 
+    // ---- Own radios and playlists ----
+    /** Adds a radio the listener typed in to the favourites; false for a bad link. */
+    fun addCustom(name: String, url: String): Boolean {
+        val s = tr.radyo.core.Playlists.customStation(name, url) ?: return false
+        if (!favorites.isFavorite(s.uuid)) favorites.toggle(s)
+        return true
+    }
+
+    /** Adds the radios of an M3U/PLS file to the favourites (those already there are skipped); returns how many were new. */
+    fun importPlaylist(text: String): Int {
+        var added = 0
+        for (e in tr.radyo.core.Playlists.parse(text)) {
+            val s = tr.radyo.core.Playlists.customStation(e.name, e.url) ?: continue
+            if (!favorites.isFavorite(s.uuid) && favorites.items.value.none { tr.radyo.core.Dedupe.urlKey(it.url) == tr.radyo.core.Dedupe.urlKey(s.url) }) {
+                favorites.toggle(s); added++
+            }
+        }
+        return added
+    }
+
+    fun exportPlaylist(): String = tr.radyo.core.Playlists.writeM3u(favorites.items.value)
+
     // ---- Backup ----
     fun exportText(): String = tr.radyo.core.Backup.write(
         tr.radyo.core.Backup.Data(favorites.items.value, hidden.manual.value, history.stations.value),

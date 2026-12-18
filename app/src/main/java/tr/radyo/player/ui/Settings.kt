@@ -57,6 +57,8 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
     val theme by vm.theme.collectAsStateWithLifecycle()
     val round by vm.roundLogos.collectAsStateWithLifecycle()
     val compact by vm.compact.collectAsStateWithLifecycle()
+    var addStation by androidx.compose.runtime.remember { mutableStateOf(false) }
+    if (addStation) AddStationDialog(vm) { addStation = false }
     val lyricsOn by vm.lyricsOn.collectAsStateWithLifecycle()
     val logoSearch by vm.logoSearch.collectAsStateWithLifecycle()
     val logoLevel by vm.logoLevel.collectAsStateWithLifecycle()
@@ -71,6 +73,18 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
         if (uri != null) runCatching { ctx.contentResolver.openOutputStream(uri)?.use { it.write(vm.exportText().toByteArray()) } }
             .onSuccess { android.widget.Toast.makeText(ctx, "Yedek kaydedildi", android.widget.Toast.LENGTH_SHORT).show() }
             .onFailure { android.widget.Toast.makeText(ctx, "Kaydedilemedi", android.widget.Toast.LENGTH_SHORT).show() }
+    }
+    val exportM3u = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("audio/x-mpegurl")) { uri ->
+        if (uri != null) runCatching { ctx.contentResolver.openOutputStream(uri)?.use { it.write(vm.exportPlaylist().toByteArray()) } }
+            .onSuccess { android.widget.Toast.makeText(ctx, "Çalma listesi kaydedildi", android.widget.Toast.LENGTH_SHORT).show() }
+            .onFailure { android.widget.Toast.makeText(ctx, "Kaydedilemedi", android.widget.Toast.LENGTH_SHORT).show() }
+    }
+    val importM3u = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
+            val n = text?.let { vm.importPlaylist(it) }
+            android.widget.Toast.makeText(ctx, if (n == null) "Dosya okunamadı" else "$n radyo favorilere eklendi", android.widget.Toast.LENGTH_LONG).show()
+        }
     }
     val import = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -156,7 +170,7 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
             Column(Modifier.weight(1f)) {
                 Text("Çalar saat radyo")
                 Text(
-                    if (alarm.enabled && alarm.station != null) "%02d:%02d · %s".format(alarm.hour, alarm.minute, alarm.station!!.name) else "Kapalı",
+                    if (alarm.enabled && alarm.station != null) "%02d:%02d · %s · %s".format(alarm.hour, alarm.minute, alarm.station!!.name, daysText(alarm.days)) else "Kapalı",
                     style = MaterialTheme.typography.bodySmall, color = Red,
                 )
             }
@@ -172,12 +186,37 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
         Text("Başlangıç ve bağlantı", style = MaterialTheme.typography.titleMedium, color = Red)
         SwitchRow("Mobil veri uyarısı", "Mobil veride çalmadan önce sorar.", warn) { vm.setWarnMobile(it) }
         SwitchRow("Kulaklık takılınca devam et", "Kablolu veya Bluetooth kulaklık bağlanınca duraklatılmış radyo yeniden çalar.", headset) { vm.setHeadsetResume(it) }
+        val power = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+        val unrestricted = power.isIgnoringBatteryOptimizations(ctx.packageName)
+        Row(
+            Modifier.fillMaxWidth().clickable {
+                runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    .onFailure { android.widget.Toast.makeText(ctx, "Ayar açılamadı", android.widget.Toast.LENGTH_SHORT).show() }
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Pil tasarrufu")
+                Text(
+                    if (unrestricted) "Uygulama kısıtlanmıyor: arka planda kesintisiz çalar." else "Bazı telefonlar arka planda çalan radyoyu keser. Listeden Dayı Radyo'yu \"Optimize etme\" yapın.",
+                    style = MaterialTheme.typography.bodySmall, color = if (unrestricted) Color(0xFFAAAAAA) else Red,
+                )
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+        }
         Row(Modifier.fillMaxWidth().clickable { vm.setStartPlay((startPlay + 1) % 3) }, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Açılışta çal")
                 Text(listOf("Hiçbir şey", "Son dinlenen radyo", "İlk favori")[startPlay], style = MaterialTheme.typography.bodySmall, color = Red)
             }
             Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+        }
+        Text("Radyolarım", style = MaterialTheme.typography.titleMedium, color = Red)
+        Text("Dizinde olmayan bir radyoyu yayın adresiyle ekleyebilir, M3U/PLS çalma listelerini içe ve dışa aktarabilirsiniz.", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button({ addStation = true }) { Text("Radyo ekle") }
+            Button({ importM3u.launch(arrayOf("*/*")) }) { Text("Liste al") }
+            Button({ exportM3u.launch("dayi-radyo-favoriler.m3u") }) { Text("Liste ver") }
         }
         Text("Yedek", style = MaterialTheme.typography.titleMedium, color = Red)
         Text("Favoriler, gizlenenler ve geçmiş bir dosyaya kaydedilir; başka bir cihaza geri yüklenebilir.", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
@@ -241,6 +280,8 @@ internal fun AlarmDialog(
 ) {
     val time = androidx.compose.material3.rememberTimePickerState(current.hour, current.minute, is24Hour = true)
     var chosen by androidx.compose.runtime.remember { mutableStateOf(current.station?.uuid ?: favs.firstOrNull()?.uuid) }
+    var days by androidx.compose.runtime.remember { mutableStateOf(current.days) }
+    var stopAfter by androidx.compose.runtime.remember { mutableStateOf(current.stopAfter) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Çalar saat radyo") },
@@ -249,6 +290,18 @@ internal fun AlarmDialog(
                 if (favs.isEmpty()) Text("Önce favorilere bir radyo ekleyin; alarm favorilerinizden birini çalar.")
                 else {
                     androidx.compose.material3.TimePicker(time)
+                    Text("Günler", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        androidx.compose.foundation.lazy.itemsIndexed(DAY_NAMES) { i, d ->
+                            androidx.compose.material3.FilterChip(days and (1 shl i) != 0, { days = days xor (1 shl i) }, label = { Text(d) })
+                        }
+                    }
+                    Text("Kendiliğinden kapanma", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        androidx.compose.foundation.lazy.items(listOf(0, 15, 30, 60, 90)) { m ->
+                            androidx.compose.material3.FilterChip(stopAfter == m, { stopAfter = m }, label = { Text(if (m == 0) "Hiç" else "$m dk") })
+                        }
+                    }
                     Text("Çalacak radyo", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
                     favs.forEach { f ->
                         Row(Modifier.fillMaxWidth().clickable { chosen = f.uuid }, verticalAlignment = Alignment.CenterVertically) {
@@ -261,7 +314,7 @@ internal fun AlarmDialog(
         },
         confirmButton = {
             if (favs.isNotEmpty()) androidx.compose.material3.TextButton({
-                onSave(tr.radyo.player.data.Alarm.Setting(true, time.hour, time.minute, favs.firstOrNull { it.uuid == chosen }))
+                onSave(tr.radyo.player.data.Alarm.Setting(days != 0, time.hour, time.minute, favs.firstOrNull { it.uuid == chosen }, days, stopAfter))
             }) { Text("Kur", color = Red) }
         },
         dismissButton = {
@@ -271,4 +324,13 @@ internal fun AlarmDialog(
             }
         },
     )
+}
+
+private val DAY_NAMES = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+
+private fun daysText(days: Int): String = when (days and 127) {
+    127 -> "her gün"
+    31 -> "hafta içi"
+    96 -> "hafta sonu"
+    else -> DAY_NAMES.filterIndexed { i, _ -> days and (1 shl i) != 0 }.joinToString(" ")
 }
