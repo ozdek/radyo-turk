@@ -63,4 +63,8 @@ object Settings {
     fun setEq(ctx: Context, on: Boolean, levels: List<Int>) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("eqOn", on).putString("eqLevels", levels.joinToString(",")).apply()
     }
+
+    /** Lyrics of the playing song, looked up by its title (default on). */
+    fun lyrics(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("lyrics", true)
+    fun setLyrics(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("lyrics", on).apply() }
 }

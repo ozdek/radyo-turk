@@ -7,6 +7,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import tr.radyo.core.Lyrics
 import tr.radyo.core.NameCount
 import tr.radyo.core.RadioBrowser
 import tr.radyo.core.RadioStation
@@ -78,6 +79,17 @@ class RadioApi(
     /** The countries of the directory with their station counts (two-letter codes), the biggest first. */
     suspend fun countryCounts(): List<NameCount> = withContext(Dispatchers.IO) {
         runCatching { RadioBrowser.parseNames(get(RadioBrowser.countriesPath())).filter { it.name.length == 2 } }.getOrDefault(emptyList())
+    }
+
+    /** The lyrics of a song titled "Artist - Song" (LRCLIB), or null when none match. Only the title goes out. */
+    suspend fun lyricsFor(song: String): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val req = Request.Builder().url(Lyrics.searchUrl(song)).header("User-Agent", "DayiRadyo/0.1").build()
+            http.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@use null
+                Lyrics.pick(song, Lyrics.parse(resp.body.string()))
+            }
+        }.getOrNull()
     }
 
     /** One vote for a station; true when the directory took it (it allows one vote per station and listener a day). */

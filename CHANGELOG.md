@@ -3,6 +3,7 @@
 ## 1.7.0 — beta
 
 ### Added
+- Şarkı sözleri: oynatıcıda dördüncü sayfa (LRCLIB; Ayarlar'dan kapatılabilir, varsayılan açık). Radyo "Sanatçı - Şarkı" gönderiyorsa otomatik aranır.
 - Ülkeler sekmesi: bayrak ve istasyon sayısıyla tüm ülkeler (telefon ve TV); birine dokununca radyoları listelenir.
 - Uygulama içi ekolayzır (bantlar, ön ayarlar, kaydedilir); cihazın sistem ekolayzırına bağlı değil.
 - Bağlantılar (YouTube, Spotify, şarkı sözü, web sitesi, Telegram, GitHub, harici oynatıcı) uygulama seçtirerek açılır.
