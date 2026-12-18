@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 — 2026-12-18
+
+- TV: tam ekran oynatıcıda Bilgi, Şarkılar ve Sözler sayfaları artık kumandanın yukarı/aşağı tuşlarıyla kaydırılıyor (sayfanın sonuna gelince odak diğer düğmelere geçer).
+
 ## 2.0.0 — 2026-12-18
 
 Büyük sürüm: yeni arayüz ve çok sayıda yeni özellik. Önce beta kanalında ("Dayı Radyo β") denendi.
