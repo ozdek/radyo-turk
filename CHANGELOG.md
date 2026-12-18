@@ -3,6 +3,8 @@
 ## 1.7.0 — beta
 
 ### Added
+- Kompakt liste, Türler/Diller üst sekmesi, ⋮ menüsünde "Alarm kur", oynatıcıda ekolayzır düğmesi.
+- TV: ızgara görünümü ("Görünüm" düğmesi), oynatıcıda Kapak/Bilgi/Şarkılar düğmeleri, geçmişteki şarkıya dokununca kopyala/ara.
 - Izgara görünümü (logo kutucukları, uzun basınca menü), AMOLED siyah tema, yuvarlak logolar.
 - Çalar saat radyo (favorilerden bir radyo, günlük, telefon yeniden açılınca korunur) ve ekolayzır (cihazın ses efektleri ekranı).
 - Geçmiş sekmesi: dinlenen radyolar ve duyulan şarkılar (kalıcı); şarkıya dokununca kopyala, YouTube / Spotify / şarkı sözü ara. TV menüsünde Geçmiş.

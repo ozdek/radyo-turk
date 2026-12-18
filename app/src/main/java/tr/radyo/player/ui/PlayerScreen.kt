@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Pause
@@ -152,7 +153,22 @@ internal fun PlayerScreen(vm: MainViewModel) {
             }
             // On touch screens the cover area is three pages: cover, station details, songs heard.
             val cover: @Composable (Modifier) -> Unit = { m ->
-                if (tv) coverImage(m) else {
+                if (tv) {
+                    // The remote cannot swipe: three buttons pick the page instead.
+                    var page by remember { mutableStateOf(0) }
+                    Column(m) {
+                        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("Kapak", "Bilgi", "Şarkılar").forEachIndexed { i, label ->
+                                FocusClick({ page = i }, Modifier.background(if (page == i) Red else Color(0x33FFFFFF), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                    Text(label, fontSize = 16.sp)
+                                }
+                            }
+                        }
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            when (page) { 0 -> coverImage(Modifier.fillMaxSize()); 1 -> StationInfoPage(station); else -> SongsPage(songs) }
+                        }
+                    }
+                } else {
                     val pager = rememberPagerState { 3 }
                     Column(m) {
                         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
@@ -189,6 +205,8 @@ internal fun PlayerScreen(vm: MainViewModel) {
                                 if (left > 0) DropdownMenuItem({ Text("Kapat") }, { vm.setSleep(0); sleepMenu = false })
                             }
                         }
+                        val ctx = LocalContext.current
+                        RoundButton({ openEqualizer(ctx) }, 48.dp) { Icon(Icons.Filled.Equalizer, "Ekolayzır") }
                         RoundButton({ vm.stop() }, 48.dp) { Icon(Icons.Filled.Stop, "Durdur") }
                     }
                     Spacer(Modifier.height(20.dp))

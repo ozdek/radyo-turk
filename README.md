@@ -29,6 +29,11 @@ Uygulamanın içinde **Hakkında** sayfasından güncellemeler denetlenebilir; o
 sizin onayınızla yapar). Toplam indirme sayısı, yayınlardaki tüm dosyaların (APK, sağlama dosyaları, uygulama içi güncellemeler) toplamıdır;
 gerçek kişi sayısından fazla görünür.
 
+## Beta
+Yeni özellikler önce **beta** kanalında denenir: ayrı bir uygulama olarak ("Dayı Radyo β") kararlı sürümün yanına kurulur, kendi ön sürümlerinden
+güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https://github.com/ozdek/radyo-turk/releases) sayfasında "Pre-release" olarak işaretlidir
+(`dayi-radyo-beta.apk`).
+
 ## Özellikler
 **Dinleme**
 - En çok dinlenenden başlayan liste (bozuk bağlantılar elenmiş), her ülkeden radyo (varsayılan Türkiye, "Tüm dünya" dahil), tür düğmeleri ve isim araması.

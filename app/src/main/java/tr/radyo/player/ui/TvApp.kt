@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -128,6 +129,8 @@ fun TvApp(vm: MainViewModel) {
     val sleepLeft = if (sleepAtNow > clock) ((sleepAtNow - clock) / 60_000 + 1).toInt() else 0
 
     val rows = if (showFavorites) favs else vmShown.visible
+    val grid by vm.grid.collectAsStateWithLifecycle()
+    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
 
     // The first time stations arrive the list gets the focus, so OK starts a station straight away.
     LaunchedEffect(rows.isNotEmpty()) {
@@ -139,6 +142,12 @@ fun TvApp(vm: MainViewModel) {
     LaunchedEffect(listState, vmShown.visible.size, state.stations.size, showFavorites, showHidden, showAbout, showSettings, showHistory) {
         if (!inDirectory) return@LaunchedEffect
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+            .collect { last -> if (last >= vmShown.visible.size - 6) vm.loadMore() }
+    }
+
+    LaunchedEffect(gridState, vmShown.visible.size, state.stations.size, grid, inDirectory) {
+        if (!inDirectory || !grid) return@LaunchedEffect
+        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
             .collect { last -> if (last >= vmShown.visible.size - 6) vm.loadMore() }
     }
 
@@ -185,6 +194,9 @@ fun TvApp(vm: MainViewModel) {
                     }
                 }
                 item {
+                    TvButton({ vm.setGrid(!grid) }, Modifier.fillMaxWidth()) { Text("Görünüm: " + if (grid) "Izgara" else "Liste", fontSize = 18.sp) }
+                }
+                item {
                     val order by vm.order.collectAsStateWithLifecycle()
                     TvButton({ vm.setOrder(StationOrder.entries[(order.ordinal + 1) % StationOrder.entries.size]); showFavorites = false; showHidden = false; showAbout = false; showSettings = false; showHistory = false }, Modifier.fillMaxWidth()) {
                         Text("Sıra: " + orderLabel(order), fontSize = 18.sp)
@@ -213,7 +225,23 @@ fun TvApp(vm: MainViewModel) {
 
             // ---- Stations ----
             if (showHistory) TvHistory(vm, Modifier.weight(1f).fillMaxHeight()) else if (showSettings) TvSettings(vm, Modifier.weight(1f).fillMaxHeight()) else if (showAbout) TvAbout(vm, Modifier.weight(1f).fillMaxHeight()) else if (showHidden) TvHidden(vm, Modifier.weight(1f).fillMaxHeight()) else Box(Modifier.weight(1f).fillMaxHeight()) {
-                LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (grid && !(showFavorites && editFavs)) androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                    androidx.compose.foundation.lazy.grid.GridCells.Adaptive(150.dp), state = gridState, contentPadding = PaddingValues(bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    gridItems(rows, key = { it.uuid }) { s ->
+                        TvButton(
+                            { vm.play(s, if (showFavorites) favs else null) }, Modifier.fillMaxWidth(),
+                            focusRequester = if (s.uuid == rows.first().uuid) first else null,
+                        ) {
+                            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Logo(s, 64)
+                                Spacer(Modifier.size(4.dp))
+                                Text(s.name, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                        }
+                    }
+                } else LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (showFavorites && favs.size > 1) item(key = "arrange") {
                         TvButton({ editFavs = !editFavs }, Modifier.fillMaxWidth()) {
                             Text("Sırala: " + if (editFavs) "Açık (bitirmek için OK)" else "Kapalı", fontSize = 18.sp, color = Red)
@@ -467,10 +495,7 @@ private fun TvHistory(vm: MainViewModel, modifier: Modifier) {
         item { Text("Son şarkılar", fontSize = 22.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
         if (songs.isEmpty()) item { Text("Henüz şarkı bilgisi yok.", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
         items(songs.take(30)) { e ->
-            Column(Modifier.padding(start = 16.dp)) {
-                Text(e.title, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(e.station, fontSize = 14.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            Box(Modifier.padding(start = 16.dp)) { SongRow(e) }
         }
     }
 }

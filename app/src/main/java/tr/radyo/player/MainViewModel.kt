@@ -295,6 +295,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setTheme(v: Int) { theme.value = v; Settings.setTheme(getApplication(), v) }
     val roundLogos = MutableStateFlow(Settings.roundLogos(app))
     fun setRoundLogos(on: Boolean) { roundLogos.value = on; Settings.setRoundLogos(getApplication(), on) }
+    val compact = MutableStateFlow(Settings.compact(app))
+    fun setCompact(on: Boolean) { compact.value = on; Settings.setCompact(getApplication(), on) }
     val grid = MutableStateFlow(Settings.grid(app))
     fun setGrid(on: Boolean) { grid.value = on; Settings.setGrid(getApplication(), on) }
 
