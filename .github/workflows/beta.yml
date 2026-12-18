@@ -1,0 +1,77 @@
+name: Beta
+
+# "Run workflow" on the beta branch: builds the signed beta APK (a separate app, "Dayı Radyo β", that installs next to
+# the stable one) and publishes it as a GitHub pre-release. Pre-releases never count as the "latest" release, so the
+# stable download link and the stable app's updates are not touched.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Only from the beta branch
+        run: |
+          [ "$GITHUB_REF_NAME" = "beta" ] || { echo "::error::Run the beta from the beta branch"; exit 1; }
+          NAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          TAG="v${NAME}-beta.${GITHUB_RUN_NUMBER}"
+          awk -v v="$NAME" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Beta build of the beta branch." > notes.md
+          {
+            echo
+            echo "---"
+            echo "Beta: a separate app (Dayı Radyo β) that installs next to the stable one; it has its own favourites and settings."
+          } >> notes.md
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "RUN=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+
+      - name: Signing secrets are set
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Secret $v is missing (see RELEASING.md)"; exit 1; }
+          done
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore.jks
+          {
+            echo "storeFile=keystore.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and build the signed beta APK
+        run: ./gradlew :core:test :app:assembleBeta -PbetaRun="$RUN" --console=plain
+
+      - name: Verify the signature and name the files
+        run: |
+          APK=$(ls app/build/outputs/apk/beta/*.apk | head -1)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK"
+          OUT="dayi-radyo-beta-${TAG}.apk"
+          cp "$APK" "$OUT"
+          sha256sum "$OUT" > "$OUT.sha256"
+          cp "$APK" dayi-radyo-beta.apk
+          sha256sum dayi-radyo-beta.apk > dayi-radyo-beta.apk.sha256
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" "$OUT" "$OUT.sha256" dayi-radyo-beta.apk dayi-radyo-beta.apk.sha256 \
+            --prerelease --target "$GITHUB_SHA" --title "Dayı Radyo β ${TAG#v}" --notes-file notes.md
