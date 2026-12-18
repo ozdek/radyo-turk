@@ -51,6 +51,25 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
     val covers by vm.covers.collectAsStateWithLifecycle()
     val fullPlayer by vm.fullPlayer.collectAsStateWithLifecycle()
     val startFav by vm.startFavorites.collectAsStateWithLifecycle()
+    val warn by vm.warnMobile.collectAsStateWithLifecycle()
+    val startPlay by vm.startPlay.collectAsStateWithLifecycle()
+    val headset by vm.headsetResume.collectAsStateWithLifecycle()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val export = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) runCatching { ctx.contentResolver.openOutputStream(uri)?.use { it.write(vm.exportText().toByteArray()) } }
+            .onSuccess { android.widget.Toast.makeText(ctx, "Yedek kaydedildi", android.widget.Toast.LENGTH_SHORT).show() }
+            .onFailure { android.widget.Toast.makeText(ctx, "Kaydedilemedi", android.widget.Toast.LENGTH_SHORT).show() }
+    }
+    val import = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
+            val r = text?.let { vm.importText(it) }
+            android.widget.Toast.makeText(
+                ctx, if (r == null) "Bu bir Dayı Radyo yedeği değil" else "Geri yüklendi: ${r.first} favori, ${r.second} gizli, ${r.third} geçmiş",
+                android.widget.Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Ayarlar", style = MaterialTheme.typography.headlineSmall)
         Text("Oynatıcı", style = MaterialTheme.typography.titleMedium, color = Red)
@@ -85,6 +104,21 @@ private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: (
             Switch(covers, { vm.setCovers(it) })
         }
 
+        SwitchRow("Mobil veri uyarısı", "Mobil veride çalmadan önce sorar.", warn) { vm.setWarnMobile(it) }
+        SwitchRow("Kulaklık takılınca devam et", "Kablolu veya Bluetooth kulaklık bağlanınca duraklatılmış radyo yeniden çalar.", headset) { vm.setHeadsetResume(it) }
+        Row(Modifier.fillMaxWidth().clickable { vm.setStartPlay((startPlay + 1) % 3) }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Açılışta çal")
+                Text(listOf("Hiçbir şey", "Son dinlenen radyo", "İlk favori")[startPlay], style = MaterialTheme.typography.bodySmall, color = Red)
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+        }
+        Text("Yedek", style = MaterialTheme.typography.titleMedium, color = Red)
+        Text("Favoriler, gizlenenler ve geçmiş bir dosyaya kaydedilir; başka bir cihaza geri yüklenebilir.", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button({ export.launch("dayi-radyo-yedek.txt") }) { Text("Dışa aktar") }
+            Button({ import.launch(arrayOf("*/*")) }) { Text("İçe aktar") }
+        }
         Text("Güncelleme", style = MaterialTheme.typography.titleMedium, color = Red)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(updateText(state, vm.updater.current), Modifier.weight(1f))
@@ -117,5 +151,16 @@ private fun NavRow(title: String, sub: String, onClick: () -> Unit) {
             Text(sub, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
         }
         Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, sub: String, value: Boolean, set: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { set(!value) }, verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+        }
+        Switch(value, set)
     }
 }

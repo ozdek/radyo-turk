@@ -3,6 +3,8 @@
 ## 1.7.0 — beta
 
 ### Added
+- Geçmiş sekmesi: dinlenen radyolar ve duyulan şarkılar (kalıcı); şarkıya dokununca kopyala, YouTube / Spotify / şarkı sözü ara. TV menüsünde Geçmiş.
+- Ayarlar: yedek (favoriler, gizlenenler, geçmiş) dışa/içe aktarma, mobil veri uyarısı, açılışta çal (son radyo / ilk favori), kulaklık takılınca devam et.
 - ⋮ istasyon menüsü: ayrıntılar, paylaş, web sitesi, akış adresini kopyala, harici oynatıcıda aç, oy ver, gizle, favori. İstasyon verisine web sitesi, dil, oy, trend eklendi (eski favoriler bozulmaz).
 - Sıralama sekmeleri (Popüler, Trend, Yeni, Oy), tür ve dil seçici (tüm dizin); satırlarda bayrak ve trend oku. TV'de "Sıra" düğmesi.
 - Alt-sayfa oynatıcı: tam ekran oynatıcı alttan kayarak açılır, aşağı çekilince kapanır; alt çubuğu yukarı kaydırınca açılır. Telefonda üç sayfa: kapak, istasyon bilgisi, dinlenen şarkılar.

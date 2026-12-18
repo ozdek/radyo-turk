@@ -76,6 +76,7 @@ class PlaybackService : MediaLibraryService() {
     private val known = ConcurrentHashMap<String, RadioStation>()
     private val handler = Handler(Looper.getMainLooper())
     private var retries = 0
+    private var audioManager: android.media.AudioManager? = null
     private var shownId = ""
     private val sleepNow = Runnable { session?.player?.pause() }
 
@@ -141,6 +142,20 @@ class PlaybackService : MediaLibraryService() {
                 }, 2000L * retries)
             }
         })
+        // A wired or Bluetooth headset connected: carry on with the radio (when the listener asked for that).
+        audioManager = getSystemService(android.media.AudioManager::class.java)
+        audioManager?.registerAudioDeviceCallback(object : android.media.AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out android.media.AudioDeviceInfo>) {
+                if (!Settings.headsetResume(this@PlaybackService)) return
+                val headset = addedDevices.any {
+                    it.isSink && it.type in listOf(
+                        android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET, android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+                        android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_USB_HEADSET,
+                    )
+                }
+                if (headset && player.mediaItemCount > 0 && !player.isPlaying) { player.prepare(); player.play() }
+            }
+        }, handler)
         // Tapping the notification (or the lock-screen player) brings the running app back, not a second copy.
         val openApp = PendingIntent.getActivity(
             this, 0,

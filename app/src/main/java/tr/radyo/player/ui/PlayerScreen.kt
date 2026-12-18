@@ -125,7 +125,7 @@ internal fun PlayerScreen(vm: MainViewModel) {
 
     val tv = isTvDevice(LocalContext.current)
     var dragY by remember { mutableFloatStateOf(0f) }
-    val songs by vm.songLog.collectAsStateWithLifecycle()
+    val songs by vm.history.songs.collectAsStateWithLifecycle()
     Surface(
         Modifier.fillMaxSize().offset { IntOffset(0, dragY.roundToInt()) }.pointerInput(Unit) {
             // Pull the sheet down to close it (touch only; the lists inside take their own drags first).
@@ -264,13 +264,8 @@ private fun SongsPage(songs: List<SongEntry>) {
         Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Henüz şarkı bilgisi yok.", color = Color(0xFFAAAAAA)) }
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(songs) { s ->
-            Column {
-                Text(s.title, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(s.station, fontSize = 13.sp, color = Color(0xFFAAAAAA), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
+        items(songs) { s -> SongRow(s) }
     }
 }
 
