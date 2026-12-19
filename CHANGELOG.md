@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2 — 2026-12-19
+
+- TV: şarkı sözleri (ve Bilgi/Şarkılar) sayfasının sonuna gelince odak kaybolması düzeltildi; kumanda tuşları artık odağı her zaman bir yere taşır.
+
 ## 2.0.1 — 2026-12-18
 
 - TV: tam ekran oynatıcıda Bilgi, Şarkılar ve Sözler sayfaları artık kumandanın yukarı/aşağı tuşlarıyla kaydırılıyor (sayfanın sonuna gelince odak diğer düğmelere geçer).
