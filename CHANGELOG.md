@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.3 — 2026-12-19
+
+- TV: tam ekran oynatıcıda kumandayla gezerken odağın boşluğa düşmesi giderildi (sağ/sol/yukarı/aşağı ucunda komşu yoksa odak olduğu yerde kalır).
+
 ## 2.0.2 — 2026-12-19
 
 - TV: şarkı sözleri (ve Bilgi/Şarkılar) sayfasının sonuna gelince odak kaybolması düzeltildi; kumanda tuşları artık odağı her zaman bir yere taşır.
