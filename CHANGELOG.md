@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.4 — 2026-12-19
+
+- TV: tam ekran oynatıcıda sayfa sonunda odağın kaybolması giderildi. Sözler/Bilgi/Şarkılar sayfasında aşağı tuşu sonda yerinde kalır, yukarı sayfa düğmelerine, sağ kumanda düğmelerine gider. Odak yine de düşerse bir sonraki yön tuşu onu oynat düğmesine geri getirir.
+
 ## 2.0.3 — 2026-12-19
 
 - TV: tam ekran oynatıcıda kumandayla gezerken odağın boşluğa düşmesi giderildi (sağ/sol/yukarı/aşağı ucunda komşu yoksa odak olduğu yerde kalır).

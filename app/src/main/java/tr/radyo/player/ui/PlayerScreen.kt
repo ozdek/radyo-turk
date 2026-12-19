@@ -108,6 +108,13 @@ internal fun rememberSleepLeft(vm: MainViewModel): Int {
     return if (sleepAt > now) ((sleepAt - now) / 60_000 + 1).toInt() else 0
 }
 
+/** Lets the activity rescue a remote whose focus fell out of the full-screen player (see MainActivity.dispatchKeyEvent). */
+object PlayerFocus {
+    @Volatile var open = false
+    @Volatile var has = false
+    @Volatile var rescue: (() -> Unit)? = null
+}
+
 /** A clickable area that shows an orange outline while the remote's focus is on it (touch works as usual). */
 @Composable
 internal fun FocusClick(onClick: () -> Unit, modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(12.dp), focusRequester: FocusRequester? = null, content: @Composable () -> Unit) {
@@ -139,6 +146,12 @@ internal fun PlayerScreen(vm: MainViewModel) {
     var sleepMenu by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        PlayerFocus.open = true
+        PlayerFocus.has = true
+        PlayerFocus.rescue = { runCatching { focus.requestFocus() } }
+        onDispose { PlayerFocus.open = false; PlayerFocus.rescue = null }
+    }
 
     val tv = isTvDevice(LocalContext.current)
     var eqOpen by remember { mutableStateOf(false) }
@@ -159,7 +172,7 @@ internal fun PlayerScreen(vm: MainViewModel) {
     ) {
         // A focus group the remote cannot leave: a key with no neighbour in its direction is cancelled here instead of
         // falling through to the old view system, which dropped the focus into the void.
-        BoxWithConstraints(Modifier.fillMaxSize().focusProperties { onExit = { FocusRequester.Cancel } }.focusGroup()) {
+        BoxWithConstraints(Modifier.fillMaxSize().onFocusChanged { PlayerFocus.has = it.hasFocus }.focusProperties { onExit = { FocusRequester.Cancel } }.focusGroup()) {
             if (art != null) AsyncImage(art, null, Modifier.fillMaxSize().blur(64.dp).alpha(0.75f), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Color(0xAA000000)))
             val landscape = maxWidth > maxHeight
@@ -178,16 +191,31 @@ internal fun PlayerScreen(vm: MainViewModel) {
                 if (tv) {
                     // The remote cannot swipe: three buttons pick the page instead.
                     var page by remember { mutableStateOf(0) }
+                    val tabFocus = remember { List(4) { FocusRequester() } }
+                    val toTabs = { runCatching { tabFocus[page].requestFocus() }; Unit }
+                    val toControls = { runCatching { focus.requestFocus() }; Unit }
                     Column(m) {
                         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("Kapak", "Bilgi", "Şarkılar", "Sözler").forEachIndexed { i, label ->
-                                FocusClick({ page = i }, Modifier.background(if (page == i) Red else Color(0x33FFFFFF), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                FocusClick(
+                                    { page = i },
+                                    Modifier.onKeyEvent { e ->
+                                        // First tab: nothing on the left. Last tab: right goes to the controls.
+                                        if (e.type != KeyEventType.KeyDown) false
+                                        else when {
+                                            e.key == Key.DirectionLeft && i == 0 -> true
+                                            e.key == Key.DirectionRight && i == 3 -> { toControls(); true }
+                                            else -> false
+                                        }
+                                    }.background(if (page == i) Red else Color(0x33FFFFFF), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 8.dp),
+                                    focusRequester = tabFocus[i],
+                                ) {
                                     Text(label, fontSize = 16.sp)
                                 }
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
-                            when (page) { 0 -> coverImage(Modifier.fillMaxSize()); 1 -> StationInfoPage(station, true); 2 -> SongsPage(songs, true); else -> LyricsPage(lyrics, lyricsOn, true) }
+                            when (page) { 0 -> coverImage(Modifier.fillMaxSize()); 1 -> StationInfoPage(station, true, toTabs, toControls); 2 -> SongsPage(songs, true, toTabs, toControls); else -> LyricsPage(lyrics, lyricsOn, true, toTabs, toControls) }
                         }
                     }
                 } else {
@@ -278,12 +306,15 @@ internal fun PlayerScreen(vm: MainViewModel) {
     }
 }
 
-/** Lets the remote's up/down keys scroll a page; at either end the key falls through so the focus moves on. */
+/**
+ * Lets the remote's up/down keys scroll a page, with fixed exits instead of a geometric focus search (which, on the wide
+ * landscape layout, jumped to the buttons far on the right once the page ended and looked like a lost focus):
+ * up at the top goes to [onUp] (the page buttons), right goes to [onRight] (the controls), down at the end and left stay put.
+ */
 @Composable
-private fun Modifier.remoteScroll(enabled: Boolean, canUp: () -> Boolean, canDown: () -> Boolean, scrollBy: suspend (Float) -> Unit): Modifier {
+private fun Modifier.remoteScroll(enabled: Boolean, onUp: () -> Unit, onRight: () -> Unit, canUp: () -> Boolean, canDown: () -> Boolean, scrollBy: suspend (Float) -> Unit): Modifier {
     if (!enabled) return this
     val scope = rememberCoroutineScope()
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     return this
@@ -291,13 +322,11 @@ private fun Modifier.remoteScroll(enabled: Boolean, canUp: () -> Boolean, canDow
         .border(if (focused) BorderStroke(3.dp, Red) else BorderStroke(0.dp, Color.Transparent), shape)
         .onKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
-            // Always consume the D-pad: when the focus search finds nothing (end of the page, no neighbour on that
-            // side) the unhandled key would fall through to the old view system and drop the focus altogether.
             when (e.key) {
-                Key.DirectionDown -> { if (canDown()) scope.launch { scrollBy(160f) } else focusManager.moveFocus(FocusDirection.Down); true }
-                Key.DirectionUp -> { if (canUp()) scope.launch { scrollBy(-160f) } else focusManager.moveFocus(FocusDirection.Up); true }
-                Key.DirectionLeft -> { focusManager.moveFocus(FocusDirection.Left); true }
-                Key.DirectionRight -> { focusManager.moveFocus(FocusDirection.Right); true }
+                Key.DirectionDown -> { if (canDown()) scope.launch { scrollBy(160f) }; true }
+                Key.DirectionUp -> { if (canUp()) scope.launch { scrollBy(-160f) } else onUp(); true }
+                Key.DirectionRight -> { onRight(); true }
+                Key.DirectionLeft -> true
                 else -> false
             }
         }
@@ -305,17 +334,17 @@ private fun Modifier.remoteScroll(enabled: Boolean, canUp: () -> Boolean, canDow
 }
 
 @Composable
-private fun Modifier.remoteScroll(enabled: Boolean, state: ScrollState): Modifier =
-    remoteScroll(enabled, { state.canScrollBackward }, { state.canScrollForward }, { state.animateScrollBy(it) })
+private fun Modifier.remoteScroll(enabled: Boolean, state: ScrollState, onUp: () -> Unit, onRight: () -> Unit): Modifier =
+    remoteScroll(enabled, onUp, onRight, { state.canScrollBackward }, { state.canScrollForward }, { state.animateScrollBy(it) })
 
 @Composable
-private fun Modifier.remoteScroll(enabled: Boolean, state: LazyListState): Modifier =
-    remoteScroll(enabled, { state.canScrollBackward }, { state.canScrollForward }, { state.animateScrollBy(it) })
+private fun Modifier.remoteScroll(enabled: Boolean, state: LazyListState, onUp: () -> Unit, onRight: () -> Unit): Modifier =
+    remoteScroll(enabled, onUp, onRight, { state.canScrollBackward }, { state.canScrollForward }, { state.animateScrollBy(it) })
 
 @Composable
-private fun StationInfoPage(station: tr.radyo.core.RadioStation, tv: Boolean) {
+private fun StationInfoPage(station: tr.radyo.core.RadioStation, tv: Boolean, onUp: () -> Unit = {}, onRight: () -> Unit = {}) {
     val scroll = rememberScrollState()
-    Column(Modifier.fillMaxSize().remoteScroll(tv, scroll).verticalScroll(scroll).padding(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().remoteScroll(tv, scroll, onUp, onRight).verticalScroll(scroll).padding(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(station.name, fontSize = 22.sp)
         InfoLine("Ülke", station.country)
         InfoLine("Biçim", listOf(station.codec, if (station.bitrate > 0) "${station.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · "))
@@ -334,7 +363,7 @@ private fun InfoLine(label: String, value: String) {
 }
 
 @Composable
-private fun LyricsPage(l: LyricsUi, enabled: Boolean, tv: Boolean) {
+private fun LyricsPage(l: LyricsUi, enabled: Boolean, tv: Boolean, onUp: () -> Unit = {}, onRight: () -> Unit = {}) {
     val msg = when {
         !enabled -> "Şarkı sözleri kapalı. Ayarlar'dan açabilirsiniz."
         l.song == null -> "Radyo şarkı adı gönderince sözler burada görünür."
@@ -347,7 +376,7 @@ private fun LyricsPage(l: LyricsUi, enabled: Boolean, tv: Boolean) {
         return
     }
     val scroll = rememberScrollState()
-    Column(Modifier.fillMaxSize().remoteScroll(tv, scroll).verticalScroll(scroll).padding(8.dp)) {
+    Column(Modifier.fillMaxSize().remoteScroll(tv, scroll, onUp, onRight).verticalScroll(scroll).padding(8.dp)) {
         Text(l.song.orEmpty(), fontSize = 14.sp, color = Color(0xFFAAAAAA))
         Spacer(Modifier.height(8.dp))
         Text(l.text.orEmpty(), fontSize = 18.sp, lineHeight = 26.sp)
@@ -355,13 +384,13 @@ private fun LyricsPage(l: LyricsUi, enabled: Boolean, tv: Boolean) {
 }
 
 @Composable
-private fun SongsPage(songs: List<SongEntry>, tv: Boolean) {
+private fun SongsPage(songs: List<SongEntry>, tv: Boolean, onUp: () -> Unit = {}, onRight: () -> Unit = {}) {
     if (songs.isEmpty()) {
         Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Henüz şarkı bilgisi yok.", color = Color(0xFFAAAAAA)) }
         return
     }
     val list = rememberLazyListState()
-    LazyColumn(Modifier.fillMaxSize().remoteScroll(tv, list), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().remoteScroll(tv, list, onUp, onRight), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
         items(songs) { s -> SongRow(s) }
     }
 }
