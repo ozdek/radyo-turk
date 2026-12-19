@@ -68,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.focusable
@@ -278,6 +279,7 @@ internal fun PlayerScreen(vm: MainViewModel) {
 private fun Modifier.remoteScroll(enabled: Boolean, canUp: () -> Boolean, canDown: () -> Boolean, scrollBy: suspend (Float) -> Unit): Modifier {
     if (!enabled) return this
     val scope = rememberCoroutineScope()
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     return this
@@ -285,9 +287,13 @@ private fun Modifier.remoteScroll(enabled: Boolean, canUp: () -> Boolean, canDow
         .border(if (focused) BorderStroke(3.dp, Red) else BorderStroke(0.dp, Color.Transparent), shape)
         .onKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+            // Always consume the D-pad: when the focus search finds nothing (end of the page, no neighbour on that
+            // side) the unhandled key would fall through to the old view system and drop the focus altogether.
             when (e.key) {
-                Key.DirectionDown -> if (canDown()) { scope.launch { scrollBy(160f) }; true } else false
-                Key.DirectionUp -> if (canUp()) { scope.launch { scrollBy(-160f) }; true } else false
+                Key.DirectionDown -> { if (canDown()) scope.launch { scrollBy(160f) } else focusManager.moveFocus(FocusDirection.Down); true }
+                Key.DirectionUp -> { if (canUp()) scope.launch { scrollBy(-160f) } else focusManager.moveFocus(FocusDirection.Up); true }
+                Key.DirectionLeft -> { focusManager.moveFocus(FocusDirection.Left); true }
+                Key.DirectionRight -> { focusManager.moveFocus(FocusDirection.Right); true }
                 else -> false
             }
         }
