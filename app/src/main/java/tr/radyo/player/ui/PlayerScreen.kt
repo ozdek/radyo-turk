@@ -69,6 +69,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.focusable
@@ -155,7 +157,9 @@ internal fun PlayerScreen(vm: MainViewModel) {
         },
         color = MaterialTheme.colorScheme.background,
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        // A focus group the remote cannot leave: a key with no neighbour in its direction is cancelled here instead of
+        // falling through to the old view system, which dropped the focus into the void.
+        BoxWithConstraints(Modifier.fillMaxSize().focusProperties { onExit = { FocusRequester.Cancel } }.focusGroup()) {
             if (art != null) AsyncImage(art, null, Modifier.fillMaxSize().blur(64.dp).alpha(0.75f), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Color(0xAA000000)))
             val landscape = maxWidth > maxHeight
