@@ -56,7 +56,7 @@ güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https:
 
 **Görünüm**
 - **Bölünmüş ekran** (varsayılan): solda liste, sağda büyük kapak ve düğmeler (dik telefonda altta). İsteğe bağlı **tam ekran müzik çalar** sayfası
-  (Ayarlar → "Tam ekran oynatıcı"): büyük kapak, kayan şarkı adı, favori, uyku, durdur, önceki/sonraki radyo.
+  (Ayarlar → "Tam ekran oynatıcı"): büyük kapak, kayan şarkı adı, favori, uyku, ekolayzır, durdur, önceki/sonraki radyo; Kapak, Bilgi, Şarkılar ve Sözler sayfaları.
 - Android TV / Fire TV için kumandayla gezilen ayrı arayüz.
 
 **Favoriler ve liste**
@@ -67,6 +67,7 @@ güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https:
 ## Cihazlar
 - **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler: İstasyonlar, Ülkeler, Favoriler, Geçmiş, Ayarlar; Gizlenenler ve Hakkında Ayarlar'ın altında).
 - **Android TV / Fire TV:** sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner.
+  Tam ekran oynatıcıda sayfalar düğmelerle seçilir; Bilgi, Şarkılar ve Sözler sayfaları yukarı/aşağı tuşlarıyla kaydırılır.
   Cihaz türü otomatik seçilir; TV ana ekranında logo ve banner ile görünür. Sığmayan radyo adları kendiliğinden kayar.
 - **Android Auto:** araç ekranında medya uygulaması olarak görünür (Favoriler, en çok dinlenenler, türler, ülkeler; sesli komut).
   Google Play dışından kurulan uygulamalar için Android Auto'da bir kez **"Bilinmeyen kaynaklar"** açılmalıdır:
@@ -76,8 +77,8 @@ güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https:
 ## Yapı
 | Modül | İçerik |
 |---|---|
-| `core` | Saf Kotlin: API yolları, JSON ayrıştırma, favori kodlama, kopya radyo bulma, tür adları, albüm kapağı eşleştirme, güncelleme denetimi. JVM testleri var (`./gradlew :core:test`) |
-| `app` | Compose arayüz, `PlaybackService` (ExoPlayer + MediaLibrarySession), ağ, favoriler, ayarlar |
+| `core` | Saf Kotlin: API yolları, JSON ayrıştırma, favori kodlama, kopya radyo bulma, tür adları, ülke listesi, albüm kapağı eşleştirme, şarkı sözü ve logo arama, M3U/PLS, yedek, güncelleme denetimi. JVM testleri var (`./gradlew :core:test`) |
+| `app` | Compose arayüz, `PlaybackService` (ExoPlayer + MediaLibrarySession, ekolayzır), ağ, favoriler, geçmiş, alarm, ayarlar |
 
 Android 8.0+ (minSdk 26). Birçok istasyon düz `http` yayını yaptığı için `usesCleartextTraffic` açık.
 
@@ -90,7 +91,8 @@ APK: `app/build/outputs/apk/debug/`. GitHub Actions her push'ta çekirdek testle
 
 ## Gizlilik
 Cihaz veya kullanıcı bilgisi gönderilmez. Dışarı giden isteklerin tam listesi [PRIVACY.md](PRIVACY.md)'de: radio-browser.info'ya arama sözcüğü,
-ülke kodu ve çalınan istasyonun kimliği; GitHub'a güncelleme denetimi; iTunes'a (kapak açıksa) yalnızca "Sanatçı - Şarkı" metni.
+ülke kodu ve çalınan (ya da oy verdiğiniz) istasyonun kimliği; GitHub'a güncelleme denetimi; iTunes'a (kapak açıksa) ve LRCLIB'e (sözler açıksa)
+yalnızca "Sanatçı - Şarkı" metni; Vikipedi'ye ve radyonun kendi sitesine (eksik logo aramasıyla) radyonun adı ve sitesi. Bunlar Ayarlar'dan kapatılabilir.
 Bu sayfadaki rozetler shields.io'dan yüklenir (yalnızca bu sayfayı açanlar için).
 
 ## Lisans / Licence
