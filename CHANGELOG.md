@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.3 — 2026-12-27
+
+- **TV: radyo menüsü düzeltildi.** OK'a basılı tutunca Ayrıntılar kendiliğinden açılmıyor; menü açık kalıyor ve seçim bekliyor.
+- TV menüsü büyük satırlı oldu ve yalnızca televizyonda işe yarayanları gösteriyor: favori, ayrıntılar ve gizleme. Paylaşma, web sitesi, adres kopyalama, alarm ve logo adresi yazma TV'den kaldırıldı.
+- "Harici oynatıcıda aç" telefondan ve TV'den kaldırıldı. Yayın adresi telefonda "Akış adresini kopyala" ile alınabilir.
+
 ## 2.1.2 — 2026-12-27
 
 - **Favoriler ikon görünümünde de sürüklenerek sıralanıyor.** Basılı tutup sürükleyince taşınır, sürüklemeden bırakınca menü açılır.

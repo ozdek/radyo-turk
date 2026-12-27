@@ -86,6 +86,11 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -105,6 +110,7 @@ import tr.radyo.core.RadioStation
 import tr.radyo.core.StationOrder
 import tr.radyo.player.MainViewModel
 import tr.radyo.player.R
+import tr.radyo.player.data.Alarm
 import tr.radyo.player.data.UpdateState
 
 /** What the remote's focus looks like: a cream block with dark writing, so that it is seen from the sofa. */
@@ -564,6 +570,83 @@ private fun TvHomeGenres(vm: MainViewModel, chosen: Set<String>, onClose: () -> 
     )
     LaunchedEffect(Unit) { focus.grab() }
 }
+
+/**
+ * The menu of a station for the remote: only what a television can do. No sharing, website, copying (nothing takes them
+ * there), alarm (it does not wake a sleeping set) or typing a logo's address.
+ */
+@Composable
+internal fun TvStationMenu(vm: MainViewModel, s: RadioStation, isFav: Boolean, canHide: Boolean, expanded: Boolean, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    var details by remember { mutableStateOf(false) }
+    if (expanded) TvDialog(s.name, onDismiss) { focus ->
+        TvItem(if (isFav) "Favoriden çıkar" else "Favoriye ekle", focus) {
+            onDismiss(); vm.favorites.toggle(s); toast(ctx, if (isFav) "Favorilerden çıkarıldı" else "Favorilere eklendi")
+        }
+        TvItem("Ayrıntılar") { onDismiss(); details = true }
+        if (canHide) TvItem("Bu radyoyu gizle") { onDismiss(); vm.hidden.hide(s); toast(ctx, "Gizlendi. Ayarlar > Gizlenenler'den geri alınır") }
+        // Set with an earlier version, which offered it here: there has to be a way to turn it off.
+        val alarm = remember { Alarm.get(ctx) }
+        if (alarm.enabled) TvItem("Alarmı kapat") { onDismiss(); Alarm.set(ctx, alarm.copy(enabled = false)); toast(ctx, "Alarm kapatıldı") }
+        TvItem("Kapat", onClick = onDismiss)
+    }
+    if (details) TvStationDetails(vm, s) { details = false }
+}
+
+@Composable
+private fun TvStationDetails(vm: MainViewModel, saved: RadioStation, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var s by remember { mutableStateOf(saved) }
+    LaunchedEffect(saved.uuid) { s = vm.details(saved) }
+    TvDialog(s.name, onClose) { focus ->
+        listOf(
+            "Ülke" to if (s.country.isBlank()) "" else Countries.name(s.country),
+            "Dil" to s.language,
+            "Biçim" to listOf(s.codec, if (s.bitrate > 0) "${s.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · "),
+            "Türler" to s.tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", "),
+            "Web sitesi" to s.homepage,
+            "Oy" to if (s.votes > 0) s.votes.toString() else "",
+            "Dinlenme" to if (s.clicks > 0) s.clicks.toString() else "",
+        ).filter { it.second.isNotBlank() }.forEach { (k, v) ->
+            Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
+                Text(k, Modifier.width(120.dp), fontSize = 17.sp, color = Quiet)
+                Text(v, Modifier.weight(1f), fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        TvItem("Kapat", focus, onClose)
+        TvItem("Oy ver") { scope.launch { toast(ctx, if (vm.vote(s)) "Oyunuz alındı" else "Oy verilemedi (günde bir kez verilebilir)") } }
+    }
+}
+
+/** A window for the remote. The OK that is still held from opening it does nothing here, until it is pressed anew. */
+@Composable
+private fun TvDialog(title: String, onClose: () -> Unit, content: @Composable ColumnScope.(FocusRequester) -> Unit) {
+    val focus = remember { FocusRequester() }
+    var pressed by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onClose, confirmButton = {},
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        text = {
+            Column(
+                Modifier.onPreviewKeyEvent { e ->
+                    if (e.key !in OK_KEYS) return@onPreviewKeyEvent false
+                    if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) pressed = true
+                    !pressed
+                }.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) { content(focus) }
+        },
+    )
+    LaunchedEffect(Unit) { focus.grab() }
+}
+
+private val OK_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
+
+@Composable
+private fun TvItem(label: String, focus: FocusRequester? = null, onClick: () -> Unit) =
+    TvButton(onClick, Modifier.fillMaxWidth(), focusRequester = focus) { Text(label, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
 
 private fun onOff(on: Boolean) = if (on) "Açık" else "Kapalı"
 
