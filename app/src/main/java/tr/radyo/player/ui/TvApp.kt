@@ -584,7 +584,6 @@ internal fun TvStationMenu(vm: MainViewModel, s: RadioStation, isFav: Boolean, c
             onDismiss(); vm.favorites.toggle(s); toast(ctx, if (isFav) "Favorilerden çıkarıldı" else "Favorilere eklendi")
         }
         TvItem("Ayrıntılar") { onDismiss(); details = true }
-        if (remember(s.url) { hasExternalPlayer(ctx, s.url) }) TvItem("Harici oynatıcıda aç") { onDismiss(); vm.stop(); openWithChooser(ctx, s.url, "audio/*") }
         if (canHide) TvItem("Bu radyoyu gizle") { onDismiss(); vm.hidden.hide(s); toast(ctx, "Gizlendi. Ayarlar > Gizlenenler'den geri alınır") }
         // Set with an earlier version, which offered it here: there has to be a way to turn it off.
         val alarm = remember { Alarm.get(ctx) }

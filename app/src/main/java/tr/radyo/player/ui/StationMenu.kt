@@ -69,7 +69,7 @@ private fun open(c: Context, intent: Intent) {
     runCatching { c.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { toast(c, "Açılamadı") }
 }
 
-/** The ⋮ menu of a station: details, share, website, copy the stream link, open elsewhere, vote, hide, favourite. */
+/** The ⋮ menu of a station: details, share, website, copy the stream link, vote, hide, favourite. */
 @Composable
 internal fun StationMenu(vm: MainViewModel, s: RadioStation, canHide: Boolean, expanded: Boolean, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
@@ -89,11 +89,6 @@ internal fun StationMenu(vm: MainViewModel, s: RadioStation, canHide: Boolean, e
         })
         if (s.homepage.isNotBlank()) DropdownMenuItem({ Text("Web sitesi") }, { onDismiss(); openWithChooser(ctx, s.homepage) })
         DropdownMenuItem({ Text("Akış adresini kopyala") }, { onDismiss(); copy(ctx, s.url) })
-        DropdownMenuItem({ Text("Harici oynatıcıda aç") }, {
-            onDismiss()
-            vm.stop()
-            openWithChooser(ctx, s.url, "audio/*")
-        })
         DropdownMenuItem({ Text("Logoyu değiştir") }, { onDismiss(); logoDialog = true })
         DropdownMenuItem({ Text("Alarm kur") }, { onDismiss(); alarm = true })
         if (canHide) DropdownMenuItem({ Text("Gizle") }, { onDismiss(); vm.hidden.hide(s) })
