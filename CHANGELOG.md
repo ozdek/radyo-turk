@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2 — 2026-12-27
+
+- **Favoriler ikon görünümünde de sürüklenerek sıralanıyor.** Basılı tutup sürükleyince taşınır, sürüklemeden bırakınca menü açılır.
+
 ## 2.1.1 — 2026-12-27
 
 - **Keşfet'te alfabetik sıralama:** Filtre > Sıralama > A-Z. TV'de "Sıra" düğmesiyle seçilir.

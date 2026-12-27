@@ -66,7 +66,7 @@ güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https:
 - Android TV / Fire TV için kumandayla gezilen ayrı arayüz.
 
 **Favoriler ve liste**
-- Favoriler cihazda saklanır; telefonda tutup sürükleyerek, TV'de **Sırala** ile sıralanır. İsteğe bağlı olarak uygulama favorilerle açılır.
+- Favoriler cihazda saklanır; telefonda (liste ve ikon görünümünde) tutup sürükleyerek, TV'de **Sırala** ile sıralanır. İsteğe bağlı olarak uygulama favorilerle açılır.
 - **Önceki / sonraki radyo:** kumandanın ileri-geri tuşları, bildirim ve çalar düğmeleri seçtiğiniz listede (favorilerden başladıysanız favorilerde) gezdirir.
 - Aynı radyo iki kez listelenmişse otomatik tek gösterilir; istemediğiniz radyoları radyonun menüsündeki **Gizle** ile gizleyip **Gizlenenler** sayfasından geri getirebilirsiniz.
 

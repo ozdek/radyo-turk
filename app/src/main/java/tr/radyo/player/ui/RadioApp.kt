@@ -77,6 +77,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -406,17 +407,21 @@ internal fun GridToggle(vm: MainViewModel) {
     }
 }
 
-/** A station as a tile in the grid: logo and name; a long press opens its menu. */
+/**
+ * A station as a tile in the grid: logo and name; a long press opens its menu.
+ * With [menuOpen] the caller watches for long presses (the favourites also drag with them) and opens the menu itself.
+ */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-internal fun StationTile(vm: MainViewModel, s: RadioStation, canHide: Boolean, queue: List<RadioStation>? = null) {
+internal fun StationTile(vm: MainViewModel, s: RadioStation, canHide: Boolean, queue: List<RadioStation>? = null, menuOpen: MutableState<Boolean>? = null, onClick: () -> Unit = { vm.play(s, queue) }) {
     val play by vm.play.collectAsStateWithLifecycle()
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val current = play.station?.uuid == s.uuid
-    var menu by remember { mutableStateOf(false) }
+    val own = remember { mutableStateOf(false) }
+    var menu by menuOpen ?: own
     Box(
         Modifier.padding(4.dp).clip(RoundedCornerShape(20.dp)).background(if (current) MaterialTheme.colorScheme.surface else Color.Transparent)
-            .androidx_combined({ vm.play(s, queue) }, { menu = true }).padding(8.dp),
+            .androidx_combined(onClick, if (menuOpen == null) ({ menu = true }) else null).padding(8.dp),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Logo(s, 76)
@@ -432,5 +437,5 @@ internal fun StationTile(vm: MainViewModel, s: RadioStation, canHide: Boolean, q
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun Modifier.androidx_combined(onClick: () -> Unit, onLong: () -> Unit): Modifier =
+private fun Modifier.androidx_combined(onClick: () -> Unit, onLong: (() -> Unit)?): Modifier =
     this.then(Modifier.combinedClickable(onClick = onClick, onLongClick = onLong))
