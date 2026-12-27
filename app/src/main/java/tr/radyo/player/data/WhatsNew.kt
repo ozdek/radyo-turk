@@ -1,0 +1,16 @@
+package tr.radyo.player.data
+
+/** What each version brings, for the window shown once after an update. A version without lines shows nothing. */
+object WhatsNew {
+    fun of(version: String): List<String> = NEWS[version.substringBefore('-')].orEmpty()
+
+    private val NEWS = mapOf(
+        "2.1.0" to listOf(
+            "Yeni ana sayfa: kaldığın radyodan devam et, favorilerin ve Türkiye'de trend olanlar bir arada.",
+            "Oynatıcı renklerini çalan şarkının kapağından alıyor; kapak, bilgi, şarkılar ve sözler sekmelerde.",
+            "Açık tema geldi. Ayarlar'dan Koyu, Açık, Siyah ya da Sistem seçebilirsin.",
+            "Favorileri tutup sürükleyerek sırala. Bölünmüş ekranı seviyorsan Ayarlar'dan aç.",
+            "Güncellemeler daha hızlı ulaşıyor: arka planda iniyor, hazır olunca soruluyor.",
+        ),
+    )
+}

@@ -102,4 +102,28 @@ class UpdatesTest {
         val r = Updates.parseBeta("[" + listOf(9, 2, 10, 1).joinToString(",") { pre(it) } + "]")!!
         assertEquals("1.7.0-beta.10", r.version)
     }
+
+    @Test fun looksEveryThreeHours() {
+        val h = 3_600_000L
+        assertTrue(Updates.dueForCheck(0, 100 * h))
+        assertFalse(Updates.dueForCheck(98 * h, 100 * h))
+        assertTrue(Updates.dueForCheck(97 * h, 100 * h))
+        assertTrue(Updates.dueForCheck(200 * h, 100 * h)) // the clock was set back
+    }
+
+    @Test fun laterMeansTomorrow() {
+        val h = 3_600_000L
+        assertTrue(Updates.shouldAsk("2.0.4", "2.1.0", null, 0, 100 * h))
+        assertFalse(Updates.shouldAsk("2.0.4", "2.1.0", "2.1.0", 90 * h, 100 * h))
+        assertTrue(Updates.shouldAsk("2.0.4", "2.1.0", "2.1.0", 76 * h, 100 * h))
+        assertTrue(Updates.shouldAsk("2.0.4", "2.1.1", "2.1.0", 99 * h, 100 * h)) // a newer one than the one put off
+        assertFalse(Updates.shouldAsk("2.1.0", "2.1.0", null, 0, 100 * h))
+    }
+
+    @Test fun notesAsPlainLines() {
+        assertEquals(
+            "Arayüz\n• Yeni ana sayfa\n• Bak: site",
+            Updates.plainNotes("### Arayüz\n\n- **Yeni** ana sayfa\n- Bak: [site](https://x.y)\nSHA256: " + "a".repeat(64)),
+        )
+    }
 }

@@ -40,6 +40,13 @@ class Favorites(context: Context) {
         save(list)
     }
 
+    /** Puts the favourites in the order of [uuids] (after dragging); any not named keep their order at the end. */
+    fun arrange(uuids: List<String>) {
+        val place = uuids.withIndex().associate { it.value to it.index }
+        val next = _items.value.sortedBy { place[it.uuid] ?: Int.MAX_VALUE }
+        if (next != _items.value) save(next)
+    }
+
     private companion object {
         const val KEY = "stations"
         const val ORDERED = "ordered"

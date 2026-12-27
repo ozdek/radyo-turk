@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 — 2026-12-27
+
+- **Yepyeni arayüz** (telefon, tablet, Android TV / Fire TV). Sekmeler artık Ana sayfa, Keşfet, Favoriler ve Ayarlar.
+- **Ana sayfa:** kaldığın radyodan devam et, favorilerin, Türkiye'de trend olan radyolar ve türler bir arada.
+- **Keşfet:** arama, filtreler (sıra, tür, ülke, dil) ve ülke listesi tek yerde.
+- **Oynatıcı** rengini çalan şarkının kapağından alır (Ayarlar'dan kapatılabilir); Kapak, Bilgi, Şarkılar ve Sözler sekmelerde. Listelerin altında küçük oynatıcı durur.
+- **Temalar:** Koyu, Açık, Siyah (AMOLED) ve Sistem.
+- **Favoriler** tutup sürükleyerek sıralanır.
+- **TV:** büyük kartlar, belirgin odak, Keşfet'te ızgara görünümü. OK'a basılı tutunca (ya da menü tuşuyla) radyonun seçenekleri açılır.
+- **Güncelleme:** yeni sürüm arka planda iner, uygulamayı açınca neler değiştiği ve "Yükle" düğmesiyle sorulur. "Sonra" derseniz bir gün sormaz. Denetim en çok 3 saatte bir yapılır.
+- Ayarlar sadeleşti; Geçmiş ana sayfadaki saat simgesine (TV'de sol menüye) taşındı.
+
 ## 2.0.4 — 2026-12-19
 
 - TV: tam ekran oynatıcıda sayfa sonunda odağın kaybolması giderildi. Sözler/Bilgi/Şarkılar sayfasında aşağı tuşu sonda yerinde kalır, yukarı sayfa düğmelerine, sağ kumanda düğmelerine gider. Odak yine de düşerse bir sonraki yön tuşu onu oynat düğmesine geri getirir.

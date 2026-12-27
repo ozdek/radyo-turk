@@ -12,7 +12,10 @@ class History(context: Context) {
     private val prefs = context.getSharedPreferences("history", Context.MODE_PRIVATE)
     private val _stations = MutableStateFlow(loadStations())
     private val _songs = MutableStateFlow(loadSongs())
+    private val _playedAt = MutableStateFlow(loadTimes())
     val stations: StateFlow<List<RadioStation>> = _stations
+    /** When each of [stations] was last played (by its id); none for those from before times were kept. */
+    val playedAt: StateFlow<Map<String, Long>> = _playedAt
     val songs: StateFlow<List<SongEntry>> = _songs
 
     private fun loadStations() = (prefs.getString(STATIONS, null) ?: "").split(SEP).filter { it.isNotBlank() }.mapNotNull { StationCodec.decode(it) }
@@ -22,9 +25,17 @@ class History(context: Context) {
         if (p.size < 3) null else p[0].toLongOrNull()?.let { SongEntry(p[1], p[2], it) }
     }
 
-    fun addStation(s: RadioStation) {
+    private fun loadTimes(): Map<String, Long> = (prefs.getString(TIMES, null) ?: "").split(SEP).mapNotNull { line ->
+        line.substringAfterLast('\t', "").toLongOrNull()?.let { line.substringBeforeLast('\t') to it }
+    }.toMap()
+
+    /** [at]: when it was played; 0 when that isn't known (from a backup). */
+    fun addStation(s: RadioStation, at: Long = System.currentTimeMillis()) {
         _stations.value = (listOf(s) + _stations.value.filterNot { it.uuid == s.uuid }).take(MAX_STATIONS)
-        prefs.edit().putString(STATIONS, _stations.value.joinToString(SEP) { StationCodec.encode(it) }).apply()
+        val kept = _stations.value.mapTo(HashSet()) { it.uuid }
+        _playedAt.value = (if (at > 0) _playedAt.value + (s.uuid to at) else _playedAt.value - s.uuid).filterKeys { it in kept }
+        prefs.edit().putString(STATIONS, _stations.value.joinToString(SEP) { StationCodec.encode(it) })
+            .putString(TIMES, _playedAt.value.entries.joinToString(SEP) { "${it.key}\t${it.value}" }).apply()
     }
 
     fun addSong(e: SongEntry) {
@@ -35,7 +46,7 @@ class History(context: Context) {
     }
 
     fun clear() {
-        _stations.value = emptyList(); _songs.value = emptyList()
+        _stations.value = emptyList(); _songs.value = emptyList(); _playedAt.value = emptyMap()
         prefs.edit().clear().apply()
     }
 
@@ -44,6 +55,7 @@ class History(context: Context) {
     private companion object {
         const val STATIONS = "stations"
         const val SONGS = "songs"
+        const val TIMES = "times"
         const val SEP = "\u001e"
         const val MAX_STATIONS = 50
         const val MAX_SONGS = 200

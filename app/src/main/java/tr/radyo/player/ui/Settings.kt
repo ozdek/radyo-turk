@@ -1,40 +1,67 @@
 package tr.radyo.player.ui
 
+import android.content.Intent
+import android.os.PowerManager
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tr.radyo.player.MainViewModel
+import tr.radyo.player.data.Alarm
+import tr.radyo.player.data.LogoFinder
 import tr.radyo.player.data.UpdateState
 
-private enum class SettingsPage { Main, Hidden, About }
+private enum class SettingsPage(val title: String) { Main("Ayarlar"), Playing("Çalma"), Lists("Liste ve logolar"), Data("Radyolarım ve yedek"), Hidden(""), About("Hakkında") }
 
-/** The settings tab: switches and the update controls, with Hidden and About one tap away. */
+/** The settings: how the app looks and what it does first; the rest one tap away. */
 @Composable
 fun SettingsScreen(vm: MainViewModel) {
     var page by rememberSaveable { mutableStateOf(SettingsPage.Main) }
@@ -42,236 +69,227 @@ fun SettingsScreen(vm: MainViewModel) {
     when (page) {
         SettingsPage.Hidden -> HiddenScreen(vm)
         SettingsPage.About -> AboutScreen(vm)
-        SettingsPage.Main -> SettingsMain(vm, { page = SettingsPage.Hidden }, { page = SettingsPage.About })
+        else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (page != SettingsPage.Main) IconDot(Icons.AutoMirrored.Filled.ArrowBack, "Geri", Modifier.padding(start = 8.dp, top = 10.dp)) { page = SettingsPage.Main }
+                PageTitle(page.title)
+            }
+            Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                when (page) {
+                    SettingsPage.Playing -> PlayingPage(vm)
+                    SettingsPage.Lists -> ListsPage(vm)
+                    SettingsPage.Data -> DataPage(vm)
+                    else -> MainPage(vm) { page = it }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun SettingsMain(vm: MainViewModel, openHidden: () -> Unit, openAbout: () -> Unit) {
+private fun ColumnScope.MainPage(vm: MainViewModel, open: (SettingsPage) -> Unit) {
+    val theme by vm.theme.collectAsStateWithLifecycle()
+    val full by vm.fullPlayer.collectAsStateWithLifecycle()
+    val colors by vm.coverColors.collectAsStateWithLifecycle()
+    val startFav by vm.startFavorites.collectAsStateWithLifecycle()
     val state by vm.updater.state.collectAsStateWithLifecycle()
     val auto by vm.updater.auto.collectAsStateWithLifecycle()
+    Card {
+        Label("Tema")
+        ThemeSwatches(theme, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 14.dp), vm::setTheme)
+    }
+    Card {
+        SwitchRow("Kapak renkleri", "Oynatıcı, rengini çalan şarkının kapağından alır.", colors) { vm.setCoverColors(it) }
+        SwitchRow("Bölünmüş ekran", "Oynatıcı tam ekran açılmaz, listenin yanında ya da altında durur.", !full) { vm.setFullPlayer(!it) }
+        SwitchRow("Favorilerle aç", "Uygulama Favoriler sayfasıyla açılır (favori varsa).", startFav) { vm.setStartFavorites(it) }
+    }
+    Card {
+        NavRow("Çalma", "Kapaklar, sözler, alarm, ekolayzır, mobil veri") { open(SettingsPage.Playing) }
+        NavRow("Liste ve logolar", "Kompakt liste, logo arama, ülke sırası") { open(SettingsPage.Lists) }
+        NavRow("Radyolarım ve yedek", "Radyo ekleme, çalma listesi, dışa ve içe aktarma") { open(SettingsPage.Data) }
+        NavRow("Gizlenenler", "Elle gizlediğiniz ve kopya diye gizlenen radyolar") { open(SettingsPage.Hidden) }
+    }
+    Card {
+        Label("Güncelleme")
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(updateText(state, vm.updater.current), Modifier.weight(1f), color = Quiet, fontSize = 14.sp)
+                if (updateBusy(state)) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            }
+            Button({ if (state is UpdateState.Ready || state is UpdateState.Available) vm.installUpdate() else vm.checkForUpdate() }, enabled = !updateBusy(state)) { Text(updateAction(state)) }
+        }
+        SwitchRow("Otomatik güncelleme", "Uygulama açılınca yeni sürüm aranır, mobil veride değilken indirilir ve hazır olunca sorulur.", auto) { vm.updater.setAuto(it) }
+    }
+    Card { NavRow("Hakkında", "Sürüm ${vm.updater.current}, teşekkürler, bağlantılar, tanılama") { open(SettingsPage.About) } }
+}
+
+@Composable
+private fun ColumnScope.PlayingPage(vm: MainViewModel) {
     val covers by vm.covers.collectAsStateWithLifecycle()
-    val fullPlayer by vm.fullPlayer.collectAsStateWithLifecycle()
-    val startFav by vm.startFavorites.collectAsStateWithLifecycle()
-    val warn by vm.warnMobile.collectAsStateWithLifecycle()
-    val startPlay by vm.startPlay.collectAsStateWithLifecycle()
-    val headset by vm.headsetResume.collectAsStateWithLifecycle()
-    val theme by vm.theme.collectAsStateWithLifecycle()
-    val round by vm.roundLogos.collectAsStateWithLifecycle()
-    val compact by vm.compact.collectAsStateWithLifecycle()
-    var addStation by androidx.compose.runtime.remember { mutableStateOf(false) }
-    if (addStation) AddStationDialog(vm) { addStation = false }
     val lyricsOn by vm.lyricsOn.collectAsStateWithLifecycle()
+    val warn by vm.warnMobile.collectAsStateWithLifecycle()
+    val headset by vm.headsetResume.collectAsStateWithLifecycle()
+    val startPlay by vm.startPlay.collectAsStateWithLifecycle()
+    val favs by vm.favorites.items.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
+    var eqOpen by remember { mutableStateOf(false) }
+    var alarmOpen by remember { mutableStateOf(false) }
+    var alarm by remember { mutableStateOf(Alarm.get(ctx)) }
+    if (eqOpen) EqualizerDialog { eqOpen = false }
+    if (alarmOpen) AlarmDialog(favs, alarm, { alarm = it; Alarm.set(ctx, it); alarmOpen = false }) { alarmOpen = false }
+    Card {
+        SwitchRow("Albüm kapakları", "Radyo şarkı adını gönderirse kapağı iTunes'tan bulunur. Yalnızca \"Sanatçı - Şarkı\" metni gönderilir.", covers) { vm.setCovers(it) }
+        SwitchRow("Şarkı sözleri", "Sözler oynatıcıda ayrı bir sekmede gösterilir. Yalnızca \"Sanatçı - Şarkı\" metni LRCLIB'e gönderilir.", lyricsOn) { vm.setLyrics(it) }
+    }
+    Card {
+        NavRow(
+            "Çalar saat radyo",
+            if (alarm.enabled && alarm.station != null) "%02d:%02d · %s · %s".format(alarm.hour, alarm.minute, alarm.station!!.name, daysText(alarm.days)) else "Kapalı",
+        ) { alarmOpen = true }
+        NavRow("Ekolayzır", "Ses bantlarını ayarlayın (bir radyo çalarken).") { eqOpen = true }
+    }
+    Card {
+        Label("Açılışta çal")
+        Segmented(listOf("Hiçbiri", "Son radyo", "İlk favori"), startPlay, Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) { vm.setStartPlay(it) }
+        SwitchRow("Kulaklık takılınca devam et", "Kablolu veya Bluetooth kulaklık bağlanınca duraklatılmış radyo yeniden çalar.", headset) { vm.setHeadsetResume(it) }
+        SwitchRow("Mobil veri uyarısı", "Mobil veride çalmadan önce sorar.", warn) { vm.setWarnMobile(it) }
+        val power = ctx.getSystemService(android.content.Context.POWER_SERVICE) as PowerManager
+        val free = power.isIgnoringBatteryOptimizations(ctx.packageName)
+        NavRow(
+            "Pil tasarrufu",
+            if (free) "Uygulama kısıtlanmıyor: arka planda kesintisiz çalar." else "Bazı telefonlar arka planda çalan radyoyu keser. Listeden Dayı Radyo'yu \"Optimize etme\" yapın.",
+            if (free) Quiet else Red,
+        ) {
+            runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                .onFailure { Toast.makeText(ctx, "Ayar açılamadı", Toast.LENGTH_SHORT).show() }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.ListsPage(vm: MainViewModel) {
+    val compact by vm.compact.collectAsStateWithLifecycle()
+    val round by vm.roundLogos.collectAsStateWithLifecycle()
+    val byCount by vm.countriesByCount.collectAsStateWithLifecycle()
     val logoSearch by vm.logoSearch.collectAsStateWithLifecycle()
     val logoLevel by vm.logoLevel.collectAsStateWithLifecycle()
-    val byCount by vm.countriesByCount.collectAsStateWithLifecycle()
-    val favs by vm.favorites.items.collectAsStateWithLifecycle()
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    var eqOpen by androidx.compose.runtime.remember { mutableStateOf(false) }
-    if (eqOpen) EqualizerDialog { eqOpen = false }
-    var alarmDialog by androidx.compose.runtime.remember { mutableStateOf(false) }
-    var alarm by androidx.compose.runtime.remember { mutableStateOf(tr.radyo.player.data.Alarm.get(ctx)) }
-    val export = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+    val ctx = LocalContext.current
+    Card {
+        SwitchRow("Kompakt liste", "İstasyon satırları daha sıkı durur, ekrana daha çok radyo sığar.", compact) { vm.setCompact(it) }
+        SwitchRow("Yuvarlak logolar", "İstasyon logoları daire olarak gösterilir.", round) { vm.setRoundLogos(it) }
+        Label("Ülke sırası")
+        Segmented(listOf("A-Z", "İstasyon sayısı"), if (byCount) 1 else 0, Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) { vm.setCountriesByCount(it == 1) }
+    }
+    Card {
+        SwitchRow("Eksik logoları internetten ara", "Logosu olmayan radyolar için dizinde, web sitesinde ve Vikipedi'de logo aranır; bulunamazsa baş harfli simge görünür. Yalnızca radyonun adı ve sitesi kullanılır.", logoSearch) { vm.setLogoSearch(it) }
+        if (logoSearch) {
+            Label("Logo arama düzeyi")
+            Segmented(listOf("Sıkı", "Dengeli", "Agresif"), logoLevel, Modifier.padding(horizontal = 8.dp)) { vm.setLogoLevel(it) }
+            Text(
+                listOf("Yalnızca kesin eşleşmeler.", "Aynı akış adresi ve sitedeki daha çok simge.", "Adı gevşek eşleştirir, siteyi akış adresinden tahmin eder.")[logoLevel],
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp), fontSize = 13.sp, color = Quiet,
+            )
+            NavRow("Logoları yeniden ara", "Bulunan ve bulunamayan tüm sonuçlar silinir, kendi seçtiğiniz logolar kalır.") {
+                LogoFinder.reset(ctx); Toast.makeText(ctx, "Logolar yeniden aranacak", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.DataPage(vm: MainViewModel) {
+    val ctx = LocalContext.current
+    var addStation by remember { mutableStateOf(false) }
+    if (addStation) AddStationDialog(vm) { addStation = false }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri != null) runCatching { ctx.contentResolver.openOutputStream(uri)?.use { it.write(vm.exportText().toByteArray()) } }
-            .onSuccess { android.widget.Toast.makeText(ctx, "Yedek kaydedildi", android.widget.Toast.LENGTH_SHORT).show() }
-            .onFailure { android.widget.Toast.makeText(ctx, "Kaydedilemedi", android.widget.Toast.LENGTH_SHORT).show() }
+            .onSuccess { Toast.makeText(ctx, "Yedek kaydedildi", Toast.LENGTH_SHORT).show() }
+            .onFailure { Toast.makeText(ctx, "Kaydedilemedi", Toast.LENGTH_SHORT).show() }
     }
-    val exportM3u = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("audio/x-mpegurl")) { uri ->
+    val exportM3u = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("audio/x-mpegurl")) { uri ->
         if (uri != null) runCatching { ctx.contentResolver.openOutputStream(uri)?.use { it.write(vm.exportPlaylist().toByteArray()) } }
-            .onSuccess { android.widget.Toast.makeText(ctx, "Çalma listesi kaydedildi", android.widget.Toast.LENGTH_SHORT).show() }
-            .onFailure { android.widget.Toast.makeText(ctx, "Kaydedilemedi", android.widget.Toast.LENGTH_SHORT).show() }
+            .onSuccess { Toast.makeText(ctx, "Çalma listesi kaydedildi", Toast.LENGTH_SHORT).show() }
+            .onFailure { Toast.makeText(ctx, "Kaydedilemedi", Toast.LENGTH_SHORT).show() }
     }
-    val importM3u = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+    val importM3u = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
             val n = text?.let { vm.importPlaylist(it) }
-            android.widget.Toast.makeText(ctx, if (n == null) "Dosya okunamadı" else "$n radyo favorilere eklendi", android.widget.Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, if (n == null) "Dosya okunamadı" else "$n radyo favorilere eklendi", Toast.LENGTH_LONG).show()
         }
     }
-    val import = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
             val r = text?.let { vm.importText(it) }
-            android.widget.Toast.makeText(
+            Toast.makeText(
                 ctx, if (r == null) "Bu bir Dayı Radyo yedeği değil" else "Geri yüklendi: ${r.first} favori, ${r.second} gizli, ${r.third} geçmiş",
-                android.widget.Toast.LENGTH_LONG,
+                Toast.LENGTH_LONG,
             ).show()
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Ayarlar", style = MaterialTheme.typography.headlineSmall)
-        Text("Oynatıcı", style = MaterialTheme.typography.titleMedium, color = Red)
-        Row(Modifier.fillMaxWidth().clickable { vm.setStartFavorites(!startFav) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Açılışta favorilerden başla")
-                Text(
-                    "Uygulama açılınca Favoriler sayfası gelir (favori varsa).",
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
-                )
-            }
-            Switch(startFav, { vm.setStartFavorites(it) })
-        }
-        Row(Modifier.fillMaxWidth().clickable { vm.setFullPlayer(!fullPlayer) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Tam ekran oynatıcı")
-                Text(
-                    "Bir radyo seçince büyük kapaklı tam ekran oynatıcı açılır; listelerde altta küçük bir çubuk kalır. Kapalıyken ekran ikiye bölünür: solda liste, sağda kapak.",
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
-                )
-            }
-            Switch(fullPlayer, { vm.setFullPlayer(it) })
-        }
-        Row(Modifier.fillMaxWidth().clickable { vm.setCovers(!covers) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Albüm kapakları")
-                Text(
-                    "Radyo şarkı adını gönderirse kapağı iTunes'tan bulunur. Yalnızca \"Sanatçı - Şarkı\" metni gönderilir.",
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
-                )
-            }
-            Switch(covers, { vm.setCovers(it) })
-        }
+    Card {
+        NavRow("Radyo ekle", "Dizinde olmayan bir radyoyu yayın adresiyle ekleyin.") { addStation = true }
+        NavRow("Çalma listesi al", "M3U ya da PLS dosyasındaki radyolar favorilere eklenir.") { importM3u.launch(arrayOf("*/*")) }
+        NavRow("Çalma listesi ver", "Favoriler M3U dosyası olarak kaydedilir.") { exportM3u.launch("dayi-radyo-favoriler.m3u") }
+    }
+    Card {
+        NavRow("Yedekle", "Favoriler, gizlenenler ve geçmiş bir dosyaya kaydedilir.") { export.launch("dayi-radyo-yedek.txt") }
+        NavRow("Yedeği geri yükle", "Bu ya da başka bir cihazda alınan yedeği açın.") { import.launch(arrayOf("*/*")) }
+    }
+}
 
-        Text("Görünüm", style = MaterialTheme.typography.titleMedium, color = Red)
-        Row(Modifier.fillMaxWidth().clickable { vm.setTheme((theme + 1) % 2) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Tema")
-                Text(listOf("Koyu mavi", "Siyah (AMOLED)")[theme], style = MaterialTheme.typography.bodySmall, color = Red)
+/** The four themes as small pictures of themselves; the picked one has a ring. */
+@Composable
+internal fun ThemeSwatches(theme: Int, modifier: Modifier = Modifier, onPick: (Int) -> Unit) = Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    listOf(0 to "Koyu", 2 to "Açık", 1 to "Siyah", 3 to "Sistem").forEach { (value, name) ->
+        val on = theme == value
+        val left = when (value) { 1 -> BlackTones; 2 -> LightTones; else -> DarkTones }
+        val right = if (value == 3) LightTones else left
+        Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).selectable(on, role = Role.RadioButton) { onPick(value) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(
+                Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(14.dp))
+                    .border(if (on) 3.dp else 1.dp, if (on) Red else Quiet.copy(alpha = 0.4f), RoundedCornerShape(14.dp)),
+            ) {
+                listOf(left, right).forEach { t ->
+                    Box(Modifier.weight(1f).height(58.dp).background(t.bg), contentAlignment = Alignment.Center) { Box(Modifier.size(16.dp, 8.dp).clip(RoundedCornerShape(4.dp)).background(t.accent)) }
+                }
             }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
+            Text(name, Modifier.padding(top = 6.dp), fontSize = 13.sp, maxLines = 1, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, color = if (on) MaterialTheme.colorScheme.onSurface else Quiet)
         }
-        SwitchRow("Şarkı sözleri", "Çalan şarkının sözleri oynatıcıda ayrı bir sayfada gösterilir. Yalnızca \"Sanatçı - Şarkı\" metni LRCLIB'e gönderilir.", lyricsOn) { vm.setLyrics(it) }
-        Row(Modifier.fillMaxWidth().clickable { vm.setCountriesByCount(!byCount) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Ülke sırası")
-                Text(if (byCount) "İstasyon sayısına göre (Türkiye hep başta)" else "A-Z (Türkiye hep başta)", style = MaterialTheme.typography.bodySmall, color = Red)
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
-        }
-        SwitchRow("Kompakt liste", "İstasyon satırları daha sıkı durur, ekrana daha çok radyo sığar.", compact) { vm.setCompact(it) }
-        SwitchRow("Eksik logoları internetten ara", "Logosu olmayan radyolar için dizinde, web sitesinde ve Vikipedi'de logo aranır; bulunamazsa baş harfli simge görünür. Yalnızca radyonun adı ve sitesi kullanılır.", logoSearch) { vm.setLogoSearch(it) }
-        if (logoSearch) Row(Modifier.fillMaxWidth().clickable { vm.setLogoLevel((logoLevel + 1) % 3) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Logo arama düzeyi")
-                Text(
-                    listOf("Sıkı: yalnızca kesin eşleşmeler", "Dengeli: aynı akış adresi ve sitedeki daha çok simge", "Agresif: adı gevşek eşleştirir, siteyi akış adresinden tahmin eder")[logoLevel],
-                    style = MaterialTheme.typography.bodySmall, color = Red,
-                )
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
-        }
-        if (logoSearch) Row(Modifier.fillMaxWidth().clickable { tr.radyo.player.data.LogoFinder.reset(ctx); android.widget.Toast.makeText(ctx, "Logolar yeniden aranacak", android.widget.Toast.LENGTH_SHORT).show() }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Logoları yeniden ara")
-                Text("Bulunan ve bulunamayan tüm sonuçlar silinir, kendi seçtiğiniz logolar kalır.", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
-            }
-        }
-        SwitchRow("Yuvarlak logolar", "İstasyon logoları daire olarak gösterilir.", round) { vm.setRoundLogos(it) }
-        Text("Ses ve alarm", style = MaterialTheme.typography.titleMedium, color = Red)
-        Row(Modifier.fillMaxWidth().clickable { alarmDialog = true }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Çalar saat radyo")
-                Text(
-                    if (alarm.enabled && alarm.station != null) "%02d:%02d · %s · %s".format(alarm.hour, alarm.minute, alarm.station!!.name, daysText(alarm.days)) else "Kapalı",
-                    style = MaterialTheme.typography.bodySmall, color = Red,
-                )
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
-        }
-        Row(Modifier.fillMaxWidth().clickable { eqOpen = true }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Ekolayzır")
-                Text("Ses bantlarını ayarlayın (bir radyo çalarken).", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
-        }
-        Text("Başlangıç ve bağlantı", style = MaterialTheme.typography.titleMedium, color = Red)
-        SwitchRow("Mobil veri uyarısı", "Mobil veride çalmadan önce sorar.", warn) { vm.setWarnMobile(it) }
-        SwitchRow("Kulaklık takılınca devam et", "Kablolu veya Bluetooth kulaklık bağlanınca duraklatılmış radyo yeniden çalar.", headset) { vm.setHeadsetResume(it) }
-        val power = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
-        val unrestricted = power.isIgnoringBatteryOptimizations(ctx.packageName)
-        Row(
-            Modifier.fillMaxWidth().clickable {
-                runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    .onFailure { android.widget.Toast.makeText(ctx, "Ayar açılamadı", android.widget.Toast.LENGTH_SHORT).show() }
-            },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Pil tasarrufu")
-                Text(
-                    if (unrestricted) "Uygulama kısıtlanmıyor: arka planda kesintisiz çalar." else "Bazı telefonlar arka planda çalan radyoyu keser. Listeden Dayı Radyo'yu \"Optimize etme\" yapın.",
-                    style = MaterialTheme.typography.bodySmall, color = if (unrestricted) Color(0xFFAAAAAA) else Red,
-                )
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
-        }
-        Row(Modifier.fillMaxWidth().clickable { vm.setStartPlay((startPlay + 1) % 3) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Açılışta çal")
-                Text(listOf("Hiçbir şey", "Son dinlenen radyo", "İlk favori")[startPlay], style = MaterialTheme.typography.bodySmall, color = Red)
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
-        }
-        Text("Radyolarım", style = MaterialTheme.typography.titleMedium, color = Red)
-        Text("Dizinde olmayan bir radyoyu yayın adresiyle ekleyebilir, M3U/PLS çalma listelerini içe ve dışa aktarabilirsiniz.", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button({ addStation = true }) { Text("Radyo ekle") }
-            Button({ importM3u.launch(arrayOf("*/*")) }) { Text("Liste al") }
-            Button({ exportM3u.launch("dayi-radyo-favoriler.m3u") }) { Text("Liste ver") }
-        }
-        Text("Yedek", style = MaterialTheme.typography.titleMedium, color = Red)
-        Text("Favoriler, gizlenenler ve geçmiş bir dosyaya kaydedilir; başka bir cihaza geri yüklenebilir.", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button({ export.launch("dayi-radyo-yedek.txt") }) { Text("Dışa aktar") }
-            Button({ import.launch(arrayOf("*/*")) }) { Text("İçe aktar") }
-        }
-        Text("Güncelleme", style = MaterialTheme.typography.titleMedium, color = Red)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(updateText(state, vm.updater.current), Modifier.weight(1f))
-            if (updateBusy(state)) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-        }
-        Button({ if (state is UpdateState.Ready || state is UpdateState.Available) vm.installUpdate() else vm.checkForUpdate() }, enabled = !updateBusy(state)) {
-            Text(updateAction(state))
-        }
-        Row(Modifier.fillMaxWidth().clickable { vm.updater.setAuto(!auto) }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Otomatik güncelleme")
-                Text(
-                    "Açılışta yeni sürüm aranır ve mobil veride değilken indirilir. Android, yüklemeyi her zaman sizin onayınızla yapar.",
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA),
-                )
-            }
-            Switch(auto, { vm.updater.setAuto(it) })
-        }
-        if (alarmDialog) AlarmDialog(favs, alarm, { alarm = it; tr.radyo.player.data.Alarm.set(ctx, it); alarmDialog = false }) { alarmDialog = false }
-        HorizontalDivider()
-        NavRow("Gizlenenler", "Elle gizlediğiniz ve kopya diye gizlenen radyolar", openHidden)
-        NavRow("Hakkında", "Sürüm, teşekkürler, bağlantılar, tanılama", openAbout)
     }
 }
 
 @Composable
-private fun NavRow(title: String, sub: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
-        }
-        Text("›", style = MaterialTheme.typography.titleLarge, color = Color(0xFFAAAAAA))
-    }
-}
+private fun Card(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(vertical = 6.dp), content = content)
 
 @Composable
-private fun SwitchRow(title: String, sub: String, value: Boolean, set: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { set(!value) }, verticalAlignment = Alignment.CenterVertically) {
+private fun Label(text: String) = Text(text, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+
+@Composable
+private fun NavRow(title: String, sub: String, subColor: androidx.compose.ui.graphics.Color = Quiet, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(sub, fontSize = 13.sp, lineHeight = 17.sp, color = subColor)
         }
-        Switch(value, set)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Quiet)
     }
-}
+
+@Composable
+private fun SwitchRow(title: String, sub: String, value: Boolean, set: (Boolean) -> Unit) =
+    Row(
+        Modifier.fillMaxWidth().toggleable(value, role = Role.Switch, onValueChange = set).heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(sub, fontSize = 13.sp, lineHeight = 17.sp, color = Quiet)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(value, null)
+    }
 
 /** Picks the time and the radio (from the favourites) of the alarm. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -292,19 +310,19 @@ internal fun AlarmDialog(
                 if (favs.isEmpty()) Text("Önce favorilere bir radyo ekleyin; alarm favorilerinizden birini çalar.")
                 else {
                     androidx.compose.material3.TimePicker(time)
-                    Text("Günler", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                    Text("Günler", style = MaterialTheme.typography.bodySmall, color = Quiet)
                     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         itemsIndexed(DAY_NAMES) { i, d ->
                             androidx.compose.material3.FilterChip(days and (1 shl i) != 0, { days = days xor (1 shl i) }, label = { Text(d) })
                         }
                     }
-                    Text("Kendiliğinden kapanma", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                    Text("Kendiliğinden kapanma", style = MaterialTheme.typography.bodySmall, color = Quiet)
                     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(listOf(0, 15, 30, 60, 90)) { m ->
                             androidx.compose.material3.FilterChip(stopAfter == m, { stopAfter = m }, label = { Text(if (m == 0) "Hiç" else "$m dk") })
                         }
                     }
-                    Text("Çalacak radyo", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                    Text("Çalacak radyo", style = MaterialTheme.typography.bodySmall, color = Quiet)
                     favs.forEach { f ->
                         Row(Modifier.fillMaxWidth().clickable { chosen = f.uuid }, verticalAlignment = Alignment.CenterVertically) {
                             androidx.compose.material3.RadioButton(chosen == f.uuid, { chosen = f.uuid })

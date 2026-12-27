@@ -61,7 +61,7 @@ internal fun StreamDiagnostics(fontSize: androidx.compose.ui.unit.TextUnit = and
     val title by StreamDiag.title.collectAsStateWithLifecycle()
     Text(
         "Yayın başlığı: $header\nRadyodan gelen şarkı: $icy\nÇalardaki başlık: $title",
-        fontSize = fontSize, color = Color(0xFFAAAAAA),
+        fontSize = fontSize, color = Quiet,
     )
 }
 
@@ -93,11 +93,11 @@ internal fun UpdateBanner(vm: MainViewModel) {
     val state by vm.updater.state.collectAsStateWithLifecycle()
     val show = state is UpdateState.Available || state is UpdateState.Ready || state is UpdateState.Downloading
     if (!show) return
-    Surface(color = Red, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = Red, contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(updateText(state, vm.updater.current), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            if (state is UpdateState.Downloading) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
-            else TextButton({ vm.installUpdate() }) { Text(updateAction(state), color = Color.White) }
+            if (state is UpdateState.Downloading) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+            else TextButton({ vm.installUpdate() }) { Text(updateAction(state), color = MaterialTheme.colorScheme.onPrimary) }
         }
     }
 }
@@ -106,13 +106,13 @@ internal fun UpdateBanner(vm: MainViewModel) {
 internal fun AboutHeader(version: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Image(
-            painterResource(R.mipmap.ic_launcher_foreground), null,
-            Modifier.size(96.dp).clip(RoundedCornerShape(20.dp)),
+            painterResource(R.drawable.logo_round), null,
+            Modifier.size(96.dp).clip(androidx.compose.foundation.shape.CircleShape),
         )
         Spacer(Modifier.width(16.dp))
         Column {
             Text("Dayı Radyo", style = MaterialTheme.typography.headlineSmall)
-            Text("Sürüm $version", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFB0BEC5))
+            Text("Sürüm $version", style = MaterialTheme.typography.bodyMedium, color = Quiet)
         }
     }
 }
@@ -123,7 +123,7 @@ fun AboutScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         AboutHeader(vm.updater.current)
         Text(ABOUT_SUMMARY)
-        Text(ABOUT_SUMMARY_EN, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+        Text(ABOUT_SUMMARY_EN, style = MaterialTheme.typography.bodySmall, color = Quiet)
         Text("Teşekkürler", style = MaterialTheme.typography.titleMedium, color = Red)
         Text(THANKS)
         LinkRow("Telegram kanalı", "t.me/firetvturk") { openWithChooser(ctx, TELEGRAM_URL) }
@@ -138,7 +138,7 @@ fun AboutScreen(vm: MainViewModel) {
 @Composable
 private fun LinkRow(label: String, link: String, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+        Text(label, style = MaterialTheme.typography.bodySmall, color = Quiet)
         Text(link, color = Red)
     }
 }
