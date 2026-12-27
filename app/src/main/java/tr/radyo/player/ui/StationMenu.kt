@@ -58,7 +58,7 @@ internal fun orderLabel(o: StationOrder) = when (o) {
     StationOrder.Votes -> "Oy"
 }
 
-private fun toast(c: Context, text: String) = Toast.makeText(c, text, Toast.LENGTH_SHORT).show()
+internal fun toast(c: Context, text: String) = Toast.makeText(c, text, Toast.LENGTH_SHORT).show()
 
 private fun copy(c: Context, text: String) {
     (c.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.setPrimaryClip(ClipData.newPlainText("Dayı Radyo", text))
@@ -75,6 +75,7 @@ internal fun StationMenu(vm: MainViewModel, s: RadioStation, canHide: Boolean, e
     val ctx = LocalContext.current
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val isFav = favs.any { it.uuid == s.uuid }
+    if (isTvDevice(ctx)) { TvStationMenu(vm, s, isFav, canHide, expanded, onDismiss); return }
     var details by remember { mutableStateOf(false) }
     var alarm by remember { mutableStateOf(false) }
     var logoDialog by remember { mutableStateOf(false) }
