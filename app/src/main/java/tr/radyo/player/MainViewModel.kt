@@ -22,9 +22,9 @@ import kotlinx.coroutines.launch
 import tr.radyo.core.Countries
 import tr.radyo.core.Dedupe
 import tr.radyo.core.NameCount
-import tr.radyo.core.RadioBrowser
 import tr.radyo.core.RadioStation
 import tr.radyo.core.StationOrder
+import tr.radyo.core.StationPager
 import tr.radyo.player.data.Favorites
 import tr.radyo.player.data.HiddenStations
 import tr.radyo.player.data.RadioApi
@@ -142,7 +142,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun loadTrending() {
         if (trending.value.isNotEmpty() || trendingJob?.isActive == true) return
         trendingJob = viewModelScope.launch {
-            api.search(Countries.DEFAULT, "", "", 0, StationOrder.Trending.param, "").onSuccess { page ->
+            api.search(Countries.DEFAULT, "", "", StationOrder.Trending).onSuccess { page ->
                 trending.value = Dedupe.split(page, hidden.manual.value.map { it.uuid }.toSet(), hidden.forced.value, true).visible.take(12)
             }
         }
@@ -159,34 +159,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun clearFilters() = browse()
     fun setQuery(q: String) { query.value = q; reload(debounce = true) }
 
+    /** The list on the page, as far as it has been read. */
+    private var pager: StationPager? = null
+
     private fun reload(debounce: Boolean = false) {
         loadJob?.cancel()
         _list.value = ListState(loading = true)
         loadJob = viewModelScope.launch {
             if (debounce) delay(400)
-            fetch(0)
+            // A search looks through every genre of the country: a chosen genre only narrows the list when nothing is typed.
+            val list = api.open(country.value, query.value, if (query.value.isBlank()) tag.value else "", order.value, language.value)
+            pager = list
+            fetch(list, emptyList())
         }
     }
 
     fun loadMore() {
         val s = _list.value
         if (s.loading || s.endReached || s.error || s.stations.isEmpty()) return
+        val list = pager ?: return
         _list.value = s.copy(loading = true)
-        loadJob = viewModelScope.launch { fetch(s.stations.size) }
+        loadJob = viewModelScope.launch { fetch(list, s.stations) }
     }
 
     fun retry() = reload()
 
-    private suspend fun fetch(offset: Int) {
-        // A search looks through every genre of the country: a chosen genre only narrows the list when nothing is typed.
-        api.search(country.value, query.value, if (query.value.isBlank()) tag.value else "", offset, order.value.param, language.value)
-            .onSuccess { page ->
-                val old = if (offset == 0) emptyList() else _list.value.stations
-                _list.value = ListState(
-                    stations = (old + page).distinctBy { it.uuid },
-                    endReached = page.size < RadioBrowser.PAGE,
-                )
-            }
+    private suspend fun fetch(list: StationPager, old: List<RadioStation>) {
+        api.next(list)
+            .onSuccess { page -> _list.value = ListState(stations = old + page, endReached = list.ended) }
             .onFailure { _list.value = _list.value.copy(loading = false, error = _list.value.stations.isEmpty()) }
     }
 

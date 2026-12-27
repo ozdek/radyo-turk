@@ -13,7 +13,7 @@ import tr.radyo.core.NameCount
 import tr.radyo.core.RadioBrowser
 import tr.radyo.core.RadioStation
 import tr.radyo.core.StationOrder
-import tr.radyo.core.Tags
+import tr.radyo.core.StationPager
 import java.util.concurrent.TimeUnit
 
 /** Asks radio-browser.info for stations. Only the search words and country go out; nothing about the listener. */
@@ -49,23 +49,17 @@ class RadioApi(
         throw last ?: IllegalStateException("no server")
     }
 
-    /**
-     * One page, the most listened first; tries the next server when one fails. A genre is asked for under every name it goes by
-     * ("klasik" and "classical"); the answers are merged, so such a genre has only the first page.
-     */
+    /** The first page of a list, the most listened first. [open] gives the pages after it too. */
     suspend fun search(
-        country: String, text: String, tag: String, offset: Int,
-        order: String = StationOrder.Popular.param, language: String = "",
-    ): Result<List<RadioStation>> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val tags = Tags.asked(tag)
-                if (tags.size <= 1) RadioBrowser.parse(get(RadioBrowser.searchPath(country, text, tags.firstOrNull().orEmpty(), offset, order = order, language = language)))
-                else if (offset > 0) emptyList()
-                else tags.flatMap { runCatching { RadioBrowser.parse(get(RadioBrowser.searchPath(country, text, it, 0, order = order, language = language))) }.getOrDefault(emptyList()) }
-                    .distinctBy { it.uuid }.let { l -> if (order == StationOrder.Popular.param) l.sortedByDescending { it.clicks } else l }.take(RadioBrowser.PAGE)
-            }
-        }
+        country: String, text: String, tag: String,
+        order: StationOrder = StationOrder.Popular, language: String = "",
+    ): Result<List<RadioStation>> = next(open(country, text, tag, order, language))
+
+    /** A list to go through page by page with [next]; tries the next server when one fails. */
+    fun open(country: String, text: String, tag: String, order: StationOrder, language: String) =
+        StationPager(country, text, tag, order, language, ::get)
+
+    suspend fun next(pager: StationPager): Result<List<RadioStation>> = withContext(Dispatchers.IO) { runCatching { pager.next() } }
 
     /** One station by its id, or null when it isn't found. */
     suspend fun byUuid(uuid: String): RadioStation? = withContext(Dispatchers.IO) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1 — 2026-12-27
+
+- **Keşfet'te alfabetik sıralama:** Filtre > Sıralama > A-Z. TV'de "Sıra" düğmesiyle seçilir.
+- Haber, Türkü, Klasik, Dini ve Spor türleri artık 50 radyoda durmuyor; liste kaydırdıkça devam ediyor.
+
 ## 2.1.0 — 2026-12-27
 
 - **Yepyeni arayüz** (telefon, tablet, Android TV / Fire TV). Sekmeler artık Ana sayfa, Keşfet, Favoriler ve Ayarlar.
