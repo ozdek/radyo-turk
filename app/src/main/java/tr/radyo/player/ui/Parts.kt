@@ -154,12 +154,16 @@ internal fun Modifier.sunRays(): Modifier = background(Brand).drawBehind {
 internal val OnBrand = Color(0xFF1A0E06)
 internal val BrandButton = Color(0xFF14212B)
 
-/** The genres shown as coloured tiles: what the directory calls them, how they are written, their colour (white text is readable on each). */
+/** The genres the home page can show as coloured tiles (the settings pick which): what the directory calls them, how they are written, their colour (white text is readable on each). */
 internal val GENRES = listOf(
     Triple("türkü", "Türkü", Color(0xFF5B6B1B)), Triple("haber", "Haber", Color(0xFF1F5FA8)), Triple("arabesk", "Arabesk", Color(0xFF8A1C3C)),
     Triple("slow", "Slow", Color(0xFF20655F)), Triple("pop", "Pop", Color(0xFF7A2E6B)), Triple("rock", "Rock", Color(0xFF4A4F57)),
     Triple("spor", "Spor", Color(0xFF2B6E3A)), Triple("dini", "Dini", Color(0xFF3F4C94)),
+    Triple("klasik", "Klasik", Color(0xFF6B4A2B)), Triple("jazz", "Jazz", Color(0xFF5A3F8F)),
 )
+
+/** "Türkü, Haber": the genres picked for the home page, in words. */
+internal fun genreNames(chosen: Set<String>): String = GENRES.filter { it.first in chosen }.joinToString { it.second }.ifEmpty { "Hiçbiri" }
 
 /** "türkü" → "Türkü", with Turkish letters. */
 internal fun titled(tag: String): String = tag.replaceFirstChar { it.titlecase(java.util.Locale.forLanguageTag("tr")) }

@@ -36,7 +36,7 @@ güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https:
 
 ## Özellikler
 **2.1 ile gelenler**
-- **Yeni arayüz:** kaldığınız radyo, favoriler, Türkiye'de trend olanlar ve türlerle **Ana sayfa**; arama, filtre ve ülkelerle **Keşfet**.
+- **Yeni arayüz:** kaldığınız radyo, favoriler, Türkiye'de trend olanlar ve türlerle **Ana sayfa** (hangi türlerin görüneceği Ayarlar'dan seçilir); arama, filtre ve ülkelerle **Keşfet**.
 - **Temalar:** Koyu, Açık, Siyah (AMOLED), Sistem. Oynatıcı rengini çalan şarkının kapağından alır (kapatılabilir).
 
 **2.0 ile gelenler**

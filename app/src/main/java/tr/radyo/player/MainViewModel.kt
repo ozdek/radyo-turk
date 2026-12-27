@@ -379,6 +379,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setCoverColors(on: Boolean) { coverColors.value = on; Settings.setCoverColors(getApplication(), on) }
     val roundLogos = MutableStateFlow(Settings.roundLogos(app))
     fun setRoundLogos(on: Boolean) { roundLogos.value = on; Settings.setRoundLogos(getApplication(), on) }
+    val homeGenres = MutableStateFlow(Settings.homeGenres(app))
+    /** Puts a genre on the home page, or takes it off. */
+    fun toggleHomeGenre(tag: String) {
+        homeGenres.value = homeGenres.value.let { if (tag in it) it - tag else it + tag }
+        Settings.setHomeGenres(getApplication(), homeGenres.value)
+    }
     val compact = MutableStateFlow(Settings.compact(app))
     fun setCompact(on: Boolean) { compact.value = on; Settings.setCompact(getApplication(), on) }
     val grid = MutableStateFlow(Settings.grid(app))

@@ -7,6 +7,7 @@ object WhatsNew {
     private val NEWS = mapOf(
         "2.1.1" to listOf(
             "Keşfet'te radyoları A-Z sıralayabilirsin: Filtre > Sıralama.",
+            "Ana sayfada hangi türlerin duracağını Ayarlar'dan seç.",
             "Haber, Türkü, Klasik, Dini ve Spor türlerinde artık 50 radyodan fazlası da geliyor.",
         ),
         "2.1.0" to listOf(

@@ -84,6 +84,12 @@ object Settings {
     fun logoLevel(ctx: Context): Int = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt("logoLevel", 2)
     fun setLogoLevel(ctx: Context, v: Int) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putInt("logoLevel", v).apply() }
 
+    /** The genres on the home page, by their tag. None picked: the page has no genres part. */
+    fun homeGenres(ctx: Context): Set<String> =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("homeGenres", null)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
+            ?: setOf("türkü", "haber", "arabesk", "slow", "pop", "rock", "spor", "dini")
+    fun setHomeGenres(ctx: Context, v: Set<String>) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString("homeGenres", v.joinToString(",")).apply() }
+
     /** The version whose news was last shown; null before there was such a thing. */
     fun seenVersion(ctx: Context): String? = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("seenVersion", null)
     fun setSeenVersion(ctx: Context, v: String) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString("seenVersion", v).apply() }

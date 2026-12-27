@@ -294,6 +294,8 @@ private fun TvHome(vm: MainViewModel, first: FocusRequester, onDiscover: () -> U
     val carry = rememberCarry(vm)
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val trending by vm.trending.collectAsStateWithLifecycle()
+    val chosen by vm.homeGenres.collectAsStateWithLifecycle()
+    val genres = GENRES.filter { it.first in chosen }
     LaunchedEffect(Unit) { vm.loadTrending() }
     var seen by remember { mutableStateOf<RadioStation?>(null) }
     val scroll = rememberScrollState()
@@ -313,9 +315,11 @@ private fun TvHome(vm: MainViewModel, first: FocusRequester, onDiscover: () -> U
                 items(trending, key = { it.uuid }) { s -> TvCard(vm, s, trending, Modifier.width(248.dp), wide = true) { seen = it } }
             }
         }
-        TvHead("Türler", Modifier.padding(start = 36.dp))
-        LazyRow(contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            items(GENRES) { (tag, name, color) -> TvGenre(name, color) { vm.browse(tag); onDiscover() } }
+        if (genres.isNotEmpty()) {
+            TvHead("Türler", Modifier.padding(start = 36.dp))
+            LazyRow(contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                items(genres) { (tag, name, color) -> TvGenre(name, color) { vm.browse(tag); onDiscover() } }
+            }
         }
     }
 }
@@ -519,11 +523,15 @@ private fun TvSettings(vm: MainViewModel, modifier: Modifier, first: FocusReques
     val round by vm.roundLogos.collectAsStateWithLifecycle()
     val logos by vm.logoSearch.collectAsStateWithLifecycle()
     val theme by vm.theme.collectAsStateWithLifecycle()
+    val genres by vm.homeGenres.collectAsStateWithLifecycle()
+    var pickGenres by remember { mutableStateOf(false) }
+    if (pickGenres) TvHomeGenres(vm, genres) { pickGenres = false }
     Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TvTitle("Ayarlar")
         TvLine("Tema", listOf("Koyu", "Siyah", "Açık", "Sistem")[theme], first) { vm.setTheme((theme + 1) % 4) }
         TvLine("Kapak renkleri", onOff(colors)) { vm.setCoverColors(!colors) }
         TvLine("Oynatıcı", if (full) "Tam ekran" else "Bölünmüş ekran") { vm.setFullPlayer(!full) }
+        TvLine("Ana sayfa türleri", "${genres.size} tür açık") { pickGenres = true }
         TvLine("Açılışta favorilerden başla", onOff(startFav)) { vm.setStartFavorites(!startFav) }
         TvLine("Açılışta çal", listOf("Hiçbiri", "Son radyo", "İlk favori")[startPlay]) { vm.setStartPlay((startPlay + 1) % 3) }
         TvLine("Albüm kapakları", onOff(covers)) { vm.setCovers(!covers) }
@@ -539,6 +547,22 @@ private fun TvSettings(vm: MainViewModel, modifier: Modifier, first: FocusReques
         TvLine("Gizlenenler", "Elle gizlenenler ve kopyalar") { open(Sub.Hidden) }
         TvLine("Hakkında", "Sürüm " + vm.updater.current) { open(Sub.About) }
     }
+}
+
+/** Which genres the home page shows: OK switches one, Back or "Tamam" closes. */
+@Composable
+private fun TvHomeGenres(vm: MainViewModel, chosen: Set<String>, onClose: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    AlertDialog(
+        onDismissRequest = onClose, title = { Text("Ana sayfa türleri") }, confirmButton = {},
+        text = {
+            LazyColumn(Modifier.heightIn(max = 340.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                items(GENRES) { (tag, name) -> TvLine(name, onOff(tag in chosen), focus.takeIf { tag == GENRES.first().first }) { vm.toggleHomeGenre(tag) } }
+                item { TvButton(onClose, Modifier.fillMaxWidth()) { Text("Tamam", fontSize = 20.sp, fontWeight = FontWeight.Bold) } }
+            }
+        },
+    )
+    LaunchedEffect(Unit) { focus.grab() }
 }
 
 private fun onOff(on: Boolean) = if (on) "Açık" else "Kapalı"
