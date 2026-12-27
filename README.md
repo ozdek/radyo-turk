@@ -25,8 +25,8 @@ Android Auto.
 - **Android TV / Fire TV:** Downloader uygulamasında kod: **9447608**
 - **Telegram:** <https://t.me/firetvturk>
 
-Uygulamanın içinde **Ayarlar** sayfasından güncellemeler denetlenebilir; otomatik güncelleme açıktır (yeni sürümü indirir, yüklemeyi
-sizin onayınızla yapar). Toplam indirme sayısı, yayınlardaki tüm dosyaların (APK, sağlama dosyaları, uygulama içi güncellemeler) toplamıdır;
+Otomatik güncelleme açıktır: uygulama yeni sürümü arka planda indirir (mobil veride indirmez), açılışta neler değiştiğini gösterip sorar ve
+sizin onayınızla yükler. **Ayarlar** sayfasından elle denetlenebilir ya da kapatılabilir. Toplam indirme sayısı, yayınlardaki tüm dosyaların (APK, sağlama dosyaları, uygulama içi güncellemeler) toplamıdır;
 gerçek kişi sayısından fazla görünür.
 
 ## Beta
@@ -35,12 +35,17 @@ güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https:
 (`dayi-radyo-beta.apk`).
 
 ## Özellikler
+**2.1 ile gelenler**
+- **Yeni arayüz:** kaldığınız radyo, favoriler, Türkiye'de trend olanlar ve türlerle **Ana sayfa**; arama, filtre ve ülkelerle **Keşfet**.
+- **Temalar:** Koyu, Açık, Siyah (AMOLED), Sistem. Oynatıcı rengini çalan şarkının kapağından alır (kapatılabilir).
+
 **2.0 ile gelenler**
-- **Ülkeler** sekmesi (bayrak ve istasyon sayısıyla), **Geçmiş** (radyolar ve şarkılar), liste/ızgara görünümü, AMOLED tema, kompakt liste.
-- **Alt-sayfa oynatıcı:** kapak, istasyon bilgisi, dinlenen şarkılar ve **şarkı sözleri** (LRCLIB); ⋮ menüsüyle ayrıntı, paylaş, oy ver, alarm, logo değiştir.
+- **Ülkeler** listesi (bayrak ve istasyon sayısıyla), **Geçmiş** (radyolar ve şarkılar), liste/ızgara görünümü, kompakt liste.
+- **Oynatıcı sayfaları:** kapak, istasyon bilgisi, dinlenen şarkılar ve **şarkı sözleri** (LRCLIB); ⋮ menüsüyle ayrıntı, paylaş, oy ver, alarm, logo değiştir.
 - **Eksik logolar** otomatik aranır (dizin, radyonun sitesi, Vikipedi); bulunmazsa baş harfli simge. Radyoya özel logo seçilebilir.
 - **Uygulama içi ekolayzır**, **çalar saat radyo** (gün seçimi), **kendi radyonu ekle**, **M3U/PLS** ve yedek aktarma, mobil veri uyarısı, kulaklık takılınca devam.
 - Sıralama (Popüler, Trend, Yeni, Oy), tür ve dil seçici.
+
 **Dinleme**
 - En çok dinlenenden başlayan liste (bozuk bağlantılar elenmiş), her ülkeden radyo (varsayılan Türkiye, "Tüm dünya" dahil), tür düğmeleri ve isim araması.
   Arama, ülkedeki tüm türlerde arar. Tür düğmeleri aynı türün Türkçe ve İngilizce adlarını birlikte sorar ("klasik" + "classical").
@@ -55,18 +60,19 @@ güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https:
   Ayarlar'dan kapatılabilir. Yalnızca şarkı metni gönderilir.
 
 **Görünüm**
-- **Bölünmüş ekran** (varsayılan): solda liste, sağda büyük kapak ve düğmeler (dik telefonda altta). İsteğe bağlı **tam ekran müzik çalar** sayfası
-  (Ayarlar → "Tam ekran oynatıcı"): büyük kapak, kayan şarkı adı, favori, uyku, ekolayzır, durdur, önceki/sonraki radyo; Kapak, Bilgi, Şarkılar ve Sözler sayfaları.
+- **Tam ekran oynatıcı** (varsayılan): büyük kapak, kayan şarkı adı, favori, uyku, ekolayzır, durdur, önceki/sonraki radyo; Kapak, Bilgi, Şarkılar ve Sözler sayfaları.
+  Listelerde altta küçük oynatıcı durur; tablette oynatıcı listenin yanındadır.
+- İsteğe bağlı **bölünmüş ekran** (Ayarlar → "Bölünmüş ekran"): oynatıcı listenin yanında, dik telefonda altında durur.
 - Android TV / Fire TV için kumandayla gezilen ayrı arayüz.
 
 **Favoriler ve liste**
-- Favoriler cihazda saklanır; **Sırala** ile yukarı/aşağı alınır, çıkarılır. İsteğe bağlı olarak uygulama favorilerle açılır.
+- Favoriler cihazda saklanır; telefonda tutup sürükleyerek, TV'de **Sırala** ile sıralanır. İsteğe bağlı olarak uygulama favorilerle açılır.
 - **Önceki / sonraki radyo:** kumandanın ileri-geri tuşları, bildirim ve çalar düğmeleri seçtiğiniz listede (favorilerden başladıysanız favorilerde) gezdirir.
-- Aynı radyo iki kez listelenmişse otomatik tek gösterilir; istemediğiniz radyoları göz simgesiyle gizleyip **Gizlenenler** sayfasından geri getirebilirsiniz.
+- Aynı radyo iki kez listelenmişse otomatik tek gösterilir; istemediğiniz radyoları radyonun menüsündeki **Gizle** ile gizleyip **Gizlenenler** sayfasından geri getirebilirsiniz.
 
 ## Cihazlar
-- **Telefon ve tablet:** dokunmatik arayüz (alt sekmeler: İstasyonlar, Ülkeler, Favoriler, Geçmiş, Ayarlar; Gizlenenler ve Hakkında Ayarlar'ın altında).
-- **Android TV / Fire TV:** sol menü, büyük satırlar, turuncu odak çerçevesi; OK çalar, kalp favoriler, uyku düğmesi 15/30/60/90 dk arasında döner.
+- **Telefon ve tablet:** dokunmatik arayüz (sekmeler: Ana sayfa, Keşfet, Favoriler, Ayarlar; tablette solda. Geçmiş ana sayfadaki saat simgesinde, Gizlenenler ve Hakkında Ayarlar'ın altında).
+- **Android TV / Fire TV:** sol menü, büyük kartlar, açık renkli belirgin odak; OK çalar, OK'a basılı tutmak (ya da menü tuşu) favori, gizleme ve diğer seçenekleri açar.
   Tam ekran oynatıcıda sayfalar düğmelerle seçilir; Bilgi, Şarkılar ve Sözler sayfaları yukarı/aşağı tuşlarıyla kaydırılır.
   Cihaz türü otomatik seçilir; TV ana ekranında logo ve banner ile görünür. Sığmayan radyo adları kendiliğinden kayar.
 - **Android Auto:** araç ekranında medya uygulaması olarak görünür (Favoriler, en çok dinlenenler, türler, ülkeler; sesli komut).

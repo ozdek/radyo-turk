@@ -126,7 +126,7 @@ private fun StationDetails(vm: MainViewModel, saved: RadioStation, onClose: () -
                     line("Dinlenme", if (s.clicks > 0) s.clicks.toString() else ""),
                     line("Akış adresi", s.url),
                 ).forEach { (k, v) ->
-                    Text(k, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                    Text(k, style = MaterialTheme.typography.bodySmall, color = Quiet)
                     Text(v, Modifier.padding(bottom = 8.dp))
                 }
             }

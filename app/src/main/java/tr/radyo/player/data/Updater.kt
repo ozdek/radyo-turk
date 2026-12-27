@@ -7,9 +7,12 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -30,8 +33,8 @@ sealed interface UpdateState {
 
 /**
  * Updates from GitHub Releases. Android doesn't let an app outside Google Play install itself silently, so the
- * automatic part is: look for a newer version now and then, download it when not on mobile data, check it, and leave
- * it ready; installing is one tap on Android's own confirmation.
+ * automatic part is: look for a newer version when the app opens, download it when not on mobile data, check it, and ask;
+ * installing is one tap on Android's own confirmation.
  */
 class Updater(private val context: Context) {
     private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
@@ -48,7 +51,7 @@ class Updater(private val context: Context) {
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state
 
-    /** Look for updates by itself (on start, at most twice a day) and download them on Wi-Fi. */
+    /** Look for updates by itself (each time the app comes to the front, at most every 3 hours) and download them on Wi-Fi. */
     private val _auto = MutableStateFlow(prefs.getBoolean(AUTO, true))
     val auto: StateFlow<Boolean> = _auto
 
@@ -64,12 +67,10 @@ class Updater(private val context: Context) {
         return http.newCall(req).execute()
     }
 
-    /** Asks GitHub for the newest release. [auto]: the quiet start-up check, which only runs every 12 hours. */
-    suspend fun check(auto: Boolean = false): UpdateState = withContext(Dispatchers.IO) {
-        if (auto) {
-            if (!_auto.value || System.currentTimeMillis() - prefs.getLong(LAST, 0L) < 12 * 3_600_000L) return@withContext _state.value
-        }
+    /** Asks GitHub for the newest release (the button in the settings, and [look]). */
+    suspend fun check(): UpdateState = withContext(Dispatchers.IO) {
         if (_state.value is UpdateState.Downloading) return@withContext _state.value
+        val before = _state.value
         _state.value = UpdateState.Checking
         val next = try {
             get(if (beta) Updates.LIST_URL else Updates.LATEST_URL, api = true).use { resp ->
@@ -78,15 +79,56 @@ class Updater(private val context: Context) {
                 val release = if (beta) Updates.parseBeta(body) else Updates.parse(body)
                 prefs.edit().putLong(LAST, System.currentTimeMillis()).apply()
                 when {
-                    release == null || !Updates.isNewer(current, release.version) -> UpdateState.UpToDate
-                    else -> cached(release)?.let { UpdateState.Ready(release, it) } ?: UpdateState.Available(release)
+                    release == null || !Updates.isNewer(current, release.version) -> UpdateState.UpToDate.also { remember(null) }
+                    else -> { remember(release); found(release) }
                 }
             }
+        } catch (e: CancellationException) {
+            _state.value = before
+            throw e
         } catch (e: Exception) {
             UpdateState.Failed("GitHub'a ulaşılamadı. İnternet bağlantınızı kontrol edin.")
         }
         _state.value = next
         next
+    }
+
+    private fun found(r: Updates.Release) = cached(r)?.let { UpdateState.Ready(r, it) } ?: UpdateState.Available(r)
+
+    private val looking = Mutex()
+    /** The version whose download ahead failed: left to the button until the app starts again. */
+    private var failed: String? = null
+
+    /**
+     * Runs each time the app comes to the front: checks when a check is due, fetches the newer version's APK ahead (not on
+     * mobile data), and returns the version to ask the listener about now, if any.
+     */
+    suspend fun look(): Updates.Release? = looking.withLock {
+        if (!_auto.value) return null
+        val known = remembered()
+        if (Updates.dueForCheck(prefs.getLong(LAST, 0L), System.currentTimeMillis())) {
+            // No answer (offline): what was found earlier still counts, and the next start asks again.
+            if (check() is UpdateState.Failed && known != null) _state.value = found(known)
+        } else if (known != null && _state.value !is UpdateState.Downloading) _state.value = found(known)
+        val r = when (val s = _state.value) { is UpdateState.Available -> s.release; is UpdateState.Ready -> s.release; else -> return null }
+        if (_state.value is UpdateState.Available && failed != r.version && !onMobileData() && download(r) is UpdateState.Failed) {
+            failed = r.version
+            _state.value = UpdateState.Available(r)
+        }
+        r.takeIf { Updates.shouldAsk(current, it.version, prefs.getString(LATER, null), prefs.getLong(LATER_AT, 0L), System.currentTimeMillis()) }
+    }
+
+    /** "Sonra": not asked again about [r] for a day. */
+    fun later(r: Updates.Release) = prefs.edit().putString(LATER, r.version).putLong(LATER_AT, System.currentTimeMillis()).apply()
+
+    /** What was found is kept on disk, so that a restart between two checks still knows about it. */
+    private fun remember(r: Updates.Release?) = prefs.edit().run {
+        if (r == null) remove(FOUND) else putString(FOUND, listOf(r.version, r.apkUrl, r.apkSize.toString(), r.sha256Url.orEmpty(), r.notes).joinToString(SEP))
+    }.apply()
+
+    private fun remembered(): Updates.Release? {
+        val p = prefs.getString(FOUND, null)?.split(SEP, limit = 5)?.takeIf { it.size == 5 } ?: return null
+        return Updates.Release(p[0], p[1], p[2].toLongOrNull() ?: 0L, p[3].ifEmpty { null }, p[4]).takeIf { Updates.isNewer(current, it.version) }
     }
 
     /** True on mobile data, where the quiet download waits for the listener's say-so. */
@@ -179,5 +221,9 @@ class Updater(private val context: Context) {
     private companion object {
         const val AUTO = "auto"
         const val LAST = "last_check"
+        const val LATER = "later"
+        const val LATER_AT = "later_at"
+        const val FOUND = "found"
+        const val SEP = "\u001e"
     }
 }

@@ -108,6 +108,23 @@ object Updates {
         return current.contains('-') && !latest.contains('-')
     }
 
+    /** How often the app looks by itself when it comes to the front, and how long "Later" keeps the question away. */
+    const val CHECK_EVERY_MS = 3 * 3_600_000L
+    const val LATER_MS = 24 * 3_600_000L
+
+    /** A clock set back counts as "long ago", so a wrong date can't stop the checks for good. */
+    fun dueForCheck(lastCheckAt: Long, now: Long): Boolean = now - lastCheckAt !in 0 until CHECK_EVERY_MS
+
+    /** Ask about [latest] unless the listener said "Later" to exactly that version within the last day. */
+    fun shouldAsk(current: String, latest: String, laterVersion: String?, laterAt: Long, now: Long): Boolean =
+        isNewer(current, latest) && (latest != laterVersion || now - laterAt !in 0 until LATER_MS)
+
+    /** Release notes as plain lines for a dialog: Markdown marks, links' addresses and the checksum lines are left out. */
+    fun plainNotes(notes: String): String = notes.lines()
+        .map { it.trim().replace(Regex("^#+\\s*"), "").replace(Regex("^[-*]\\s+"), "• ").replace("**", "").replace("`", "").replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1") }
+        .filter { it.isNotBlank() && !it.contains("sha256", ignoreCase = true) && !Regex("[0-9a-f]{64}").containsMatchIn(it) }
+        .joinToString("\n")
+
     private fun beta(v: String): Int? = Regex("-beta\\.(\\d+)").find(v)?.groupValues?.get(1)?.toIntOrNull()
 
     /** The hash in a `sha256sum` file ("<64 hex>  name"), lowercase, or null. */

@@ -71,7 +71,7 @@ internal fun EqualizerDialog(onDismiss: () -> Unit) {
                 }
                 for (b in 0 until bands) {
                     val hz = eq.getCenterFreq(b.toShort()) / 1000
-                    Text(if (hz >= 1000) "${hz / 1000} kHz" else "$hz Hz", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                    Text(if (hz >= 1000) "${hz / 1000} kHz" else "$hz Hz", style = MaterialTheme.typography.bodySmall, color = Quiet)
                     Slider(
                         levels[b].toFloat(), { levels[b] = it.toInt(); eq.setBandLevel(b.toShort(), it.toInt().toShort()) },
                         Modifier.fillMaxWidth(), valueRange = min..max, onValueChangeFinished = { save() },

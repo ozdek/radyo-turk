@@ -10,8 +10,8 @@ object Settings {
     /** Album covers of the playing song, looked up by its title (default on). */
     fun covers(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(COVERS, true)
 
-    /** The full-screen player (and a small bar in the lists) instead of the split screen (default off). */
-    fun fullPlayer(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("fullPlayer", false)
+    /** The full-screen player (and a small bar in the lists) instead of the split screen (default on). */
+    fun fullPlayer(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("fullPlayer", true)
 
     fun setFullPlayer(ctx: Context, on: Boolean) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("fullPlayer", on).apply()
@@ -40,7 +40,11 @@ object Settings {
     fun headsetResume(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("headsetResume", false)
     fun setHeadsetResume(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("headsetResume", on).apply() }
 
-    /** 0 dark blue (default), 1 black for OLED screens. */
+    /** The player takes its colours from the cover (default on). */
+    fun coverColors(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("coverColors", true)
+    fun setCoverColors(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("coverColors", on).apply() }
+
+    /** 0 dark blue (default), 1 black for OLED screens, 2 light, 3 what the phone uses. */
     fun theme(ctx: Context): Int = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt("theme", 0)
     fun setTheme(ctx: Context, v: Int) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putInt("theme", v).apply() }
 
@@ -48,8 +52,8 @@ object Settings {
     fun roundLogos(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("roundLogos", false)
     fun setRoundLogos(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("roundLogos", on).apply() }
 
-    /** The station lists as a grid of logos instead of rows (default off). */
-    fun grid(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("grid", false)
+    /** The station lists as a grid of logos instead of rows (the default on a television). */
+    fun grid(ctx: Context): Boolean = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("grid", tr.radyo.player.ui.isTvDevice(ctx))
     fun setGrid(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("grid", on).apply() }
 
     /** Tighter station rows (default off). */
@@ -79,4 +83,8 @@ object Settings {
     /** How hard to look for missing logos: 0 strict, 1 balanced, 2 aggressive (default). */
     fun logoLevel(ctx: Context): Int = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt("logoLevel", 2)
     fun setLogoLevel(ctx: Context, v: Int) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putInt("logoLevel", v).apply() }
+
+    /** The version whose news was last shown; null before there was such a thing. */
+    fun seenVersion(ctx: Context): String? = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("seenVersion", null)
+    fun setSeenVersion(ctx: Context, v: String) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString("seenVersion", v).apply() }
 }

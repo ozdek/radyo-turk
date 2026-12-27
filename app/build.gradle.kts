@@ -15,8 +15,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // The beta build (a pre-release from the beta branch) counts up with the CI run number so betas update each other.
-        versionCode = (project.findProperty("betaRun") as String?)?.toIntOrNull()?.let { 100_000 + it } ?: 26
-        versionName = "2.0.4"
+        versionCode = (project.findProperty("betaRun") as String?)?.toIntOrNull()?.let { 100_000 + it } ?: 27
+        versionName = "2.1.0"
     }
 
     val keystoreProps = Properties().apply {

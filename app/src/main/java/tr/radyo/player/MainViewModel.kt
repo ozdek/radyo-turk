@@ -105,24 +105,58 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     val hidden = HiddenStations(app)
     val updater = Updater(app)
+
+    /** The newer version the listener is being asked about (a dialog over everything), or null. */
+    val updateAsk = MutableStateFlow<tr.radyo.core.Updates.Release?>(null)
+    private var lookJob: Job? = null
+    /** The app came to the front: is there a newer version? */
+    fun onForeground() {
+        if (lookJob?.isActive == true) return
+        lookJob = viewModelScope.launch { updater.look()?.let { updateAsk.value = it } }
+    }
+    fun updateLater() { updateAsk.value?.let { updater.later(it) }; updateAsk.value = null }
+
+    /** What this version brings, shown once after an update (not after a first install). */
+    val whatsNew = MutableStateFlow(
+        updater.current.takeIf { v ->
+            val seen = Settings.seenVersion(app)
+            if (seen != v) Settings.setSeenVersion(app, v)
+            seen != v && (seen != null || favorites.items.value.isNotEmpty() || history.stations.value.isNotEmpty())
+        }?.let { tr.radyo.player.data.WhatsNew.of(it) }?.takeIf { it.isNotEmpty() },
+    )
     val shown: StateFlow<Shown> = combine(list, hidden.manual, hidden.forced, hidden.auto) { l, manual, forced, auto ->
         Dedupe.split(l.stations, manual.map { it.uuid }.toSet(), forced, auto).let { Shown(it.visible, it.duplicates) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, Shown())
+
+    /** The home page's "trend in Turkey" row; asked again when the page opens and there is none yet. */
+    val trending = MutableStateFlow<List<RadioStation>>(emptyList())
+    private var trendingJob: Job? = null
 
     init {
         updater.cleanUp()
         reload()
         connect()
-        // Quietly look for a newer version (at most every 12 hours) and fetch it when not on mobile data.
-        viewModelScope.launch {
-            val s = updater.check(auto = true)
-            if (s is UpdateState.Available && !updater.onMobileData()) updater.download(s.release)
+        loadTrending()
+    }
+
+    fun loadTrending() {
+        if (trending.value.isNotEmpty() || trendingJob?.isActive == true) return
+        trendingJob = viewModelScope.launch {
+            api.search(Countries.DEFAULT, "", "", 0, StationOrder.Trending.param, "").onSuccess { page ->
+                trending.value = Dedupe.split(page, hidden.manual.value.map { it.uuid }.toSet(), hidden.forced.value, true).visible.take(12)
+            }
         }
     }
 
     fun setCountry(code: String) { country.value = code; reload() }
     // Choosing a genre ends a search (a search ignores genres).
     fun setTag(t: String) { tag.value = if (tag.value == t && query.value.isBlank()) "" else t; query.value = ""; reload() }
+    /** Opens the directory on one genre of Turkey, or on one order of it (from the home page). */
+    fun browse(genre: String = "", by: StationOrder = StationOrder.Popular) {
+        country.value = Countries.DEFAULT; query.value = ""; language.value = ""; tag.value = genre; order.value = by
+        reload()
+    }
+    fun clearFilters() = browse()
     fun setQuery(q: String) { query.value = q; reload(debounce = true) }
 
     private fun reload(debounce: Boolean = false) {
@@ -177,6 +211,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 else -> return@launch
             }
             if (ready is UpdateState.Ready) updater.install(ready.file)
+        }
+    }
+
+    /** "Yükle" in the update window: downloads [release] if it isn't here yet, opens Android's installer and tells how that went. */
+    fun installRelease(release: tr.radyo.core.Updates.Release, onResult: (Updater.InstallResult) -> Unit) {
+        viewModelScope.launch {
+            val state = updater.state.value
+            val ready = if (state is UpdateState.Ready) state else if (state is UpdateState.Downloading) return@launch else updater.download(release)
+            if (ready is UpdateState.Ready) onResult(updater.install(ready.file))
         }
     }
 
@@ -332,6 +375,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setLogoSearch(on: Boolean) { logoSearch.value = on; Settings.setLogoSearch(getApplication(), on) }
     val theme = MutableStateFlow(Settings.theme(app))
     fun setTheme(v: Int) { theme.value = v; Settings.setTheme(getApplication(), v) }
+    val coverColors = MutableStateFlow(Settings.coverColors(app))
+    fun setCoverColors(on: Boolean) { coverColors.value = on; Settings.setCoverColors(getApplication(), on) }
     val roundLogos = MutableStateFlow(Settings.roundLogos(app))
     fun setRoundLogos(on: Boolean) { roundLogos.value = on; Settings.setRoundLogos(getApplication(), on) }
     val compact = MutableStateFlow(Settings.compact(app))
@@ -371,7 +416,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val d = tr.radyo.core.Backup.read(text) ?: return null
         d.favorites.filterNot { favorites.isFavorite(it.uuid) }.forEach { favorites.toggle(it) }
         d.hidden.forEach { hidden.hide(it) }
-        d.history.reversed().forEach { history.addStation(it) }
+        d.history.reversed().forEach { history.addStation(it, at = 0) }
         return Triple(d.favorites.size, d.hidden.size, d.history.size)
     }
 
