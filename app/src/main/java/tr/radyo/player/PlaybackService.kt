@@ -304,7 +304,7 @@ class PlaybackService : MediaLibraryService() {
     private fun remember(s: RadioStation): MediaItem { known[s.uuid] = s; return StationItems.browse(s) }
 
     private suspend fun topStations(tag: String, country: String = Countries.DEFAULT): List<MediaItem> =
-        HiddenStations(this).visible(api.search(country, "", tag, 0).getOrThrow()).also { browsed = it }.map { remember(it) }
+        HiddenStations(this).visible(api.search(country, "", tag).getOrThrow()).also { browsed = it }.map { remember(it) }
 
     private fun countryFolder(code: String) = StationItems.folder(CarIds.country(code), Countries.name(code))
 
@@ -340,8 +340,8 @@ class PlaybackService : MediaLibraryService() {
 
     /** "Dayı Radyo'da X çal": the most listened station called like that, in Turkey first, then anywhere. */
     private suspend fun firstMatch(query: String): RadioStation? =
-        (api.search(Countries.DEFAULT, query, "", 0).getOrNull()?.firstOrNull()
-            ?: api.search("", query, "", 0).getOrNull()?.firstOrNull())?.also { known[it.uuid] = it }
+        (api.search(Countries.DEFAULT, query, "").getOrNull()?.firstOrNull()
+            ?: api.search("", query, "").getOrNull()?.firstOrNull())?.also { known[it.uuid] = it }
 
     /** Stop: the sound ends, the station is forgotten and the notification goes away. */
     private fun stopPlayback() {

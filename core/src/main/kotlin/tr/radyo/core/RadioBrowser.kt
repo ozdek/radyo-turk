@@ -32,8 +32,8 @@ data class RadioStation(
 data class NameCount(val name: String, val count: Int)
 
 /** The orders the directory can sort the station list by. */
-enum class StationOrder(val param: String) {
-    Popular("clickcount"), Trending("clicktrend"), New("lastchangetime"), Votes("votes"),
+enum class StationOrder(val param: String, val descending: Boolean = true) {
+    Popular("clickcount"), Name("name", descending = false), Trending("clicktrend"), New("lastchangetime"), Votes("votes"),
 }
 
 /** Requests to and answers from the radio-browser.info API (https://api.radio-browser.info/). No network in here. */
@@ -51,14 +51,14 @@ object RadioBrowser {
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     /**
-     * `/json/stations/search`: the most listened first, broken links left out.
+     * `/json/stations/search`: in the given [order] (the most listened first), broken links left out.
      * [country] is a two-letter code or empty for every country.
      */
     fun searchPath(
         country: String, text: String, tag: String, offset: Int, limit: Int = PAGE,
-        order: String = StationOrder.Popular.param, language: String = "",
+        order: StationOrder = StationOrder.Popular, language: String = "",
     ): String = buildString {
-        append("/json/stations/search?order=").append(order).append("&reverse=true&hidebroken=true")
+        append("/json/stations/search?order=").append(order.param).append("&reverse=").append(order.descending).append("&hidebroken=true")
         append("&limit=").append(limit).append("&offset=").append(offset)
         if (country.isNotBlank()) append("&countrycode=").append(enc(country.trim().uppercase()))
         if (text.isNotBlank()) append("&name=").append(enc(text.trim()))
@@ -101,15 +101,22 @@ object RadioBrowser {
     /** `/json/url/{uuid}`: tells the directory a station was played (it counts the listens) and returns its link. */
     fun clickPath(uuid: String) = "/json/url/" + enc(uuid)
 
-    fun parse(json: String): List<RadioStation> {
+    /** The usable stations of an answer, and how many entries it had in all. */
+    class Page(val stations: List<RadioStation>, val total: Int)
+
+    fun parse(json: String): List<RadioStation> = parsePage(json).stations
+
+    fun parsePage(json: String): Page {
         val out = ArrayList<RadioStation>()
+        var total = 0
         val r = JsonReader.of(Buffer().writeUtf8(json))
-        if (r.peek() != JsonReader.Token.BEGIN_ARRAY) return out
+        if (r.peek() != JsonReader.Token.BEGIN_ARRAY) return Page(out, total)
         r.beginArray()
         while (r.hasNext()) {
             var uuid = ""; var name = ""; var url = ""; var resolved = ""; var logo = ""; var tags = ""
             var cc = ""; var codec = ""; var bitrate = 0; var clicks = 0; var hls = false
             var home = ""; var lang = ""; var votes = 0; var trend = 0
+            total++
             r.beginObject()
             while (r.hasNext()) {
                 val k = r.nextName()
@@ -144,7 +151,7 @@ object RadioBrowser {
             }
         }
         r.endArray()
-        return out
+        return Page(out, total)
     }
 }
 

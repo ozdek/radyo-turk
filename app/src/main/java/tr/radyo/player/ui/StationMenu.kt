@@ -52,6 +52,7 @@ internal fun stationSubtitle(s: RadioStation): String {
 
 internal fun orderLabel(o: StationOrder) = when (o) {
     StationOrder.Popular -> "Popüler"
+    StationOrder.Name -> "A-Z"
     StationOrder.Trending -> "Trend"
     StationOrder.New -> "Yeni"
     StationOrder.Votes -> "Oy"

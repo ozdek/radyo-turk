@@ -36,7 +36,7 @@ güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https:
 
 ## Özellikler
 **2.1 ile gelenler**
-- **Yeni arayüz:** kaldığınız radyo, favoriler, Türkiye'de trend olanlar ve türlerle **Ana sayfa**; arama, filtre ve ülkelerle **Keşfet**.
+- **Yeni arayüz:** kaldığınız radyo, favoriler, Türkiye'de trend olanlar ve türlerle **Ana sayfa** (hangi türlerin görüneceği Ayarlar'dan seçilir); arama, filtre ve ülkelerle **Keşfet**.
 - **Temalar:** Koyu, Açık, Siyah (AMOLED), Sistem. Oynatıcı rengini çalan şarkının kapağından alır (kapatılabilir).
 
 **2.0 ile gelenler**
@@ -44,7 +44,7 @@ güncellenir ve kararlı sürümü etkilemez. Beta sürümleri [Releases](https:
 - **Oynatıcı sayfaları:** kapak, istasyon bilgisi, dinlenen şarkılar ve **şarkı sözleri** (LRCLIB); ⋮ menüsüyle ayrıntı, paylaş, oy ver, alarm, logo değiştir.
 - **Eksik logolar** otomatik aranır (dizin, radyonun sitesi, Vikipedi); bulunmazsa baş harfli simge. Radyoya özel logo seçilebilir.
 - **Uygulama içi ekolayzır**, **çalar saat radyo** (gün seçimi), **kendi radyonu ekle**, **M3U/PLS** ve yedek aktarma, mobil veri uyarısı, kulaklık takılınca devam.
-- Sıralama (Popüler, Trend, Yeni, Oy), tür ve dil seçici.
+- Sıralama (Popüler, A-Z, Trend, Yeni, Oy), tür ve dil seçici.
 
 **Dinleme**
 - En çok dinlenenden başlayan liste (bozuk bağlantılar elenmiş), her ülkeden radyo (varsayılan Türkiye, "Tüm dünya" dahil), tür düğmeleri ve isim araması.

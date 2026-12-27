@@ -74,6 +74,8 @@ internal fun rememberCarry(vm: MainViewModel): Carry? {
 internal fun HomeScreen(vm: MainViewModel, wide: Boolean, onHistory: () -> Unit, onSearch: () -> Unit, onFavorites: () -> Unit, onBrowse: () -> Unit) {
     val favs by vm.favorites.items.collectAsStateWithLifecycle()
     val trending by vm.trending.collectAsStateWithLifecycle()
+    val chosen by vm.homeGenres.collectAsStateWithLifecycle()
+    val genres = GENRES.filter { it.first in chosen }
     LaunchedEffect(Unit) { vm.loadTrending() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 10.dp, bottom = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -122,18 +124,23 @@ internal fun HomeScreen(vm: MainViewModel, wide: Boolean, onHistory: () -> Unit,
                 items(trending, key = { it.uuid }) { s -> TrendCard(vm, s, trending, Modifier.width(184.dp)) }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        SectionHead("Türler", onAll = { vm.browse(); onBrowse() })
-        Spacer(Modifier.height(6.dp))
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            GENRES.chunked(if (wide) 4 else 2).forEach { line ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    line.forEach { (tag, name, color) ->
-                        Box(
-                            Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(color).clickable { vm.browse(tag); onBrowse() }
-                                .heightIn(min = 58.dp).padding(horizontal = 16.dp),
-                            contentAlignment = Alignment.CenterStart,
-                        ) { Text(name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1) }
+        val columns = if (wide) 4 else 2
+        if (genres.isNotEmpty()) {
+            Spacer(Modifier.height(16.dp))
+            SectionHead("Türler", onAll = { vm.browse(); onBrowse() })
+            Spacer(Modifier.height(6.dp))
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                genres.chunked(columns).forEach { line ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        line.forEach { (tag, name, color) ->
+                            Box(
+                                Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(color).clickable { vm.browse(tag); onBrowse() }
+                                    .heightIn(min = 58.dp).padding(horizontal = 16.dp),
+                                contentAlignment = Alignment.CenterStart,
+                            ) { Text(name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1) }
+                        }
+                        // A short last line keeps the size of the tiles above it.
+                        repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }

@@ -59,7 +59,7 @@ import tr.radyo.player.data.Alarm
 import tr.radyo.player.data.LogoFinder
 import tr.radyo.player.data.UpdateState
 
-private enum class SettingsPage(val title: String) { Main("Ayarlar"), Playing("Çalma"), Lists("Liste ve logolar"), Data("Radyolarım ve yedek"), Hidden(""), About("Hakkında") }
+private enum class SettingsPage(val title: String) { Main("Ayarlar"), Playing("Çalma"), Lists("Liste ve logolar"), Genres("Ana sayfa türleri"), Data("Radyolarım ve yedek"), Hidden(""), About("Hakkında") }
 
 /** The settings: how the app looks and what it does first; the rest one tap away. */
 @Composable
@@ -78,6 +78,7 @@ fun SettingsScreen(vm: MainViewModel) {
                 when (page) {
                     SettingsPage.Playing -> PlayingPage(vm)
                     SettingsPage.Lists -> ListsPage(vm)
+                    SettingsPage.Genres -> GenresPage(vm)
                     SettingsPage.Data -> DataPage(vm)
                     else -> MainPage(vm) { page = it }
                 }
@@ -92,6 +93,7 @@ private fun ColumnScope.MainPage(vm: MainViewModel, open: (SettingsPage) -> Unit
     val full by vm.fullPlayer.collectAsStateWithLifecycle()
     val colors by vm.coverColors.collectAsStateWithLifecycle()
     val startFav by vm.startFavorites.collectAsStateWithLifecycle()
+    val genres by vm.homeGenres.collectAsStateWithLifecycle()
     val state by vm.updater.state.collectAsStateWithLifecycle()
     val auto by vm.updater.auto.collectAsStateWithLifecycle()
     Card {
@@ -104,6 +106,7 @@ private fun ColumnScope.MainPage(vm: MainViewModel, open: (SettingsPage) -> Unit
         SwitchRow("Favorilerle aç", "Uygulama Favoriler sayfasıyla açılır (favori varsa).", startFav) { vm.setStartFavorites(it) }
     }
     Card {
+        NavRow("Ana sayfa türleri", genreNames(genres)) { open(SettingsPage.Genres) }
         NavRow("Çalma", "Kapaklar, sözler, alarm, ekolayzır, mobil veri") { open(SettingsPage.Playing) }
         NavRow("Liste ve logolar", "Kompakt liste, logo arama, ülke sırası") { open(SettingsPage.Lists) }
         NavRow("Radyolarım ve yedek", "Radyo ekleme, çalma listesi, dışa ve içe aktarma") { open(SettingsPage.Data) }
@@ -196,6 +199,14 @@ private fun ColumnScope.ListsPage(vm: MainViewModel) {
     }
 }
 
+/** Which genres the home page shows. */
+@Composable
+private fun ColumnScope.GenresPage(vm: MainViewModel) {
+    val chosen by vm.homeGenres.collectAsStateWithLifecycle()
+    Text("Açık olan türler ana sayfada görünür. Hepsini kapatırsanız Türler bölümü gizlenir. Keşfet'teki türler değişmez.", Modifier.padding(horizontal = 4.dp), fontSize = 14.sp, color = Quiet)
+    Card { GENRES.forEach { (tag, name) -> SwitchRow(name, "", tag in chosen) { vm.toggleHomeGenre(tag) } } }
+}
+
 @Composable
 private fun ColumnScope.DataPage(vm: MainViewModel) {
     val ctx = LocalContext.current
@@ -285,7 +296,7 @@ private fun SwitchRow(title: String, sub: String, value: Boolean, set: (Boolean)
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text(sub, fontSize = 13.sp, lineHeight = 17.sp, color = Quiet)
+            if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, lineHeight = 17.sp, color = Quiet)
         }
         Spacer(Modifier.width(12.dp))
         Switch(value, null)

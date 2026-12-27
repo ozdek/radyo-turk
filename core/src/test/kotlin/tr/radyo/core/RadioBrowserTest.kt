@@ -74,7 +74,7 @@ class RadioBrowserTest {
     }
 
     @Test fun searchPathTakesAnOrderAndALanguage() {
-        val p = RadioBrowser.searchPath("TR", "", "", 0, order = StationOrder.Trending.param, language = "Turkish")
+        val p = RadioBrowser.searchPath("TR", "", "", 0, order = StationOrder.Trending, language = "Turkish")
         assertTrue(p.startsWith("/json/stations/search?order=clicktrend&reverse=true"))
         assertTrue(p.endsWith("&language=turkish"))
     }
