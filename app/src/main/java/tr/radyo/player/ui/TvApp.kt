@@ -220,7 +220,8 @@ fun TvApp(vm: MainViewModel) = TvCanvas {
     val play by vm.play.collectAsStateWithLifecycle()
     val full by vm.fullPlayer.collectAsStateWithLifecycle()
     val open by vm.playerOpen.collectAsStateWithLifecycle()
-    var place by rememberSaveable { mutableStateOf(if (vm.openOnFavorites) Place.Favorites else Place.Home) }
+    var place by rememberSaveable { mutableStateOf(Place.entries.getOrElse(vm.startPage(Place.Favorites.ordinal)) { Place.Home }) }
+    LaunchedEffect(place) { vm.keepPage(place.ordinal) }
     var sub by rememberSaveable { mutableStateOf(Sub.None) }
     val rail = remember { Place.entries.map { FocusRequester() } }
     val first = remember { FocusRequester() }

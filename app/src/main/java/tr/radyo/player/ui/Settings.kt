@@ -103,7 +103,7 @@ private fun ColumnScope.MainPage(vm: MainViewModel, open: (SettingsPage) -> Unit
     Card {
         SwitchRow("Kapak renkleri", "Oynatıcı, rengini çalan şarkının kapağından alır.", colors) { vm.setCoverColors(it) }
         SwitchRow("Bölünmüş ekran", "Oynatıcı tam ekran açılmaz, listenin yanında ya da altında durur.", !full) { vm.setFullPlayer(!it) }
-        SwitchRow("Favorilerle aç", "Uygulama Favoriler sayfasıyla açılır (favori varsa).", startFav) { vm.setStartFavorites(it) }
+        SwitchRow("Favorilerle aç", "Uygulama Favoriler sayfasıyla açılır (favori varsa). Radyo açıkken dönerseniz kaldığınız yerden sürer.", startFav) { vm.setStartFavorites(it) }
     }
     Card {
         NavRow("Ana sayfa türleri", genreNames(genres)) { open(SettingsPage.Genres) }

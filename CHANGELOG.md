@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.4 — 2026-12-29
+
+- **Kaldığın yerden devam.** Uygulamadan çıkıp yeniden girince son baktığın sayfa ve Keşfet'teki seçimlerin (ör. Slow türü) korunuyor.
+- "Açılışta favorilerden başla" açıksa yalnızca uygulama tamamen kapandıktan sonraki açılışta Favoriler gelir.
+
 ## 2.1.3 — 2026-12-27
 
 - **TV: radyo menüsü düzeltildi.** OK'a basılı tutunca Ayrıntılar kendiliğinden açılmıyor; menü açık kalıyor ve seçim bekliyor.
