@@ -199,8 +199,9 @@ private const val HISTORY = 4
 
 @Composable
 private fun PhoneApp(vm: MainViewModel, theme: Int) {
-    var page by rememberSaveable { mutableIntStateOf(if (vm.openOnFavorites) 2 else 0) }
-    var discover by rememberSaveable { mutableIntStateOf(0) }
+    var page by rememberSaveable { mutableIntStateOf(vm.startPage(2)) }
+    var discover by rememberSaveable { mutableIntStateOf(vm.startDiscover) }
+    LaunchedEffect(page, discover) { vm.keepPage(page, discover) }
     var focusSearch by remember { mutableStateOf(false) }
     val play by vm.play.collectAsStateWithLifecycle()
     val full by vm.fullPlayer.collectAsStateWithLifecycle()

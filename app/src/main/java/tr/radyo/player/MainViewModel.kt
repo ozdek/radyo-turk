@@ -27,6 +27,7 @@ import tr.radyo.core.StationOrder
 import tr.radyo.core.StationPager
 import tr.radyo.player.data.Favorites
 import tr.radyo.player.data.HiddenStations
+import tr.radyo.player.data.LastPlace
 import tr.radyo.player.data.RadioApi
 import tr.radyo.player.data.Settings
 import tr.radyo.player.data.UpdateState
@@ -67,15 +68,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val favorites = Favorites(app)
     val history = tr.radyo.player.data.History(app)
 
+    private val last = LastPlace.get(app)
+
     // ---- Directory ----
     /** Two-letter country code, or empty for every country. Turkey first, as on radio-browser.info/search?countrycode=TR. */
-    val country = MutableStateFlow(Countries.DEFAULT)
-    val query = MutableStateFlow("")
-    val tag = MutableStateFlow("")
+    val country = MutableStateFlow(last.country)
+    val query = MutableStateFlow(last.query)
+    val tag = MutableStateFlow(last.tag)
     /** How the list is sorted: popular, trending, new, most voted. */
-    val order = MutableStateFlow(StationOrder.Popular)
+    val order = MutableStateFlow(last.order)
     /** Only stations in this language ("" for any). */
-    val language = MutableStateFlow("")
+    val language = MutableStateFlow(last.language)
     fun setOrder(o: StationOrder) { order.value = o; reload() }
     fun setLanguage(l: String) { language.value = if (language.value == l) "" else l; reload() }
 
@@ -164,6 +167,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun reload(debounce: Boolean = false) {
         loadJob?.cancel()
+        LastPlace.setList(getApplication(), country.value, tag.value, query.value, language.value, order.value)
         _list.value = ListState(loading = true)
         loadJob = viewModelScope.launch {
             if (debounce) delay(400)
@@ -236,8 +240,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Open on the favourites when the app starts. */
     val startFavorites = MutableStateFlow(Settings.startFavorites(app))
     fun setStartFavorites(on: Boolean) { startFavorites.value = on; Settings.setStartFavorites(getApplication(), on) }
-    /** Whether this start should open on the favourites (decided once, when the app opens). */
-    val openOnFavorites: Boolean = startFavorites.value && favorites.items.value.isNotEmpty()
+    /** A fresh start opens on the favourites when that is chosen; coming back to a running app carries on where it was. */
+    private val openOnFavorites: Boolean = !LastPlace.shown && startFavorites.value && favorites.items.value.isNotEmpty()
+    fun startPage(favoritesPage: Int): Int = if (openOnFavorites) favoritesPage else last.page
+    val startDiscover: Int get() = last.discover
+    fun keepPage(page: Int, discover: Int = 0) { LastPlace.shown = true; LastPlace.setPage(getApplication(), page, discover) }
 
     /** True: the full-screen player; false: the split screen with the cover beside the list. */
     val fullPlayer = MutableStateFlow(Settings.fullPlayer(app))
