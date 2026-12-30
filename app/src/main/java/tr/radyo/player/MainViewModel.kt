@@ -152,6 +152,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setCountry(code: String) { country.value = code; reload() }
+    /** A country picked from the countries page shows all of its radios: what was narrowing the last list doesn't carry over. */
+    fun openCountry(code: String) { query.value = ""; tag.value = ""; language.value = ""; setCountry(code) }
     // Choosing a genre ends a search (a search ignores genres).
     fun setTag(t: String) { tag.value = if (tag.value == t && query.value.isBlank()) "" else t; query.value = ""; reload() }
     /** Opens the directory on one genre of Turkey, or on one order of it (from the home page). */
@@ -386,6 +388,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setCoverColors(on: Boolean) { coverColors.value = on; Settings.setCoverColors(getApplication(), on) }
     val roundLogos = MutableStateFlow(Settings.roundLogos(app))
     fun setRoundLogos(on: Boolean) { roundLogos.value = on; Settings.setRoundLogos(getApplication(), on) }
+    val hail = MutableStateFlow(Settings.hail(app))
+    fun setHail(v: String) {
+        hail.value = v.replace("\n", "").take(HAIL_MAX)
+        Settings.setHail(getApplication(), hail.value)
+    }
+
     val homeGenres = MutableStateFlow(Settings.homeGenres(app))
     /** Puts a genre on the home page, or takes it off. */
     fun toggleHomeGenre(tag: String) {
@@ -459,3 +467,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
 }
+
+/** Longest name the home page greets with. */
+private const val HAIL_MAX = 24

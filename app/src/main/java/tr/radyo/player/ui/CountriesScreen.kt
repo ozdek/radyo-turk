@@ -69,7 +69,7 @@ internal fun CountriesScreen(vm: MainViewModel, onPicked: () -> Unit) {
             items(shown, key = { it.name }) { c ->
                 val (flag, name, n) = countryLine(c)
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(18.dp)).clickable { vm.setCountry(c.name); onPicked() }.padding(8.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(18.dp)).clickable { vm.openCountry(c.name); onPicked() }.padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) { Text(flag, fontSize = 24.sp) }

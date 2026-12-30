@@ -96,6 +96,14 @@ private fun ColumnScope.MainPage(vm: MainViewModel, open: (SettingsPage) -> Unit
     val genres by vm.homeGenres.collectAsStateWithLifecycle()
     val state by vm.updater.state.collectAsStateWithLifecycle()
     val auto by vm.updater.auto.collectAsStateWithLifecycle()
+    val hailed = greetingLine(vm)
+    Card {
+        Label("Selamlama hitabı")
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            HailField(vm)
+            Text("Örnek: $hailed", color = Quiet, fontSize = 14.sp)
+        }
+    }
     Card {
         Label("Tema")
         ThemeSwatches(theme, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 14.dp), vm::setTheme)
