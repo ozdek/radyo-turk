@@ -35,7 +35,11 @@ object Played {
         }
     }
 
-    fun greeting(hour: Int): String = when (hour) { in 5..11 -> "Günaydın"; in 12..17 -> "İyi günler"; in 18..22 -> "İyi akşamlar"; else -> "İyi geceler" }
+    /** The line at the top of the home page, by the time of day, with the listener's [name] when they gave one. */
+    fun greeting(hour: Int, name: String = ""): String {
+        val word = when (hour) { in 5..11 -> "Günaydın"; in 12..17 -> "İyi günler"; in 18..22 -> "İyi akşamlar"; else -> "İyi geceler" }
+        return if (name.isBlank()) word else word + " " + name.trim()
+    }
 
     private fun days(at: Long, now: Long, zone: ZoneId): Long = ChronoUnit.DAYS.between(date(at, zone), date(now, zone))
     private fun date(ms: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()

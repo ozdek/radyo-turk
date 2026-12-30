@@ -388,6 +388,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setCoverColors(on: Boolean) { coverColors.value = on; Settings.setCoverColors(getApplication(), on) }
     val roundLogos = MutableStateFlow(Settings.roundLogos(app))
     fun setRoundLogos(on: Boolean) { roundLogos.value = on; Settings.setRoundLogos(getApplication(), on) }
+    val hail = MutableStateFlow(Settings.hail(app))
+    fun setHail(v: String) {
+        hail.value = v.replace("\n", "").take(HAIL_MAX)
+        Settings.setHail(getApplication(), hail.value)
+    }
+
     val homeGenres = MutableStateFlow(Settings.homeGenres(app))
     /** Puts a genre on the home page, or takes it off. */
     fun toggleHomeGenre(tag: String) {
@@ -461,3 +467,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
 }
+
+/** Longest name the home page greets with. */
+private const val HAIL_MAX = 24

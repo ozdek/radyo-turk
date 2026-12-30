@@ -51,7 +51,6 @@ import tr.radyo.core.RadioStation
 import tr.radyo.core.StationOrder
 import tr.radyo.player.MainViewModel
 import tr.radyo.player.R
-import java.util.Calendar
 
 /** What the home page's big card is about. */
 internal class Carry(val station: RadioStation, val label: String, val detail: String, val playing: Boolean, val buffering: Boolean, val current: Boolean)
@@ -84,7 +83,7 @@ internal fun HomeScreen(vm: MainViewModel, wide: Boolean, onHistory: () -> Unit,
                 Spacer(Modifier.width(10.dp))
             }
             Text(
-                remember { Played.greeting(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }, Modifier.weight(1f),
+                greetingLine(vm), Modifier.weight(1f), overflow = TextOverflow.Ellipsis,
                 fontSize = if (wide) 28.sp else 22.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp, maxLines = 1,
             )
             IconDot(Icons.Rounded.History, "Geçmiş", onClick = onHistory)

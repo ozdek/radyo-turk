@@ -29,4 +29,10 @@ class PlayedTest {
         assertEquals("4 gün önce dinledin", Played.lastText(t(23, 10), now, zone))
         assertEquals("Son dinlediğin radyo", Played.lastText(0, now, zone))
     }
+
+    @Test fun greetsByNameOrByTheTimeOfDay() {
+        assertEquals("Günaydın Aykut", Played.greeting(9, " Aykut "))
+        assertEquals("Günaydın", Played.greeting(9, "  "))
+        assertEquals("İyi geceler", Played.greeting(2))
+    }
 }

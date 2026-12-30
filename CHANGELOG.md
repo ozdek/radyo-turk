@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.6 — 2026-12-30
+
+- Selamlama hitabı: Ayarlar'dan adınızı yazınca ana sayfadaki saate göre selam adınızla gelir ("İyi akşamlar Aykut").
+- TV ana sayfasında da selamlama var.
+
 ## 2.1.5 — 2026-12-30
 
 - Ülkeler sayfasından bir ülke seçince önceki tür, dil ve arama artık uygulanmıyor; o ülkenin tüm radyoları listeleniyor.

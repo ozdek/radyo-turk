@@ -308,7 +308,12 @@ private fun TvHome(vm: MainViewModel, first: FocusRequester, onDiscover: () -> U
     val scroll = rememberScrollState()
     val pad = PaddingValues(start = 36.dp, end = 48.dp, top = 10.dp, bottom = 10.dp)
     Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = 28.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TvHero(vm, seen ?: carry?.station ?: trending.firstOrNull(), carry, first, onDiscover)
+        TvTitle(greetingLine(vm), Modifier.padding(start = 36.dp, end = 48.dp))
+        // Back up at the big card the page goes all the way to the top, so that the greeting shows again.
+        val scope = rememberCoroutineScope()
+        Box(Modifier.onFocusChanged { if (it.hasFocus) scope.launch { scroll.animateScrollTo(0) } }) {
+            TvHero(vm, seen ?: carry?.station ?: trending.firstOrNull(), carry, first, onDiscover)
+        }
         Spacer(Modifier.height(2.dp))
         if (favs.isNotEmpty()) {
             TvHead("Favorilerin", Modifier.padding(start = 36.dp))
@@ -532,10 +537,21 @@ private fun TvSettings(vm: MainViewModel, modifier: Modifier, first: FocusReques
     val theme by vm.theme.collectAsStateWithLifecycle()
     val genres by vm.homeGenres.collectAsStateWithLifecycle()
     var pickGenres by remember { mutableStateOf(false) }
+    var naming by remember { mutableStateOf(false) }
+    val nameRow = remember { FocusRequester() }
+    val nameField = remember { FocusRequester() }
+    BackHandler(naming) { naming = false; runCatching { nameRow.requestFocus() } }
+    val hailed = greetingLine(vm)
     if (pickGenres) TvHomeGenres(vm, genres) { pickGenres = false }
     Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TvTitle("Ayarlar")
         TvLine("Tema", listOf("Koyu", "Siyah", "Açık", "Sistem")[theme], first) { vm.setTheme((theme + 1) % 4) }
+        TvLine("Selamlama hitabı", "Örnek: $hailed", nameRow) { naming = !naming }
+        if (naming) {
+            // The field sits in the page rather than in a dialog; the keyboard's "done" closes it again.
+            HailField(vm, ground = MaterialTheme.colorScheme.surface, focus = nameField) { naming = false; runCatching { nameRow.requestFocus() } }
+            LaunchedEffect(Unit) { runCatching { nameField.requestFocus() } }
+        }
         TvLine("Kapak renkleri", onOff(colors)) { vm.setCoverColors(!colors) }
         TvLine("Oynatıcı", if (full) "Tam ekran" else "Bölünmüş ekran") { vm.setFullPlayer(!full) }
         TvLine("Ana sayfa türleri", "${genres.size} tür açık") { pickGenres = true }
