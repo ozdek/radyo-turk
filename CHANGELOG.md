@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.7 — 2026-12-30
+
+- Ana sayfadaki hoparlörler artık üç boyutlu görünüyor ve radyo adına doğru bakıyor.
+
 ## 2.1.6 — 2026-12-30
 
 - Selamlama hitabı: Ayarlar'dan adınızı yazınca ana sayfadaki saate göre selam adınızla gelir ("İyi akşamlar Aykut"). TV ana sayfasında da selamlama var.

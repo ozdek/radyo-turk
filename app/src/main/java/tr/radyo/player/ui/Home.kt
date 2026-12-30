@@ -177,14 +177,14 @@ private fun CarryCard(vm: MainViewModel, onBrowse: () -> Unit) {
         Text(c.label, color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         // A tablet's wide card keeps the speakers next to the name.
         BoxWithConstraints(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(top = 4.dp)) {
-            val speaker = minOf(maxWidth * 0.27f, 112.dp)
+            val speaker = minOf(maxWidth * 0.29f, 118.dp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Speaker(speaker, sounding, beat)
+                Speaker(speaker, beat)
                 Text(
                     c.station.name, Modifier.weight(1f).padding(horizontal = 4.dp), color = OnBrand, fontSize = size.sp, lineHeight = (size + 4).sp,
                     fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
-                Speaker(speaker, sounding, beat, Modifier.graphicsLayer { scaleX = -1f })
+                Speaker(speaker, beat, Modifier.graphicsLayer { scaleX = -1f })
             }
         }
         Text(
