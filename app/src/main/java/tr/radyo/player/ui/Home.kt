@@ -1,5 +1,7 @@
 package tr.radyo.player.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -147,30 +150,55 @@ internal fun HomeScreen(vm: MainViewModel, wide: Boolean, onHistory: () -> Unit,
     }
 }
 
+/** The big card: the radio between two loudspeakers, its logo and the play button below. */
 @Composable
 private fun CarryCard(vm: MainViewModel, onBrowse: () -> Unit) {
     val c = rememberCarry(vm)
     val full by vm.fullPlayer.collectAsStateWithLifecycle()
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(28.dp)).sunRays()
-            .clickable { if (c == null) onBrowse() else if (!c.current) vm.play(c.station) else if (full) vm.openPlayer() }
-            .heightIn(min = 132.dp).padding(18.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        if (c != null) Logo(c.station, 84, shape = RoundedCornerShape(22.dp))
-        Column(Modifier.weight(1f)) {
-            Text(c?.label ?: "Hoş geldin", color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text(
-                c?.station?.name ?: "İlk radyonu bul", color = OnBrand, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.5).sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
-            Text(c?.detail ?: "Türkiye'den ve dünyadan binlerce radyo", color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val card = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(28.dp)).sunRays()
+        .clickable { if (c == null) onBrowse() else if (!c.current) vm.play(c.station) else if (full) vm.openPlayer() }
+    if (c == null) {
+        // Nothing listened to yet: an invitation, with no speakers.
+        Row(card.heightIn(min = 132.dp).padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text("Hoş geldin", color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("İlk radyonu bul", color = OnBrand, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp)
+                Text("Türkiye'den ve dünyadan binlerce radyo", color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+            IconDot(Icons.Rounded.Explore, "Keşfet", size = 56.dp, iconSize = 28.dp, bg = BrandButton, tint = Color.White) { onBrowse() }
         }
-        if (c?.buffering == true) Box(Modifier.size(56.dp).background(BrandButton, CircleShape), Alignment.Center) { CircularProgressIndicator(Modifier.size(26.dp), color = Color.White, strokeWidth = 2.5.dp) }
-        else IconDot(
-            when { c == null -> Icons.Rounded.Explore; c.playing -> Icons.Rounded.Pause; else -> Icons.Rounded.PlayArrow },
-            when { c == null -> "Keşfet"; c.playing -> "Duraklat"; else -> "Çal" }, size = 56.dp, iconSize = 28.dp, bg = BrandButton, tint = Color.White,
-        ) { if (c == null) onBrowse() else if (c.current) vm.togglePlay() else vm.play(c.station) }
+        return
+    }
+    val sounding = c.playing && !c.buffering
+    val beat = beat(sounding)
+    // A long word gets smaller letters, so that it is not broken in two.
+    val size = if (c.station.name.split(' ').maxOf { it.length } > 9) 19 else 23
+    Column(card.padding(horizontal = 8.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(c.label, color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        // A tablet's wide card keeps the speakers next to the name.
+        BoxWithConstraints(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(top = 4.dp)) {
+            val speaker = minOf(maxWidth * 0.27f, 112.dp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Speaker(speaker, sounding, beat)
+                Text(
+                    c.station.name, Modifier.weight(1f).padding(horizontal = 4.dp), color = OnBrand, fontSize = size.sp, lineHeight = (size + 4).sp,
+                    fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                )
+                Speaker(speaker, sounding, beat, Modifier.graphicsLayer { scaleX = -1f })
+            }
+        }
+        Text(
+            c.detail, Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp), color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Logo(c.station, 64, shape = RoundedCornerShape(18.dp))
+            if (c.buffering) Box(Modifier.size(64.dp).background(BrandButton, CircleShape), Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp), color = Color.White, strokeWidth = 2.5.dp) }
+            else IconDot(
+                if (c.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (c.playing) "Duraklat" else "Çal",
+                size = 64.dp, iconSize = 32.dp, bg = BrandButton, tint = Color.White,
+            ) { if (c.current) vm.togglePlay() else vm.play(c.station) }
+        }
     }
 }
 
