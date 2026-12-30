@@ -820,7 +820,7 @@ private fun TvCountries(vm: MainViewModel, modifier: Modifier, first: FocusReque
         if (counts.isEmpty()) item { Text("Yükleniyor…", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
         items(all, key = { it.name }) { c ->
             val (flag, name, n) = countryLine(c)
-            TvButton({ vm.setCountry(c.name); onPicked() }, Modifier.fillMaxWidth()) {
+            TvButton({ vm.openCountry(c.name); onPicked() }, Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(flag, fontSize = 24.sp)
                     Spacer(Modifier.width(14.dp))

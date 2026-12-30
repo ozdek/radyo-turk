@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.5 — 2026-12-30
+
+- Ülkeler sayfasından bir ülke seçince önceki tür, dil ve arama artık uygulanmıyor; o ülkenin tüm radyoları listeleniyor.
+
 ## 2.1.4 — 2026-12-29
 
 - **Kaldığın yerden devam.** Uygulamadan çıkıp yeniden girince son baktığın sayfa ve Keşfet'teki seçimlerin (ör. Slow türü) korunuyor.

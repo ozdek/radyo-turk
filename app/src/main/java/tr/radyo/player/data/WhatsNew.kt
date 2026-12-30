@@ -5,6 +5,9 @@ object WhatsNew {
     fun of(version: String): List<String> = NEWS[version.substringBefore('-')].orEmpty()
 
     private val NEWS = mapOf(
+        "2.1.5" to listOf(
+            "Ülkeler sayfasından ülke seçince o ülkenin tüm radyoları geliyor.",
+        ),
         "2.1.4" to listOf(
             "Uygulamadan çıkıp girince kaldığın sayfadan ve seçtiğin türden devam ediyorsun.",
         ),

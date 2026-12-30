@@ -152,6 +152,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setCountry(code: String) { country.value = code; reload() }
+    /** A country picked from the countries page shows all of its radios: what was narrowing the last list doesn't carry over. */
+    fun openCountry(code: String) { query.value = ""; tag.value = ""; language.value = ""; setCountry(code) }
     // Choosing a genre ends a search (a search ignores genres).
     fun setTag(t: String) { tag.value = if (tag.value == t && query.value.isBlank()) "" else t; query.value = ""; reload() }
     /** Opens the directory on one genre of Turkey, or on one order of it (from the home page). */
