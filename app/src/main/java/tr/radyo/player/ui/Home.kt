@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.Image
@@ -65,10 +66,10 @@ internal fun rememberCarry(vm: MainViewModel): Carry? {
     val stations by vm.history.stations.collectAsStateWithLifecycle()
     val times by vm.history.playedAt.collectAsStateWithLifecycle()
     play.station?.let {
-        return Carry(it, if (play.playing || play.buffering) "Şimdi çalıyor" else "Duraklatıldı", if (play.buffering) "Bağlanıyor…" else play.song ?: "Canlı yayın", play.playing, play.buffering, true)
+        return Carry(it, if (play.playing || play.buffering) tx("Şimdi çalıyor") else tx("Duraklatıldı"), if (play.buffering) tx("Bağlanıyor…") else play.song ?: tx("Canlı yayın"), play.playing, play.buffering, true)
     }
     val last = stations.firstOrNull() ?: return null
-    return Carry(last, "Kaldığın yerden", Played.lastText(times[last.uuid] ?: 0L, System.currentTimeMillis()), playing = false, buffering = false, current = false)
+    return Carry(last, tx("Kaldığın yerden"), Played.lastText(times[last.uuid] ?: 0L, System.currentTimeMillis()), playing = false, buffering = false, current = false)
 }
 
 /** The first page: carry on with the last radio, the favourites, what is on the rise in Turkey, and genres. */
@@ -89,14 +90,14 @@ internal fun HomeScreen(vm: MainViewModel, wide: Boolean, onHistory: () -> Unit,
                 greetingLine(vm), Modifier.weight(1f), overflow = TextOverflow.Ellipsis,
                 fontSize = if (wide) 28.sp else 22.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp, maxLines = 1,
             )
-            IconDot(Icons.Rounded.History, "Geçmiş", onClick = onHistory)
-            IconDot(Icons.Rounded.Search, "Ara", onClick = onSearch)
+            IconDot(Icons.Rounded.History, tx("Geçmiş"), onClick = onHistory)
+            IconDot(Icons.Rounded.Search, tx("Ara"), onClick = onSearch)
         }
         Spacer(Modifier.height(10.dp))
         CarryCard(vm, onBrowse)
         Spacer(Modifier.height(18.dp))
-        SectionHead("Favorilerin", onAll = if (favs.isEmpty()) null else onFavorites)
-        if (favs.isEmpty()) Text("Bir radyonun yanındaki kalbe dokun, burada dursun.", Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = Quiet, fontSize = 14.sp)
+        SectionHead(tx("Favorilerin"), onAll = if (favs.isEmpty()) null else onFavorites)
+        if (favs.isEmpty()) Text(tx("Bir radyonun yanındaki kalbe dokun, burada dursun."), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = Quiet, fontSize = 14.sp)
         else LazyRow(Modifier.padding(top = 6.dp), contentPadding = PaddingValues(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             items(favs, key = { it.uuid }) { s ->
                 Column(
@@ -113,7 +114,7 @@ internal fun HomeScreen(vm: MainViewModel, wide: Boolean, onHistory: () -> Unit,
         }
         if (trending.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
-            SectionHead("Türkiye'de trend", onAll = { vm.browse(by = StationOrder.Trending); onBrowse() })
+            SectionHead(tx("Türkiye'de trend"), onAll = { vm.browse(by = StationOrder.Trending); onBrowse() })
             Spacer(Modifier.height(6.dp))
             if (wide) Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 trending.take(6).chunked(2).forEach { pair ->
@@ -129,7 +130,7 @@ internal fun HomeScreen(vm: MainViewModel, wide: Boolean, onHistory: () -> Unit,
         val columns = if (wide) 4 else 2
         if (genres.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
-            SectionHead("Türler", onAll = { vm.browse(); onBrowse() })
+            SectionHead(tx("Türler"), onAll = { vm.browse(); onBrowse() })
             Spacer(Modifier.height(6.dp))
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 genres.chunked(columns).forEach { line ->
@@ -161,11 +162,11 @@ private fun CarryCard(vm: MainViewModel, onBrowse: () -> Unit) {
         // Nothing listened to yet: an invitation, with no speakers.
         Row(card.heightIn(min = 132.dp).padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("Hoş geldin", color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("İlk radyonu bul", color = OnBrand, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp)
-                Text("Türkiye'den ve dünyadan binlerce radyo", color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(tx("Hoş geldin"), color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(tx("İlk radyonu bul"), color = OnBrand, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp)
+                Text(tx("Türkiye'den ve dünyadan binlerce radyo"), color = OnBrand, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
-            IconDot(Icons.Rounded.Explore, "Keşfet", size = 56.dp, iconSize = 28.dp, bg = BrandButton, tint = Color.White) { onBrowse() }
+            IconDot(Icons.Rounded.Explore, tx("Keşfet"), size = 56.dp, iconSize = 28.dp, bg = BrandButton, tint = Color.White) { onBrowse() }
         }
         return
     }
@@ -195,7 +196,7 @@ private fun CarryCard(vm: MainViewModel, onBrowse: () -> Unit) {
             Logo(c.station, 64, shape = RoundedCornerShape(18.dp))
             if (c.buffering) Box(Modifier.size(64.dp).background(BrandButton, CircleShape), Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp), color = Color.White, strokeWidth = 2.5.dp) }
             else IconDot(
-                if (c.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (c.playing) "Duraklat" else "Çal",
+                if (c.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (c.playing) tx("Duraklat") else tx("Çal"),
                 size = 64.dp, iconSize = 32.dp, bg = BrandButton, tint = Color.White,
             ) { if (c.current) vm.togglePlay() else vm.play(c.station) }
         }
@@ -213,7 +214,7 @@ private fun TrendCard(vm: MainViewModel, s: RadioStation, queue: List<RadioStati
         Logo(s, 46)
         Column(Modifier.weight(1f)) {
             Text(s.name, color = if (current) Red else MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(genreOf(s) ?: "Canlı yayın", color = Quiet, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(genreOf(s) ?: tx("Canlı yayın"), color = Quiet, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (current) EqBars(play.playing)
     }

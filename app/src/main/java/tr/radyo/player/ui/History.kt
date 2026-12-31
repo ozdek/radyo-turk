@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -64,7 +65,7 @@ internal fun SongRow(song: SongEntry, now: Boolean = false, open: Boolean = true
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            if (now) "Şimdi" else remember(song.at) { SimpleDateFormat("HH.mm", Locale.ROOT).format(Date(song.at)) },
+            if (now) tx("Şimdi") else remember(song.at) { SimpleDateFormat("HH.mm", Locale.ROOT).format(Date(song.at)) },
             Modifier.width(if (big) 62.dp else 50.dp), fontSize = if (big) 17.sp else 13.sp, fontWeight = FontWeight.Bold, color = if (now) Red else Quiet, maxLines = 1,
         )
         Column(Modifier.weight(1f)) {
@@ -80,16 +81,16 @@ internal fun SongRow(song: SongEntry, now: Boolean = false, open: Boolean = true
             Column {
                 @Composable fun action(label: String, run: () -> Unit) =
                     Text(label, Modifier.fillMaxWidth().clickable { menu = false; run() }.padding(vertical = 12.dp))
-                action("Kopyala") {
-                    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.setPrimaryClip(ClipData.newPlainText("Şarkı", song.title))
-                    Toast.makeText(ctx, "Kopyalandı", Toast.LENGTH_SHORT).show()
+                action(tx("Kopyala")) {
+                    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.setPrimaryClip(ClipData.newPlainText(tx("Şarkı"), song.title))
+                    Toast.makeText(ctx, tx("Kopyalandı"), Toast.LENGTH_SHORT).show()
                 }
-                action("YouTube'da ara") { view(ctx, SongLinks.youtube(song.title)) }
-                action("Spotify'da ara") { view(ctx, SongLinks.spotify(song.title)) }
-                action("Şarkı sözlerini ara") { view(ctx, SongLinks.lyrics(song.title)) }
+                action(tx("YouTube'da ara")) { view(ctx, SongLinks.youtube(song.title)) }
+                action(tx("Spotify'da ara")) { view(ctx, SongLinks.spotify(song.title)) }
+                action(tx("Şarkı sözlerini ara")) { view(ctx, SongLinks.lyrics(song.title)) }
             }
         },
-        confirmButton = { TextButton({ menu = false }) { Text("Kapat") } },
+        confirmButton = { TextButton({ menu = false }) { Text(tx("Kapat")) } },
     )
 }
 
@@ -107,20 +108,20 @@ internal fun HistoryScreen(vm: MainViewModel) {
     val byDay = remember(stations, times) { stations.groupBy { s -> times[s.uuid]?.let { Played.group(it, now) } ?: Played.Group.Older } }
     val songsByDay = remember(songs) { songs.groupBy { Played.group(it.at, now) } }
     Column(Modifier.fillMaxSize()) {
-        PageTitle("Geçmiş") {
-            if (stations.isNotEmpty() || songs.isNotEmpty()) Pill("Temizle", false, Modifier.padding(end = 8.dp)) { ask = true }
+        PageTitle(tx("Geçmiş")) {
+            if (stations.isNotEmpty() || songs.isNotEmpty()) Pill(tx("Temizle"), false, Modifier.padding(end = 8.dp)) { ask = true }
         }
-        Segmented(listOf("Radyolar", "Şarkılar"), page, Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { page = it }
+        Segmented(listOf(tx("Radyolar"), tx("Şarkılar")), page, Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { page = it }
         when {
-            page == 0 && stations.isEmpty() -> Text("Henüz radyo dinlenmedi.", Modifier.padding(16.dp), color = Quiet)
-            page == 1 && songs.isEmpty() -> Text("Henüz şarkı bilgisi yok. Şarkı adı gönderen radyolar dinlenince burada listelenir.", Modifier.padding(16.dp), color = Quiet)
+            page == 0 && stations.isEmpty() -> Text(tx("Henüz radyo dinlenmedi."), Modifier.padding(16.dp), color = Quiet)
+            page == 1 && songs.isEmpty() -> Text(tx("Henüz şarkı bilgisi yok. Şarkı adı gönderen radyolar dinlenince burada listelenir."), Modifier.padding(16.dp), color = Quiet)
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 Played.Group.entries.forEach { g ->
                     if (page == 0) byDay[g]?.let { list ->
-                        item(key = g.name) { SectionHead(g.label) }
+                        item(key = g.name) { SectionHead(tx(g.label)) }
                         items(list, key = { it.uuid }) { s -> StationRow(vm, s, queue = stations) }
                     } else songsByDay[g]?.let { list ->
-                        item(key = g.name) { SectionHead(g.label) }
+                        item(key = g.name) { SectionHead(tx(g.label)) }
                         items(list) { s -> Box(Modifier.padding(horizontal = 8.dp)) { SongRow(s) } }
                     }
                 }
@@ -128,8 +129,8 @@ internal fun HistoryScreen(vm: MainViewModel) {
         }
     }
     if (ask) AlertDialog(
-        onDismissRequest = { ask = false }, title = { Text("Geçmiş silinsin mi?") }, text = { Text("Dinlenen radyolar ve şarkılar silinir. Favoriler kalır.") },
-        confirmButton = { TextButton({ ask = false; vm.history.clear() }) { Text("Sil", color = Red) } },
-        dismissButton = { TextButton({ ask = false }) { Text("Vazgeç") } },
+        onDismissRequest = { ask = false }, title = { Text(tx("Geçmiş silinsin mi?")) }, text = { Text(tx("Dinlenen radyolar ve şarkılar silinir. Favoriler kalır.")) },
+        confirmButton = { TextButton({ ask = false; vm.history.clear() }) { Text(tx("Sil"), color = Red) } },
+        dismissButton = { TextButton({ ask = false }) { Text(tx("Vazgeç")) } },
     )
 }

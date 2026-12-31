@@ -1,5 +1,6 @@
 package tr.radyo.player
 
+import tr.radyo.core.tx
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.Context
@@ -118,7 +119,7 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onTracksChanged(tracks: Tracks) {
-                var h = "ICY başlığı yok"
+                var h = tx("ICY başlığı yok")
                 for (g in tracks.groups) for (i in 0 until g.length) {
                     val md = g.getTrackFormat(i).metadata ?: continue
                     for (k in 0 until md.length()) (md[k] as? IcyHeaders)?.let { h = "metaint=${it.metadataInterval}, ad=${it.name}" }
@@ -181,7 +182,7 @@ class PlaybackService : MediaLibraryService() {
             s.setMediaButtonPreferences(
                 ImmutableList.of(
                     CommandButton.Builder(CommandButton.ICON_STOP)
-                        .setDisplayName("Durdur")
+                        .setDisplayName(tx("Durdur"))
                         .setSessionCommand(SessionCommand(ACTION_STOP, Bundle.EMPTY))
                         .build(),
                 ),
@@ -320,7 +321,7 @@ class PlaybackService : MediaLibraryService() {
         CarIds.Id.Countries -> Countries.QUICK.map { countryFolder(it) } +
             StationItems.folder(StationItems.ALL_COUNTRIES, StationItems.folders.getValue(StationItems.ALL_COUNTRIES))
         CarIds.Id.AllCountries -> Countries.list().map { countryFolder(it.code) }
-        is CarIds.Id.Country -> listOf(StationItems.folder(CarIds.countryTags(id.code), "Türler")) + topStations("", id.code)
+        is CarIds.Id.Country -> listOf(StationItems.folder(CarIds.countryTags(id.code), tx("Türler"))) + topStations("", id.code)
         is CarIds.Id.CountryTags -> TAGS.map { StationItems.folder(CarIds.countryTag(id.code, it), it) }
         is CarIds.Id.CountryTag -> topStations(id.tag, id.code)
         CarIds.Id.Other -> null
@@ -330,7 +331,7 @@ class PlaybackService : MediaLibraryService() {
     private fun folderTitle(mediaId: String): String? = StationItems.folders[mediaId] ?: when (val id = CarIds.parse(mediaId)) {
         is CarIds.Id.Tag -> id.tag
         is CarIds.Id.Country -> Countries.name(id.code)
-        is CarIds.Id.CountryTags -> "Türler"
+        is CarIds.Id.CountryTags -> tx("Türler")
         is CarIds.Id.CountryTag -> id.tag
         else -> null
     }

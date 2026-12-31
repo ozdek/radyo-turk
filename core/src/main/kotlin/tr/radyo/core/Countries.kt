@@ -16,7 +16,7 @@ object Countries {
     val QUICK = listOf("TR", ALL, "DE", "NL", "FR", "GB", "US")
 
     /** Every country named in [language] (Turkish by default), sorted in that language's alphabet. */
-    fun list(language: Locale = Locale.forLanguageTag("tr")): List<Country> {
+    fun list(language: Locale = L10n.locale): List<Country> {
         val collator = Collator.getInstance(language)
         return Locale.getISOCountries()
             .map { code -> Country(code, Locale.Builder().setRegion(code).build().getDisplayCountry(language)) }
@@ -25,7 +25,7 @@ object Countries {
     }
 
     /** The menu: Turkey (the default) first, then every country, then the rest. */
-    fun menu(language: Locale = Locale.forLanguageTag("tr"), allName: String = "Tüm dünya"): List<Country> {
+    fun menu(language: Locale = L10n.locale, allName: String = tx("Tüm dünya")): List<Country> {
         val all = list(language)
         val turkey = all.firstOrNull { it.code == DEFAULT }
         return listOfNotNull(turkey, Country(ALL, allName)) + all.filter { it.code != DEFAULT }
@@ -35,7 +35,7 @@ object Countries {
      * The countries page: Turkey always first, then "all countries" (with the total), then the rest either in Turkish alphabetical
      * order or by number of stations (the biggest first).
      */
-    fun page(counts: List<NameCount>, byCount: Boolean, language: Locale = Locale.forLanguageTag("tr")): List<NameCount> {
+    fun page(counts: List<NameCount>, byCount: Boolean, language: Locale = L10n.locale): List<NameCount> {
         val collator = Collator.getInstance(language)
         val rest = counts.filter { it.name != DEFAULT }
         val sorted = if (byCount) rest.sortedByDescending { it.count } else rest.sortedWith { a, b -> collator.compare(name(a.name, language), name(b.name, language)) }
@@ -49,6 +49,6 @@ object Countries {
         return c.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
     }
 
-    fun name(code: String, language: Locale = Locale.forLanguageTag("tr"), allName: String = "Tüm dünya"): String =
+    fun name(code: String, language: Locale = L10n.locale, allName: String = tx("Tüm dünya")): String =
         if (code.isBlank()) allName else Locale.Builder().setRegion(code).build().getDisplayCountry(language).ifBlank { code }
 }

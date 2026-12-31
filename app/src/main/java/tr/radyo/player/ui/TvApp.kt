@@ -1,5 +1,8 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.L10n
+import tr.radyo.core.key
+import tr.radyo.core.tx
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -189,7 +192,7 @@ private fun TvCard(
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus(s) }
             .clip(shape).background(if (focused) focusGround() else MaterialTheme.colorScheme.surface)
             .menuKey { menu = true }
-            .combinedClickable(interactionSource = null, indication = null, onLongClick = { menu = true }, onLongClickLabel = "Menü") { vm.play(s, queue) },
+            .combinedClickable(interactionSource = null, indication = null, onLongClick = { menu = true }, onLongClickLabel = tx("Menü")) { vm.play(s, queue) },
     ) {
         if (wide) Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Logo(s, 56)
@@ -210,8 +213,8 @@ private fun TvCard(
 }
 
 private enum class Place(val label: String, val icon: ImageVector) {
-    Home("Ana sayfa", Icons.Filled.Home), Discover("Keşfet", Icons.Filled.Explore), Favorites("Favoriler", Icons.Filled.Favorite),
-    History("Geçmiş", Icons.Filled.History), Settings("Ayarlar", Icons.Filled.Settings),
+    Home(key("Ana sayfa"), Icons.Filled.Home), Discover(key("Keşfet"), Icons.Filled.Explore), Favorites(key("Favoriler"), Icons.Filled.Favorite),
+    History(key("Geçmiş"), Icons.Filled.History), Settings(key("Ayarlar"), Icons.Filled.Settings),
 }
 private enum class Sub { None, Countries, Hidden, About }
 
@@ -287,7 +290,7 @@ private fun TvRail(place: Place, focus: List<FocusRequester>, onPick: (Place) ->
                 Modifier.size(68.dp, 46.dp).clip(CircleShape).background(when { focused -> focusGround(); on -> Red; else -> Color.Transparent }),
                 contentAlignment = Alignment.Center,
             ) { Icon(p.icon, null, Modifier.size(26.dp), tint = when { focused -> FocusInk; on -> ground.onPrimary; else -> Quiet }) }
-            Text(p.label, Modifier.padding(top = 5.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (on || focused) ground.onSurface else Quiet, maxLines = 1)
+            Text(tx(p.label), Modifier.padding(top = 5.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (on || focused) ground.onSurface else Quiet, maxLines = 1)
         }
     }
 }
@@ -316,19 +319,19 @@ private fun TvHome(vm: MainViewModel, first: FocusRequester, onDiscover: () -> U
         }
         Spacer(Modifier.height(2.dp))
         if (favs.isNotEmpty()) {
-            TvHead("Favorilerin", Modifier.padding(start = 36.dp))
+            TvHead(tx("Favorilerin"), Modifier.padding(start = 36.dp))
             LazyRow(contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 items(favs, key = { it.uuid }) { s -> TvCard(vm, s, favs, Modifier.width(168.dp)) { seen = it } }
             }
         }
         if (trending.isNotEmpty()) {
-            TvHead("Türkiye'de trend", Modifier.padding(start = 36.dp))
+            TvHead(tx("Türkiye'de trend"), Modifier.padding(start = 36.dp))
             LazyRow(contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 items(trending, key = { it.uuid }) { s -> TvCard(vm, s, trending, Modifier.width(248.dp), wide = true) { seen = it } }
             }
         }
         if (genres.isNotEmpty()) {
-            TvHead("Türler", Modifier.padding(start = 36.dp))
+            TvHead(tx("Türler"), Modifier.padding(start = 36.dp))
             LazyRow(contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 items(genres) { (tag, name, color) -> TvGenre(name, color) { vm.browse(tag); onDiscover() } }
             }
@@ -353,10 +356,10 @@ private fun TvHero(vm: MainViewModel, s: RadioStation?, carry: Carry?, focus: Fo
     val shape = RoundedCornerShape(30.dp)
     val own = carry?.takeIf { it.station.uuid == s?.uuid }
     val line = when {
-        s == null -> "Radyoları görmek için OK"
+        s == null -> tx("Radyoları görmek için OK")
         own?.current == true -> own.label + " · " + own.detail
-        own != null -> own.label + " · Çalmak için OK"
-        else -> listOfNotNull(genreOf(s), s.bitrate.takeIf { it > 0 }?.let { "$it kbps" }, "Çalmak için OK").joinToString(" · ")
+        own != null -> own.label + tx(" · Çalmak için OK")
+        else -> listOfNotNull(genreOf(s), s.bitrate.takeIf { it > 0 }?.let { tx("%1\$s kbps", it) }, tx("Çalmak için OK")).joinToString(" · ")
     }
     Box(
         Modifier.padding(start = 36.dp, end = 48.dp).fillMaxWidth().height(164.dp)
@@ -403,39 +406,39 @@ private fun TvDiscover(vm: MainViewModel, first: FocusRequester, onCountries: ()
     Column(Modifier.fillMaxSize().padding(top = 28.dp)) {
         Row(Modifier.padding(start = 36.dp, end = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                TvTitle("Keşfet")
-                if (!searching) Text("Favori ve diğer seçenekler için radyoda OK'a basılı tut", fontSize = 16.sp, color = Quiet, maxLines = 1)
+                TvTitle(tx("Keşfet"))
+                if (!searching) Text(tx("Favori ve diğer seçenekler için radyoda OK'a basılı tut"), fontSize = 16.sp, color = Quiet, maxLines = 1)
             }
-            if (searching) SearchPill(query, vm::setQuery, "Radyo adı", Modifier.width(420.dp).padding(end = 12.dp), field)
+            if (searching) SearchPill(query, vm::setQuery, tx("Radyo adı"), Modifier.width(420.dp).padding(end = 12.dp), field)
             TvButton({ if (searching) vm.setQuery(""); searching = !searching }, selected = query.isNotEmpty(), shape = CircleShape, padding = chip) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Search, null, Modifier.size(22.dp))
-                    Text(if (searching) "Aramayı kapat" else "Ara", Modifier.padding(start = 10.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(if (searching) tx("Aramayı kapat") else tx("Ara"), Modifier.padding(start = 10.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
         LazyRow(Modifier.focusRequester(chips).focusRestorer().focusGroup().padding(top = 14.dp), contentPadding = PaddingValues(start = 36.dp, end = 48.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { TvChip("Sıra: " + orderLabel(order), false) { vm.setOrder(StationOrder.entries[(order.ordinal + 1) % StationOrder.entries.size]) } }
-            item { TvChip("Tür: " + if (tag.isEmpty()) "Hepsi" else titled(tag), tag.isNotEmpty()) { vm.loadOptions(); picker = 1 } }
-            item { TvChip("Ülke: " + Countries.name(country), false, onClick = onCountries) }
-            item { TvChip("Dil: " + if (language.isEmpty()) "Hepsi" else titled(language), language.isNotEmpty()) { vm.loadOptions(); picker = 2 } }
-            item { TvChip(if (grid) "Görünüm: Izgara" else "Görünüm: Liste", false) { vm.setGrid(!grid) } }
+            item { TvChip(tx("Sıra: ") + orderLabel(order), false) { vm.setOrder(StationOrder.entries[(order.ordinal + 1) % StationOrder.entries.size]) } }
+            item { TvChip(tx("Tür: ") + if (tag.isEmpty()) tx("Hepsi") else titled(tag), tag.isNotEmpty()) { vm.loadOptions(); picker = 1 } }
+            item { TvChip(tx("Ülke: ") + Countries.name(country), false, onClick = onCountries) }
+            item { TvChip(tx("Dil: ") + if (language.isEmpty()) tx("Hepsi") else titled(language), language.isNotEmpty()) { vm.loadOptions(); picker = 2 } }
+            item { TvChip(if (grid) tx("Görünüm: Izgara") else tx("Görünüm: Liste"), false) { vm.setGrid(!grid) } }
         }
         // Up from any station goes to the filters, also from the columns on the right, which have none above them.
         Box(Modifier.weight(1f).fillMaxWidth().focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Up) chips.requestFocus() } }.focusGroup()) {
             TvStations(vm, rows, null, grid, favs, canHide = true, first = first, loading = state.loading && state.stations.isNotEmpty(), more = vm::loadMore)
             when {
                 state.loading && state.stations.isEmpty() -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                state.error && state.stations.isEmpty() -> TvButton(vm::retry, Modifier.align(Alignment.Center), focusRequester = first) { Text("İstasyonlar alınamadı. Tekrar denemek için OK'a basın.", fontSize = 20.sp) }
+                state.error && state.stations.isEmpty() -> TvButton(vm::retry, Modifier.align(Alignment.Center), focusRequester = first) { Text(tx("İstasyonlar alınamadı. Tekrar denemek için OK'a basın."), fontSize = 20.sp) }
                 !state.loading && rows.isEmpty() -> Text(
-                    if (state.stations.isEmpty()) "İstasyon bulunamadı." else "Bu listedeki her istasyon gizli. Ayarlar'daki Gizlenenler'den geri getirebilirsiniz.",
+                    if (state.stations.isEmpty()) tx("İstasyon bulunamadı.") else tx("Bu listedeki her istasyon gizli. Ayarlar'daki Gizlenenler'den geri getirebilirsiniz."),
                     Modifier.align(Alignment.Center), fontSize = 20.sp, color = Quiet,
                 )
             }
         }
     }
-    if (picker == 1) TvPicker("Türler", "Hepsi", (TAGS + tagOptions.map { it.name }).distinct(), tag, { if (it != tag) vm.setTag(it.ifEmpty { tag }) }) { picker = 0 }
-    if (picker == 2) TvPicker("Diller", "Tüm diller", languageOptions.map { it.name }, language, { if (it != language) vm.setLanguage(it.ifEmpty { language }) }) { picker = 0 }
+    if (picker == 1) TvPicker(tx("Türler"), tx("Hepsi"), (TAGS + tagOptions.map { it.name }).distinct(), tag, { if (it != tag) vm.setTag(it.ifEmpty { tag }) }) { picker = 0 }
+    if (picker == 2) TvPicker(tx("Diller"), tx("Tüm diller"), languageOptions.map { it.name }, language, { if (it != language) vm.setLanguage(it.ifEmpty { language }) }) { picker = 0 }
 }
 
 @Composable
@@ -491,10 +494,10 @@ private fun TvFavorites(vm: MainViewModel, first: FocusRequester) {
     var arrange by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(top = 28.dp)) {
         Row(Modifier.padding(start = 36.dp, end = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            TvTitle("Favoriler", Modifier.weight(1f))
-            if (favs.size > 1) TvChip(if (arrange) "Bitti" else "Sırala", arrange) { arrange = !arrange }
+            TvTitle(tx("Favoriler"), Modifier.weight(1f))
+            if (favs.size > 1) TvChip(if (arrange) tx("Bitti") else tx("Sırala"), arrange) { arrange = !arrange }
         }
-        if (favs.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Henüz favori yok. Bir radyoda OK'a basılı tutup \"Favoriye ekle\"yi seçin.", fontSize = 20.sp, color = Quiet) }
+        if (favs.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text(tx("Henüz favori yok. Bir radyoda OK'a basılı tutup \"Favoriye ekle\"yi seçin."), fontSize = 20.sp, color = Quiet) }
         else if (arrange) LazyColumn(contentPadding = PaddingValues(start = 36.dp, end = 48.dp, top = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(favs, key = { it.uuid }) { s -> TvFavoriteEditRow(vm, s, first = s.uuid == favs.first().uuid, last = s.uuid == favs.last().uuid) }
         } else TvStations(vm, favs, favs, grid, favs, canHide = false, first = first)
@@ -514,7 +517,7 @@ private fun TvNowBar(vm: MainViewModel) {
             Logo(s, 56, play.cover, RoundedCornerShape(16.dp))
             Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
                 Text(play.song ?: s.name, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (play.song != null) s.name else if (play.buffering) "Bağlanıyor…" else "Canlı yayın", fontSize = 16.sp, color = Quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (play.song != null) s.name else if (play.buffering) tx("Bağlanıyor…") else tx("Canlı yayın"), fontSize = 16.sp, color = Quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             EqBars(play.playing, size = 24.dp)
         }
@@ -538,37 +541,43 @@ private fun TvSettings(vm: MainViewModel, modifier: Modifier, first: FocusReques
     val genres by vm.homeGenres.collectAsStateWithLifecycle()
     var pickGenres by remember { mutableStateOf(false) }
     var naming by remember { mutableStateOf(false) }
+    var pickingLanguage by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
     val nameRow = remember { FocusRequester() }
     val nameField = remember { FocusRequester() }
     BackHandler(naming) { naming = false; runCatching { nameRow.requestFocus() } }
     val hailed = greetingLine(vm)
     if (pickGenres) TvHomeGenres(vm, genres) { pickGenres = false }
     Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TvTitle("Ayarlar")
-        TvLine("Tema", listOf("Koyu", "Siyah", "Açık", "Sistem")[theme], first) { vm.setTheme((theme + 1) % 4) }
-        TvLine("Selamlama hitabı", "Örnek: $hailed", nameRow) { naming = !naming }
+        TvTitle(tx("Ayarlar"))
+        TvLine(tx("Tema"), listOf(tx("Koyu"), tx("Siyah"), tx("Açık|tema"), tx("Sistem"))[theme], first) { vm.setTheme((theme + 1) % 4) }
+        TvLine(languageTitle(), languageName(ctx)) { pickingLanguage = true }
+        if (pickingLanguage) TvDialog(languageTitle(), { pickingLanguage = false }) { focus ->
+            languageChoices().forEach { (code, name) -> TvItem(name, focus.takeIf { code == "" }) { pickingLanguage = false; pickLanguage(ctx, code) } }
+        }
+        TvLine(tx("Selamlama hitabı"), tx("Örnek: %1\$s", hailed), nameRow) { naming = !naming }
         if (naming) {
             // The field sits in the page rather than in a dialog; the keyboard's "done" closes it again.
             HailField(vm, ground = MaterialTheme.colorScheme.surface, focus = nameField) { naming = false; runCatching { nameRow.requestFocus() } }
             LaunchedEffect(Unit) { runCatching { nameField.requestFocus() } }
         }
-        TvLine("Kapak renkleri", onOff(colors)) { vm.setCoverColors(!colors) }
-        TvLine("Oynatıcı", if (full) "Tam ekran" else "Bölünmüş ekran") { vm.setFullPlayer(!full) }
-        TvLine("Ana sayfa türleri", "${genres.size} tür açık") { pickGenres = true }
-        TvLine("Açılışta favorilerden başla", onOff(startFav)) { vm.setStartFavorites(!startFav) }
-        TvLine("Açılışta çal", listOf("Hiçbiri", "Son radyo", "İlk favori")[startPlay]) { vm.setStartPlay((startPlay + 1) % 3) }
-        TvLine("Albüm kapakları", onOff(covers)) { vm.setCovers(!covers) }
-        TvLine("Şarkı sözleri", onOff(lyrics)) { vm.setLyrics(!lyrics) }
-        TvLine("Yuvarlak logolar", onOff(round)) { vm.setRoundLogos(!round) }
-        TvLine("Eksik logoları internetten ara", onOff(logos)) { vm.setLogoSearch(!logos) }
-        TvHead("Güncelleme", Modifier.padding(top = 12.dp))
+        TvLine(tx("Kapak renkleri"), onOff(colors)) { vm.setCoverColors(!colors) }
+        TvLine(tx("Oynatıcı"), if (full) tx("Tam ekran") else tx("Bölünmüş ekran")) { vm.setFullPlayer(!full) }
+        TvLine(tx("Ana sayfa türleri"), tx("%1\$s tür açık", genres.size)) { pickGenres = true }
+        TvLine(tx("Açılışta favorilerden başla"), onOff(startFav)) { vm.setStartFavorites(!startFav) }
+        TvLine(tx("Açılışta çal"), listOf(tx("Hiçbiri"), tx("Son radyo"), tx("İlk favori"))[startPlay]) { vm.setStartPlay((startPlay + 1) % 3) }
+        TvLine(tx("Albüm kapakları"), onOff(covers)) { vm.setCovers(!covers) }
+        TvLine(tx("Şarkı sözleri"), onOff(lyrics)) { vm.setLyrics(!lyrics) }
+        TvLine(tx("Yuvarlak logolar"), onOff(round)) { vm.setRoundLogos(!round) }
+        TvLine(tx("Eksik logoları internetten ara"), onOff(logos)) { vm.setLogoSearch(!logos) }
+        TvHead(tx("Güncelleme"), Modifier.padding(top = 12.dp))
         TvLine(updateAction(state), updateText(state, vm.updater.current)) {
             if (state is UpdateState.Ready || state is UpdateState.Available) vm.installUpdate() else if (!updateBusy(state)) vm.checkForUpdate()
         }
-        TvLine("Otomatik güncelleme", onOff(auto)) { vm.updater.setAuto(!auto) }
-        TvHead("Diğer", Modifier.padding(top = 12.dp))
-        TvLine("Gizlenenler", "Elle gizlenenler ve kopyalar") { open(Sub.Hidden) }
-        TvLine("Hakkında", "Sürüm " + vm.updater.current) { open(Sub.About) }
+        TvLine(tx("Otomatik güncelleme"), onOff(auto)) { vm.updater.setAuto(!auto) }
+        TvHead(tx("Diğer"), Modifier.padding(top = 12.dp))
+        TvLine(tx("Gizlenenler"), tx("Elle gizlenenler ve kopyalar")) { open(Sub.Hidden) }
+        TvLine(tx("Hakkında"), tx("Sürüm ") + vm.updater.current) { open(Sub.About) }
     }
 }
 
@@ -577,11 +586,11 @@ private fun TvSettings(vm: MainViewModel, modifier: Modifier, first: FocusReques
 private fun TvHomeGenres(vm: MainViewModel, chosen: Set<String>, onClose: () -> Unit) {
     val focus = remember { FocusRequester() }
     AlertDialog(
-        onDismissRequest = onClose, title = { Text("Ana sayfa türleri") }, confirmButton = {},
+        onDismissRequest = onClose, title = { Text(tx("Ana sayfa türleri")) }, confirmButton = {},
         text = {
             LazyColumn(Modifier.heightIn(max = 340.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(GENRES) { (tag, name) -> TvLine(name, onOff(tag in chosen), focus.takeIf { tag == GENRES.first().first }) { vm.toggleHomeGenre(tag) } }
-                item { TvButton(onClose, Modifier.fillMaxWidth()) { Text("Tamam", fontSize = 20.sp, fontWeight = FontWeight.Bold) } }
+                item { TvButton(onClose, Modifier.fillMaxWidth()) { Text(tx("Tamam"), fontSize = 20.sp, fontWeight = FontWeight.Bold) } }
             }
         },
     )
@@ -597,15 +606,15 @@ internal fun TvStationMenu(vm: MainViewModel, s: RadioStation, isFav: Boolean, c
     val ctx = LocalContext.current
     var details by remember { mutableStateOf(false) }
     if (expanded) TvDialog(s.name, onDismiss) { focus ->
-        TvItem(if (isFav) "Favoriden çıkar" else "Favoriye ekle", focus) {
-            onDismiss(); vm.favorites.toggle(s); toast(ctx, if (isFav) "Favorilerden çıkarıldı" else "Favorilere eklendi")
+        TvItem(if (isFav) tx("Favoriden çıkar") else tx("Favoriye ekle"), focus) {
+            onDismiss(); vm.favorites.toggle(s); toast(ctx, if (isFav) tx("Favorilerden çıkarıldı") else tx("Favorilere eklendi"))
         }
-        TvItem("Ayrıntılar") { onDismiss(); details = true }
-        if (canHide) TvItem("Bu radyoyu gizle") { onDismiss(); vm.hidden.hide(s); toast(ctx, "Gizlendi. Ayarlar > Gizlenenler'den geri alınır") }
+        TvItem(tx("Ayrıntılar")) { onDismiss(); details = true }
+        if (canHide) TvItem(tx("Bu radyoyu gizle")) { onDismiss(); vm.hidden.hide(s); toast(ctx, tx("Gizlendi. Ayarlar > Gizlenenler'den geri alınır")) }
         // Set with an earlier version, which offered it here: there has to be a way to turn it off.
         val alarm = remember { Alarm.get(ctx) }
-        if (alarm.enabled) TvItem("Alarmı kapat") { onDismiss(); Alarm.set(ctx, alarm.copy(enabled = false)); toast(ctx, "Alarm kapatıldı") }
-        TvItem("Kapat", onClick = onDismiss)
+        if (alarm.enabled) TvItem(tx("Alarmı kapat")) { onDismiss(); Alarm.set(ctx, alarm.copy(enabled = false)); toast(ctx, tx("Alarm kapatıldı")) }
+        TvItem(tx("Kapat"), onClick = onDismiss)
     }
     if (details) TvStationDetails(vm, s) { details = false }
 }
@@ -618,13 +627,13 @@ private fun TvStationDetails(vm: MainViewModel, saved: RadioStation, onClose: ()
     LaunchedEffect(saved.uuid) { s = vm.details(saved) }
     TvDialog(s.name, onClose) { focus ->
         listOf(
-            "Ülke" to if (s.country.isBlank()) "" else Countries.name(s.country),
-            "Dil" to s.language,
-            "Biçim" to listOf(s.codec, if (s.bitrate > 0) "${s.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · "),
-            "Türler" to s.tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", "),
-            "Web sitesi" to s.homepage,
-            "Oy" to if (s.votes > 0) s.votes.toString() else "",
-            "Dinlenme" to if (s.clicks > 0) s.clicks.toString() else "",
+            tx("Ülke") to if (s.country.isBlank()) "" else Countries.name(s.country),
+            tx("Dil") to s.language,
+            tx("Biçim") to listOf(s.codec, if (s.bitrate > 0) "${s.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · "),
+            tx("Türler") to s.tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", "),
+            tx("Web sitesi") to s.homepage,
+            tx("Oy") to if (s.votes > 0) s.votes.toString() else "",
+            tx("Dinlenme") to if (s.clicks > 0) s.clicks.toString() else "",
         ).filter { it.second.isNotBlank() }.forEach { (k, v) ->
             Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
                 Text(k, Modifier.width(120.dp), fontSize = 17.sp, color = Quiet)
@@ -632,8 +641,8 @@ private fun TvStationDetails(vm: MainViewModel, saved: RadioStation, onClose: ()
             }
         }
         Spacer(Modifier.height(8.dp))
-        TvItem("Kapat", focus, onClose)
-        TvItem("Oy ver") { scope.launch { toast(ctx, if (vm.vote(s)) "Oyunuz alındı" else "Oy verilemedi (günde bir kez verilebilir)") } }
+        TvItem(tx("Kapat"), focus, onClose)
+        TvItem(tx("Oy ver")) { scope.launch { toast(ctx, if (vm.vote(s)) tx("Oyunuz alındı") else tx("Oy verilemedi (günde bir kez verilebilir)")) } }
     }
 }
 
@@ -665,7 +674,7 @@ private val OK_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 private fun TvItem(label: String, focus: FocusRequester? = null, onClick: () -> Unit) =
     TvButton(onClick, Modifier.fillMaxWidth(), focusRequester = focus) { Text(label, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
 
-private fun onOff(on: Boolean) = if (on) "Açık" else "Kapalı"
+private fun onOff(on: Boolean) = if (on) tx("Açık") else tx("Kapalı")
 
 @Composable
 private fun TvLine(title: String, value: String, focus: FocusRequester? = null, onClick: () -> Unit) =
@@ -698,7 +707,7 @@ private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, can
         Spacer(Modifier.width(8.dp))
         TvButton({ vm.favorites.toggle(s) }) {
             Icon(
-                if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (isFav) "Favoriden çıkar" else "Favoriye ekle",
+                if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (isFav) tx("Favoriden çıkar") else tx("Favoriye ekle"),
                 tint = if (isFav) Red else Quiet, modifier = Modifier.size(24.dp),
             )
         }
@@ -706,7 +715,7 @@ private fun TvStationRow(vm: MainViewModel, s: RadioStation, isFav: Boolean, can
         var menu by remember { mutableStateOf(false) }
         Box {
             TvButton({ menu = true }) {
-                Icon(Icons.Filled.MoreVert, "Menü", tint = Quiet, modifier = Modifier.size(24.dp))
+                Icon(Icons.Filled.MoreVert, tx("Menü"), tint = Quiet, modifier = Modifier.size(24.dp))
             }
             StationMenu(vm, s, canHide, menu) { menu = false }
         }
@@ -722,13 +731,13 @@ private fun TvFavoriteEditRow(vm: MainViewModel, s: RadioStation, first: Boolean
             Spacer(Modifier.width(16.dp))
             Text(s.name, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (!first) TvButton({ vm.favorites.move(s.uuid, -1) }) { Icon(Icons.Filled.KeyboardArrowUp, "Yukarı al", modifier = Modifier.size(28.dp)) }
+        if (!first) TvButton({ vm.favorites.move(s.uuid, -1) }) { Icon(Icons.Filled.KeyboardArrowUp, tx("Yukarı al"), modifier = Modifier.size(28.dp)) }
         else Spacer(Modifier.width(60.dp))
         Spacer(Modifier.width(8.dp))
-        if (!last) TvButton({ vm.favorites.move(s.uuid, 1) }) { Icon(Icons.Filled.KeyboardArrowDown, "Aşağı al", modifier = Modifier.size(28.dp)) }
+        if (!last) TvButton({ vm.favorites.move(s.uuid, 1) }) { Icon(Icons.Filled.KeyboardArrowDown, tx("Aşağı al"), modifier = Modifier.size(28.dp)) }
         else Spacer(Modifier.width(60.dp))
         Spacer(Modifier.width(8.dp))
-        TvButton({ vm.favorites.toggle(s) }) { Icon(Icons.Filled.Favorite, "Favoriden çıkar", tint = Red, modifier = Modifier.size(28.dp)) }
+        TvButton({ vm.favorites.toggle(s) }) { Icon(Icons.Filled.Favorite, tx("Favoriden çıkar"), tint = Red, modifier = Modifier.size(28.dp)) }
     }
 }
 
@@ -741,14 +750,14 @@ private fun TvHidden(vm: MainViewModel, modifier: Modifier, first: FocusRequeste
     LazyColumn(modifier, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item {
             TvButton({ vm.hidden.setAuto(!auto) }, Modifier.fillMaxWidth(), focusRequester = first) {
-                Text("Aynı radyoyu iki kez gösterme: " + if (auto) "Açık" else "Kapalı", fontSize = 20.sp)
+                Text(tx("Aynı radyoyu iki kez gösterme: ") + if (auto) tx("Açık") else tx("Kapalı"), fontSize = 20.sp)
             }
         }
-        item { Text("Gizlediklerim (${manual.size})", color = Red, fontSize = 20.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
-        if (manual.isEmpty()) item { Text("Henüz gizlediğiniz bir radyo yok. Bir radyoda OK'a basılı tutup Gizle'yi seçin.", color = Quiet, fontSize = 16.sp, modifier = Modifier.padding(start = 16.dp)) }
+        item { Text(tx("Gizlediklerim (%1\$s)", manual.size), color = Red, fontSize = 20.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
+        if (manual.isEmpty()) item { Text(tx("Henüz gizlediğiniz bir radyo yok. Bir radyoda OK'a basılı tutup Gizle'yi seçin."), color = Quiet, fontSize = 16.sp, modifier = Modifier.padding(start = 16.dp)) }
         items(manual, key = { "m:" + it.uuid }) { s -> TvHiddenRow(vm, s) { vm.hidden.unhide(s.uuid) } }
-        item { Text("Otomatik gizlenen kopyalar (${shown.duplicates.size})", color = Red, fontSize = 20.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
-        item { Text(if (auto) "Şu anki listede ikinci kez geçen radyolar." else "Otomatik gizleme kapalı.", color = Quiet, fontSize = 16.sp, modifier = Modifier.padding(start = 16.dp)) }
+        item { Text(tx("Otomatik gizlenen kopyalar (%1\$s)", shown.duplicates.size), color = Red, fontSize = 20.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
+        item { Text(if (auto) tx("Şu anki listede ikinci kez geçen radyolar.") else tx("Otomatik gizleme kapalı."), color = Quiet, fontSize = 16.sp, modifier = Modifier.padding(start = 16.dp)) }
         items(shown.duplicates, key = { "d:" + it.uuid }) { s -> TvHiddenRow(vm, s) { vm.hidden.forceShow(s.uuid) } }
     }
 }
@@ -764,7 +773,7 @@ private fun TvHiddenRow(vm: MainViewModel, s: RadioStation, onShow: () -> Unit) 
             }
         }
         Spacer(Modifier.width(8.dp))
-        TvButton(onShow) { Text("Göster", fontSize = 18.sp) }
+        TvButton(onShow) { Text(tx("Göster"), fontSize = 18.sp) }
     }
 }
 
@@ -789,16 +798,16 @@ private fun TvAbout(vm: MainViewModel, modifier: Modifier, first: FocusRequester
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.padding(start = 16.dp)) { AboutHeader(vm.updater.current) }
         Text(ABOUT_SUMMARY, fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp, top = 6.dp))
-        Text(ABOUT_SUMMARY_EN, fontSize = 15.sp, color = Quiet, modifier = Modifier.padding(start = 16.dp))
-        Text("Teşekkürler", fontSize = 20.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+        if (L10n.code == "tr") Text(ABOUT_SUMMARY_EN, fontSize = 15.sp, color = Quiet, modifier = Modifier.padding(start = 16.dp))
+        Text(tx("Teşekkürler"), fontSize = 20.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Text(THANKS, fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp))
         TvButton({ openWithChooser(ctx, TELEGRAM_URL) }, Modifier.fillMaxWidth(), focusRequester = first) {
-            Column { Text("Telegram kanalı", fontSize = 14.sp, color = Quiet); Text("t.me/firetvturk", fontSize = 20.sp, color = Red) }
+            Column { Text(tx("Telegram kanalı"), fontSize = 14.sp, color = Quiet); Text("t.me/firetvturk", fontSize = 20.sp, color = Red) }
         }
         TvButton({ openWithChooser(ctx, GITHUB_URL) }, Modifier.fillMaxWidth()) {
-            Column { Text("Kaynak kodu (GPL-3.0)", fontSize = 14.sp, color = Quiet); Text("github.com/ozdek/radyo-turk", fontSize = 20.sp, color = Red) }
+            Column { Text(tx("Kaynak kodu (GPL-3.0)"), fontSize = 14.sp, color = Quiet); Text("github.com/ozdek/radyo-turk", fontSize = 20.sp, color = Red) }
         }
-        Text("Tanılama (çalan radyo)", fontSize = 20.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+        Text(tx("Tanılama (çalan radyo)"), fontSize = 20.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Box(Modifier.padding(start = 16.dp)) { StreamDiagnostics(16.sp) }
     }
 }
@@ -809,14 +818,14 @@ private fun TvHistory(vm: MainViewModel, modifier: Modifier, first: FocusRequest
     val stations by vm.history.stations.collectAsStateWithLifecycle()
     val songs by vm.history.songs.collectAsStateWithLifecycle()
     LazyColumn(modifier, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        item { TvTitle("Geçmiş") }
-        if (stations.isEmpty()) item { Text("Henüz radyo dinlenmedi.", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
+        item { TvTitle(tx("Geçmiş")) }
+        if (stations.isEmpty()) item { Text(tx("Henüz radyo dinlenmedi."), fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
         items(stations, key = { "s:" + it.uuid }) { s ->
             TvStationRow(vm, s, isFav = vm.favorites.isFavorite(s.uuid), canHide = false, requester = if (s.uuid == stations.first().uuid) first else null, queue = stations)
         }
-        if (stations.isNotEmpty() || songs.isNotEmpty()) item { TvButton({ vm.history.clear() }) { Text("Geçmişi temizle", fontSize = 18.sp) } }
-        item { Text("Son şarkılar", fontSize = 22.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
-        if (songs.isEmpty()) item { Text("Henüz şarkı bilgisi yok.", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
+        if (stations.isNotEmpty() || songs.isNotEmpty()) item { TvButton({ vm.history.clear() }) { Text(tx("Geçmişi temizle"), fontSize = 18.sp) } }
+        item { Text(tx("Son şarkılar"), fontSize = 22.sp, color = Red, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) }
+        if (songs.isEmpty()) item { Text(tx("Henüz şarkı bilgisi yok."), fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
         items(songs.take(30)) { e ->
             Box(Modifier.padding(start = 16.dp)) { SongRow(e) }
         }
@@ -831,9 +840,9 @@ private fun TvCountries(vm: MainViewModel, modifier: Modifier, first: FocusReque
     val byCount by vm.countriesByCount.collectAsStateWithLifecycle()
     val all = remember(counts, byCount) { Countries.page(counts, byCount) }
     LazyColumn(modifier, contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        item { TvTitle("Ülkeler") }
-        item { TvButton({ vm.setCountriesByCount(!byCount) }, Modifier.fillMaxWidth(), focusRequester = first) { Text("Sıra: " + if (byCount) "İstasyon sayısı" else "A-Z", fontSize = 18.sp) } }
-        if (counts.isEmpty()) item { Text("Yükleniyor…", fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
+        item { TvTitle(tx("Ülkeler")) }
+        item { TvButton({ vm.setCountriesByCount(!byCount) }, Modifier.fillMaxWidth(), focusRequester = first) { Text(tx("Sıra: ") + if (byCount) tx("İstasyon sayısı") else "A-Z", fontSize = 18.sp) } }
+        if (counts.isEmpty()) item { Text(tx("Yükleniyor…"), fontSize = 18.sp, modifier = Modifier.padding(start = 16.dp)) }
         items(all, key = { it.name }) { c ->
             val (flag, name, n) = countryLine(c)
             TvButton({ vm.openCountry(c.name); onPicked() }, Modifier.fillMaxWidth()) {
@@ -841,7 +850,7 @@ private fun TvCountries(vm: MainViewModel, modifier: Modifier, first: FocusReque
                     Text(flag, fontSize = 24.sp)
                     Spacer(Modifier.width(14.dp))
                     Text(name, fontSize = 18.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("$n istasyon", fontSize = 14.sp, color = Quiet)
+                    Text(tx("%1\$s istasyon", n), fontSize = 14.sp, color = Quiet)
                 }
             }
         }

@@ -1,0 +1,1190 @@
+= ICY başlığı yok
+en No ICY header
+de Kein ICY-Header
+fr Pas d’en-tête ICY
+es Sin cabecera ICY
+pt Sem cabeçalho ICY
+it Nessuna intestazione ICY
+ru Нет заголовка ICY
+ar لا توجد ترويسة ICY
+hi कोई ICY हेडर नहीं
+id Tidak ada header ICY
+ja ICY ヘッダーなし
+ko ICY 헤더 없음
+zh 无 ICY 标头
+= Durdur
+en Stop
+de Stopp
+fr Arrêter
+es Detener
+pt Parar
+it Interrompi
+ru Стоп
+ar إيقاف
+hi रोकें
+id Hentikan
+ja 停止
+ko 정지
+zh 停止
+= Türler
+en Genres
+de Genres
+fr Genres
+es Géneros
+pt Gêneros
+it Generi
+ru Жанры
+ar الأنواع
+hi शैलियाँ
+id Genre
+ja ジャンル
+ko 장르
+zh 类型
+= Canlı yayın
+en Live
+de Live
+fr En direct
+es En directo
+pt Ao vivo
+it In diretta
+ru Прямой эфир
+ar بث مباشر
+hi लाइव
+id Siaran langsung
+ja ライブ
+ko 라이브
+zh 直播
+= Favoriler
+en Favorites
+de Favoriten
+fr Favoris
+es Favoritos
+pt Favoritos
+it Preferiti
+ru Избранное
+ar المفضلة
+hi पसंदीदा
+id Favorit
+ja お気に入り
+ko 즐겨찾기
+zh 收藏
+= En çok dinlenenler
+en Most listened
+de Meistgehört
+fr Les plus écoutées
+es Más escuchadas
+pt Mais ouvidas
+it Più ascoltate
+ru Самые слушаемые
+ar الأكثر استماعًا
+hi सबसे ज़्यादा सुने गए
+id Paling sering didengar
+ja よく聴く局
+ko 가장 많이 들은 방송
+zh 最常收听
+= Ülkeler
+en Countries
+de Länder
+fr Pays
+es Países
+pt Países
+it Paesi
+ru Страны
+ar البلدان
+hi देश
+id Negara
+ja 国
+ko 국가
+zh 国家
+= Tüm ülkeler (A–Z)
+en All countries (A–Z)
+de Alle Länder (A–Z)
+fr Tous les pays (A–Z)
+es Todos los países (A–Z)
+pt Todos os países (A–Z)
+it Tutti i paesi (A–Z)
+ru Все страны (А–Я)
+ar كل البلدان (أ–ي)
+hi सभी देश (A–Z)
+id Semua negara (A–Z)
+ja すべての国（A–Z）
+ko 모든 국가(A–Z)
+zh 所有国家（A–Z）
+= GitHub'a ulaşılamadı. İnternet bağlantınızı kontrol edin.
+en Could not reach GitHub. Check your internet connection.
+de GitHub ist nicht erreichbar. Prüfe deine Internetverbindung.
+fr Impossible de joindre GitHub. Vérifiez votre connexion internet.
+es No se pudo conectar con GitHub. Comprueba tu conexión a internet.
+pt Não foi possível acessar o GitHub. Verifique sua conexão com a internet.
+it Impossibile raggiungere GitHub. Controlla la connessione internet.
+ru Не удалось связаться с GitHub. Проверьте подключение к интернету.
+ar تعذر الوصول إلى GitHub. تحقق من اتصالك بالإنترنت.
+hi GitHub से संपर्क नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें।
+id Tidak dapat menghubungi GitHub. Periksa koneksi internet Anda.
+ja GitHub に接続できませんでした。インターネット接続を確認してください。
+ko GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하세요.
+zh 无法连接 GitHub。请检查网络连接。
+= İndirilen dosya doğrulanamadı. Daha sonra tekrar deneyin.
+en The downloaded file could not be verified. Try again later.
+de Die heruntergeladene Datei konnte nicht überprüft werden. Versuche es später erneut.
+fr Le fichier téléchargé n’a pas pu être vérifié. Réessayez plus tard.
+es No se pudo verificar el archivo descargado. Inténtalo más tarde.
+pt Não foi possível verificar o arquivo baixado. Tente novamente mais tarde.
+it Impossibile verificare il file scaricato. Riprova più tardi.
+ru Не удалось проверить загруженный файл. Повторите попытку позже.
+ar تعذر التحقق من الملف المنزّل. حاول لاحقًا.
+hi डाउनलोड की गई फ़ाइल सत्यापित नहीं हो सकी। बाद में फिर कोशिश करें।
+id Berkas unduhan tidak dapat diverifikasi. Coba lagi nanti.
+ja ダウンロードしたファイルを検証できませんでした。後でもう一度お試しください。
+ko 다운로드한 파일을 확인할 수 없습니다. 나중에 다시 시도하세요.
+zh 无法验证下载的文件。请稍后重试。
+= Güncelleme indirilemedi. Daha sonra tekrar deneyin.
+en Could not download the update. Try again later.
+de Das Update konnte nicht heruntergeladen werden. Versuche es später erneut.
+fr Impossible de télécharger la mise à jour. Réessayez plus tard.
+es No se pudo descargar la actualización. Inténtalo más tarde.
+pt Não foi possível baixar a atualização. Tente novamente mais tarde.
+it Impossibile scaricare l’aggiornamento. Riprova più tardi.
+ru Не удалось скачать обновление. Повторите попытку позже.
+ar تعذر تنزيل التحديث. حاول لاحقًا.
+hi अपडेट डाउनलोड नहीं हो सका। बाद में फिर कोशिश करें।
+id Pembaruan tidak dapat diunduh. Coba lagi nanti.
+ja 更新をダウンロードできませんでした。後でもう一度お試しください。
+ko 업데이트를 다운로드할 수 없습니다. 나중에 다시 시도하세요.
+zh 无法下载更新。请稍后重试。
+= Uygulama artık 14 dilde. Ayarlar > Dil'den seç.
+en The app now speaks 14 languages. Choose in Settings > Language.
+de Die App gibt es jetzt in 14 Sprachen. Wähle unter Einstellungen > Sprache.
+fr L’application parle maintenant 14 langues. Choisissez dans Réglages > Langue.
+es La aplicación ya está en 14 idiomas. Elige en Ajustes > Idioma.
+pt O app agora está em 14 idiomas. Escolha em Ajustes > Idioma.
+it L’app ora parla 14 lingue. Scegli in Impostazioni > Lingua.
+ru Приложение теперь на 14 языках. Выберите в «Настройки > Язык».
+ar التطبيق متاح الآن بـ 14 لغة. اختر من الإعدادات > اللغة.
+hi ऐप अब 14 भाषाओं में है। सेटिंग > भाषा में चुनें।
+id Aplikasi kini tersedia dalam 14 bahasa. Pilih di Setelan > Bahasa.
+ja アプリが14言語に対応しました。設定 > 言語 で選べます。
+ko 이제 앱을 14개 언어로 쓸 수 있습니다. 설정 > 언어에서 선택하세요.
+zh 应用现已支持 14 种语言。在“设置 > 语言”中选择。
+= Türkiye'nin ve dünyanın radyolarını tek yerde dinleten, ekran kapalıyken bile çalmaya devam eden ücretsiz, reklamsız ve açık kaynaklı bir radyo çalar. Ülke ve türe göre gezin, isimle arayın, favorilerinizi sıralayın, geçmişe bakın, alarm kurun; şarkı adı, albüm kapağı ve şarkı sözleri gösterilir. Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır. İstasyon listesi radio-browser.info topluluk veritabanından gelir.
+en A free, ad-free, open-source radio player for stations from Turkey and the whole world. It keeps playing with the screen off. Browse by country and genre, search by name, arrange your favorites, look at your history, set an alarm; the song title, album cover and lyrics are shown. Works on phones, tablets, Android TV / Fire TV and Android Auto. The station list comes from the community database radio-browser.info.
+de Ein kostenloser, werbefreier Open-Source-Radioplayer für Sender aus der Türkei und der ganzen Welt. Er spielt auch bei ausgeschaltetem Bildschirm weiter. Stöbere nach Land und Genre, suche nach Namen, sortiere deine Favoriten, sieh den Verlauf an, stelle einen Wecker; Songtitel, Albumcover und Songtext werden angezeigt. Läuft auf Handys, Tablets, Android TV / Fire TV und Android Auto. Die Senderliste stammt aus der Community-Datenbank radio-browser.info.
+fr Un lecteur radio gratuit, sans publicité et open source pour les stations de Turquie et du monde entier. Il continue de jouer écran éteint. Parcourez par pays et par genre, cherchez par nom, triez vos favoris, consultez l’historique, programmez un réveil ; le titre, la pochette et les paroles sont affichés. Fonctionne sur téléphones, tablettes, Android TV / Fire TV et Android Auto. La liste des stations vient de la base communautaire radio-browser.info.
+es Un reproductor de radio gratuito, sin anuncios y de código abierto para emisoras de Turquía y de todo el mundo. Sigue sonando con la pantalla apagada. Explora por país y género, busca por nombre, ordena tus favoritos, mira el historial, pon una alarma; se muestran el título, la portada y la letra. Funciona en teléfonos, tabletas, Android TV / Fire TV y Android Auto. La lista de emisoras viene de la base comunitaria radio-browser.info.
+pt Um player de rádio gratuito, sem anúncios e de código aberto para estações da Turquia e do mundo inteiro. Continua tocando com a tela desligada. Navegue por país e gênero, busque por nome, ordene seus favoritos, veja o histórico, programe um alarme; o nome da música, a capa e a letra são exibidos. Funciona em celulares, tablets, Android TV / Fire TV e Android Auto. A lista de estações vem do banco de dados comunitário radio-browser.info.
+it Un lettore radio gratuito, senza pubblicità e open source per le stazioni della Turchia e di tutto il mondo. Continua a suonare a schermo spento. Sfoglia per paese e genere, cerca per nome, ordina i preferiti, guarda la cronologia, imposta una sveglia; vengono mostrati titolo, copertina e testo del brano. Funziona su telefoni, tablet, Android TV / Fire TV e Android Auto. L’elenco delle stazioni proviene dal database della comunità radio-browser.info.
+ru Бесплатный радиоплеер без рекламы с открытым кодом для станций Турции и всего мира. Продолжает играть при выключенном экране. Выбирайте по стране и жанру, ищите по названию, сортируйте избранное, смотрите историю, ставьте будильник; показываются название песни, обложка и текст. Работает на телефонах, планшетах, Android TV / Fire TV и Android Auto. Список станций берётся из общей базы radio-browser.info.
+ar مشغّل راديو مجاني بلا إعلانات ومفتوح المصدر لإذاعات تركيا والعالم كله. يستمر في التشغيل والشاشة مطفأة. تصفّح حسب البلد والنوع، وابحث بالاسم، ورتّب مفضلتك، واطّلع على السجل، واضبط منبهًا؛ ويُعرض اسم الأغنية وغلاف الألبوم وكلماتها. يعمل على الهواتف والأجهزة اللوحية وAndroid TV / Fire TV وAndroid Auto. قائمة الإذاعات من قاعدة البيانات المجتمعية radio-browser.info.
+hi तुर्की और पूरी दुनिया के स्टेशनों के लिए मुफ़्त, बिना विज्ञापन वाला, ओपन-सोर्स रेडियो प्लेयर। स्क्रीन बंद होने पर भी बजता रहता है। देश और शैली के अनुसार देखें, नाम से खोजें, पसंदीदा क्रम में लगाएँ, इतिहास देखें, अलार्म लगाएँ; गाने का नाम, एल्बम कवर और बोल दिखाए जाते हैं। फ़ोन, टैबलेट, Android TV / Fire TV और Android Auto पर चलता है। स्टेशन सूची सामुदायिक डेटाबेस radio-browser.info से आती है।
+id Pemutar radio gratis, tanpa iklan, dan sumber terbuka untuk stasiun dari Turki dan seluruh dunia. Tetap diputar saat layar mati. Jelajahi menurut negara dan genre, cari menurut nama, atur favorit, lihat riwayat, pasang alarm; judul lagu, sampul album, dan lirik ditampilkan. Berjalan di ponsel, tablet, Android TV / Fire TV, dan Android Auto. Daftar stasiun berasal dari basis data komunitas radio-browser.info.
+ja トルコと世界中の放送局を聴ける、無料・広告なしのオープンソースのラジオプレーヤーです。画面を消しても再生が続きます。国やジャンルで探す、名前で検索、お気に入りの並べ替え、履歴、アラームに対応し、曲名、アルバムアート、歌詞を表示します。スマートフォン、タブレット、Android TV / Fire TV、Android Auto で動作します。放送局の一覧はコミュニティのデータベース radio-browser.info から取得しています。
+ko 튀르키예와 전 세계 방송을 들을 수 있는 무료, 광고 없는 오픈 소스 라디오 플레이어입니다. 화면을 꺼도 계속 재생됩니다. 국가와 장르별로 둘러보고, 이름으로 검색하고, 즐겨찾기를 정렬하고, 기록을 확인하고, 알람을 설정하세요. 곡 제목, 앨범 표지, 가사가 표시됩니다. 휴대전화, 태블릿, Android TV / Fire TV, Android Auto에서 작동합니다. 방송 목록은 커뮤니티 데이터베이스 radio-browser.info에서 가져옵니다.
+zh 免费、无广告的开源电台播放器，可收听土耳其和全世界的电台。熄屏后继续播放。可按国家和类型浏览、按名称搜索、整理收藏、查看历史、设置闹钟；显示歌曲名、专辑封面和歌词。支持手机、平板、Android TV / Fire TV 和 Android Auto。电台列表来自社区数据库 radio-browser.info。
+= Fikir ve test için Aykut Çakır'a teşekkürler.
+en Thanks to Aykut Çakır for ideas and testing.
+de Danke an Aykut Çakır für Ideen und Tests.
+fr Merci à Aykut Çakır pour les idées et les tests.
+es Gracias a Aykut Çakır por las ideas y las pruebas.
+pt Obrigado a Aykut Çakır pelas ideias e testes.
+it Grazie a Aykut Çakır per le idee e i test.
+ru Спасибо Aykut Çakır за идеи и тестирование.
+ar شكرًا لـ Aykut Çakır على الأفكار والاختبار.
+hi विचारों और परीक्षण के लिए Aykut Çakır का धन्यवाद।
+id Terima kasih kepada Aykut Çakır atas ide dan pengujiannya.
+ja アイデアとテストに協力してくれた Aykut Çakır に感謝します。
+ko 아이디어와 테스트를 도와준 Aykut Çakır 님께 감사드립니다.
+zh 感谢 Aykut Çakır 提供创意和测试。
+= Yayın başlığı: %1$s\nRadyodan gelen şarkı: %2$s\nÇalardaki başlık: %3$s
+en Stream header: %1$s\nSong from the station: %2$s\nTitle in the player: %3$s
+de Stream-Header: %1$s\nTitel vom Sender: %2$s\nTitel im Player: %3$s
+fr En-tête du flux : %1$s\nMorceau envoyé par la station : %2$s\nTitre dans le lecteur : %3$s
+es Cabecera de la emisión: %1$s\nCanción de la emisora: %2$s\nTítulo en el reproductor: %3$s
+pt Cabeçalho da transmissão: %1$s\nMúsica da estação: %2$s\nTítulo no player: %3$s
+it Intestazione del flusso: %1$s\nBrano dalla stazione: %2$s\nTitolo nel lettore: %3$s
+ru Заголовок потока: %1$s\nПесня от станции: %2$s\nНазвание в плеере: %3$s
+ar ترويسة البث: %1$s\nالأغنية من الإذاعة: %2$s\nالعنوان في المشغل: %3$s
+hi स्ट्रीम हेडर: %1$s\nस्टेशन से मिला गाना: %2$s\nप्लेयर में शीर्षक: %3$s
+id Header siaran: %1$s\nLagu dari stasiun: %2$s\nJudul di pemutar: %3$s
+ja ストリームヘッダー: %1$s\n放送局からの曲: %2$s\nプレーヤーのタイトル: %3$s
+ko 스트림 헤더: %1$s\n방송국에서 온 곡: %2$s\n플레이어의 제목: %3$s
+zh 流标头：%1$s\n电台提供的歌曲：%2$s\n播放器中的标题：%3$s
+= Henüz denetlenmedi.
+en Not checked yet.
+de Noch nicht geprüft.
+fr Pas encore vérifié.
+es Aún sin comprobar.
+pt Ainda não verificado.
+it Non ancora controllato.
+ru Ещё не проверялось.
+ar لم يتم التحقق بعد.
+hi अभी तक जाँचा नहीं गया।
+id Belum diperiksa.
+ja まだ確認していません。
+ko 아직 확인하지 않았습니다.
+zh 尚未检查。
+= Denetleniyor…
+en Checking…
+de Wird geprüft…
+fr Vérification…
+es Comprobando…
+pt Verificando…
+it Controllo in corso…
+ru Проверка…
+ar جارٍ التحقق…
+hi जाँच हो रही है…
+id Memeriksa…
+ja 確認中…
+ko 확인 중…
+zh 正在检查…
+= Güncelsiniz (sürüm %1$s).
+en You’re up to date (version %1$s).
+de Du bist auf dem neuesten Stand (Version %1$s).
+fr Vous êtes à jour (version %1$s).
+es Estás al día (versión %1$s).
+pt Você está atualizado (versão %1$s).
+it Sei aggiornato (versione %1$s).
+ru Установлена последняя версия (%1$s).
+ar لديك أحدث إصدار (%1$s).
+hi आप अप-टू-डेट हैं (संस्करण %1$s)।
+id Sudah versi terbaru (versi %1$s).
+ja 最新の状態です（バージョン %1$s）。
+ko 최신 상태입니다(버전 %1$s).
+zh 已是最新版本（版本 %1$s）。
+= Yeni sürüm var: %1$s
+en New version available: %1$s
+de Neue Version verfügbar: %1$s
+fr Nouvelle version disponible : %1$s
+es Nueva versión disponible: %1$s
+pt Nova versão disponível: %1$s
+it Nuova versione disponibile: %1$s
+ru Доступна новая версия: %1$s
+ar إصدار جديد متاح: %1$s
+hi नया संस्करण उपलब्ध: %1$s
+id Versi baru tersedia: %1$s
+ja 新しいバージョンがあります: %1$s
+ko 새 버전이 있습니다: %1$s
+zh 有新版本：%1$s
+= Sürüm %1$s indiriliyor… %%%2$s
+en Downloading version %1$s… %2$s%%
+de Version %1$s wird geladen… %2$s %%
+fr Téléchargement de la version %1$s… %2$s %%
+es Descargando la versión %1$s… %2$s %%
+pt Baixando a versão %1$s… %2$s%%
+it Download della versione %1$s… %2$s%%
+ru Загрузка версии %1$s… %2$s %%
+ar جارٍ تنزيل الإصدار %1$s… %2$s%%
+hi संस्करण %1$s डाउनलोड हो रहा है… %2$s%%
+id Mengunduh versi %1$s… %2$s%%
+ja バージョン %1$s をダウンロード中… %2$s%%
+ko 버전 %1$s 다운로드 중… %2$s%%
+zh 正在下载版本 %1$s… %2$s%%
+= Sürüm %1$s yüklemeye hazır.
+en Version %1$s is ready to install.
+de Version %1$s kann installiert werden.
+fr La version %1$s est prête à être installée.
+es La versión %1$s está lista para instalar.
+pt A versão %1$s está pronta para instalar.
+it La versione %1$s è pronta da installare.
+ru Версия %1$s готова к установке.
+ar الإصدار %1$s جاهز للتثبيت.
+hi संस्करण %1$s इंस्टॉल के लिए तैयार है।
+id Versi %1$s siap dipasang.
+ja バージョン %1$s をインストールできます。
+ko 버전 %1$s을(를) 설치할 수 있습니다.
+zh 版本 %1$s 可以安装了。
+= Güncelle (%1$s)
+en Update (%1$s)
+de Aktualisieren (%1$s)
+fr Mettre à jour (%1$s)
+es Actualizar (%1$s)
+pt Atualizar (%1$s)
+it Aggiorna (%1$s)
+ru Обновить (%1$s)
+ar تحديث (%1$s)
+hi अपडेट करें (%1$s)
+id Perbarui (%1$s)
+ja 更新（%1$s）
+ko 업데이트(%1$s)
+zh 更新（%1$s）
+= Yükle (%1$s)
+en Install (%1$s)
+de Installieren (%1$s)
+fr Installer (%1$s)
+es Instalar (%1$s)
+pt Instalar (%1$s)
+it Installa (%1$s)
+ru Установить (%1$s)
+ar تثبيت (%1$s)
+hi इंस्टॉल करें (%1$s)
+id Pasang (%1$s)
+ja インストール（%1$s）
+ko 설치(%1$s)
+zh 安装（%1$s）
+= İndiriliyor…
+en Downloading…
+de Wird geladen…
+fr Téléchargement…
+es Descargando…
+pt Baixando…
+it Download in corso…
+ru Загрузка…
+ar جارٍ التنزيل…
+hi डाउनलोड हो रहा है…
+id Mengunduh…
+ja ダウンロード中…
+ko 다운로드 중…
+zh 正在下载…
+= Güncellemeleri denetle
+en Check for updates
+de Nach Updates suchen
+fr Rechercher des mises à jour
+es Buscar actualizaciones
+pt Procurar atualizações
+it Cerca aggiornamenti
+ru Проверить обновления
+ar البحث عن تحديثات
+hi अपडेट जाँचें
+id Periksa pembaruan
+ja 更新を確認
+ko 업데이트 확인
+zh 检查更新
+= Sürüm %1$s
+en Version %1$s
+de Version %1$s
+fr Version %1$s
+es Versión %1$s
+pt Versão %1$s
+it Versione %1$s
+ru Версия %1$s
+ar الإصدار %1$s
+hi संस्करण %1$s
+id Versi %1$s
+ja バージョン %1$s
+ko 버전 %1$s
+zh 版本 %1$s
+= Teşekkürler
+en Thanks
+de Danksagung
+fr Remerciements
+es Agradecimientos
+pt Agradecimentos
+it Ringraziamenti
+ru Благодарности
+ar شكر
+hi धन्यवाद
+id Terima kasih
+ja 謝辞
+ko 감사의 말
+zh 致谢
+= Telegram kanalı
+en Telegram channel
+de Telegram-Kanal
+fr Canal Telegram
+es Canal de Telegram
+pt Canal no Telegram
+it Canale Telegram
+ru Канал в Telegram
+ar قناة تيليغرام
+hi Telegram चैनल
+id Saluran Telegram
+ja Telegram チャンネル
+ko Telegram 채널
+zh Telegram 频道
+= Kaynak kodu (GPL-3.0)
+en Source code (GPL-3.0)
+de Quellcode (GPL-3.0)
+fr Code source (GPL-3.0)
+es Código fuente (GPL-3.0)
+pt Código-fonte (GPL-3.0)
+it Codice sorgente (GPL-3.0)
+ru Исходный код (GPL-3.0)
+ar الشفرة المصدرية (GPL-3.0)
+hi स्रोत कोड (GPL-3.0)
+id Kode sumber (GPL-3.0)
+ja ソースコード（GPL-3.0）
+ko 소스 코드(GPL-3.0)
+zh 源代码（GPL-3.0）
+= Tanılama (çalan radyo)
+en Diagnostics (current station)
+de Diagnose (laufender Sender)
+fr Diagnostic (station en cours)
+es Diagnóstico (emisora actual)
+pt Diagnóstico (estação atual)
+it Diagnostica (stazione in ascolto)
+ru Диагностика (текущая станция)
+ar تشخيص (الإذاعة الحالية)
+hi निदान (मौजूदा स्टेशन)
+id Diagnostik (stasiun saat ini)
+ja 診断（現在の放送局）
+ko 진단(현재 방송)
+zh 诊断（当前电台）
+= Ülke ara
+en Search country
+de Land suchen
+fr Chercher un pays
+es Buscar país
+pt Buscar país
+it Cerca paese
+ru Поиск страны
+ar ابحث عن بلد
+hi देश खोजें
+id Cari negara
+ja 国を検索
+ko 국가 검색
+zh 搜索国家
+= İstasyon sayısı
+en Station count
+de Senderzahl
+fr Nombre de stations
+es N.º de emisoras
+pt Nº de estações
+it Numero di stazioni
+ru Число станций
+ar عدد الإذاعات
+hi स्टेशनों की संख्या
+id Jumlah stasiun
+ja 放送局数
+ko 방송국 수
+zh 电台数量
+= Ülkeler yükleniyor… (bağlantı yoksa liste boş kalır)
+en Loading countries… (the list stays empty without a connection)
+de Länder werden geladen… (ohne Verbindung bleibt die Liste leer)
+fr Chargement des pays… (la liste reste vide sans connexion)
+es Cargando países… (sin conexión la lista queda vacía)
+pt Carregando países… (sem conexão a lista fica vazia)
+it Caricamento paesi… (senza connessione l’elenco resta vuoto)
+ru Загрузка стран… (без подключения список пуст)
+ar جارٍ تحميل البلدان… (تبقى القائمة فارغة دون اتصال)
+hi देश लोड हो रहे हैं… (कनेक्शन न होने पर सूची खाली रहती है)
+id Memuat negara… (daftar tetap kosong tanpa koneksi)
+ja 国を読み込み中…（接続がないと一覧は空のままです）
+ko 국가 불러오는 중… (연결이 없으면 목록이 비어 있습니다)
+zh 正在加载国家…（没有网络时列表为空）
+= %1$s istasyon
+en %1$s stations
+de %1$s Sender
+fr %1$s stations
+es %1$s emisoras
+pt %1$s estações
+it %1$s stazioni
+ru Станций: %1$s
+ar %1$s إذاعة
+hi %1$s स्टेशन
+id %1$s stasiun
+ja %1$s 局
+ko 방송국 %1$s개
+zh %1$s 个电台
+= Kendi radyonu ekle
+en Add your own station
+de Eigenen Sender hinzufügen
+fr Ajouter votre station
+es Añadir tu emisora
+pt Adicionar sua estação
+it Aggiungi la tua stazione
+ru Добавить свою станцию
+ar أضف إذاعتك
+hi अपना स्टेशन जोड़ें
+id Tambah stasiun sendiri
+ja 放送局を自分で追加
+ko 직접 방송 추가
+zh 添加自己的电台
+= Radyo adı
+en Station name
+de Sendername
+fr Nom de la station
+es Nombre de la emisora
+pt Nome da estação
+it Nome della stazione
+ru Название станции
+ar اسم الإذاعة
+hi स्टेशन का नाम
+id Nama stasiun
+ja 放送局名
+ko 방송 이름
+zh 电台名称
+= Yayın adresi (http://… veya https://…)
+en Stream address (http://… or https://…)
+de Stream-Adresse (http://… oder https://…)
+fr Adresse du flux (http://… ou https://…)
+es Dirección de la emisión (http://… o https://…)
+pt Endereço da transmissão (http://… ou https://…)
+it Indirizzo del flusso (http://… o https://…)
+ru Адрес потока (http://… или https://…)
+ar عنوان البث (http://… أو https://…)
+hi स्ट्रीम पता (http://… या https://…)
+id Alamat siaran (http://… atau https://…)
+ja ストリームのアドレス（http://… または https://…）
+ko 스트림 주소(http://… 또는 https://…)
+zh 流地址（http://… 或 https://…）
+= Favorilere eklendi
+en Added to favorites
+de Zu den Favoriten hinzugefügt
+fr Ajoutée aux favoris
+es Añadida a favoritos
+pt Adicionada aos favoritos
+it Aggiunta ai preferiti
+ru Добавлено в избранное
+ar أضيفت إلى المفضلة
+hi पसंदीदा में जोड़ा गया
+id Ditambahkan ke favorit
+ja お気に入りに追加しました
+ko 즐겨찾기에 추가했습니다
+zh 已添加到收藏
+= Geçerli bir yayın adresi yazın
+en Enter a valid stream address
+de Gib eine gültige Stream-Adresse ein
+fr Saisissez une adresse de flux valide
+es Escribe una dirección válida
+pt Digite um endereço válido
+it Inserisci un indirizzo valido
+ru Введите правильный адрес потока
+ar أدخل عنوان بث صالحًا
+hi सही स्ट्रीम पता डालें
+id Masukkan alamat siaran yang valid
+ja 有効なストリームアドレスを入力してください
+ko 올바른 스트림 주소를 입력하세요
+zh 请输入有效的流地址
+= Ekle
+en Add
+de Hinzufügen
+fr Ajouter
+es Añadir
+pt Adicionar
+it Aggiungi
+ru Добавить
+ar إضافة
+hi जोड़ें
+id Tambah
+ja 追加
+ko 추가
+zh 添加
+= Vazgeç
+en Cancel
+de Abbrechen
+fr Annuler
+es Cancelar
+pt Cancelar
+it Annulla
+ru Отмена
+ar إلغاء
+hi रद्द करें
+id Batal
+ja キャンセル
+ko 취소
+zh 取消
+= Temizle
+en Clear
+de Löschen
+fr Effacer
+es Borrar
+pt Limpar
+it Cancella
+ru Очистить
+ar مسح
+hi साफ़ करें
+id Bersihkan
+ja 消去
+ko 지우기
+zh 清除
+= Keşfet
+en Discover
+de Entdecken
+fr Découvrir
+es Explorar
+pt Explorar
+it Esplora
+ru Обзор
+ar استكشف
+hi खोजें
+id Jelajahi
+ja 見つける
+ko 둘러보기
+zh 发现
+= Radyolar
+en Stations
+de Sender
+fr Stations
+es Emisoras
+pt Estações
+it Stazioni
+ru Станции
+ar الإذاعات
+hi स्टेशन
+id Stasiun
+ja 放送局
+ko 방송
+zh 电台
+= Radyo, şehir veya tür ara
+en Search station, city or genre
+de Sender, Stadt oder Genre suchen
+fr Station, ville ou genre
+es Buscar emisora, ciudad o género
+pt Buscar estação, cidade ou gênero
+it Cerca stazione, città o genere
+ru Станция, город или жанр
+ar ابحث عن إذاعة أو مدينة أو نوع
+hi स्टेशन, शहर या शैली खोजें
+id Cari stasiun, kota, atau genre
+ja 放送局、都市、ジャンルを検索
+ko 방송, 도시, 장르 검색
+zh 搜索电台、城市或类型
+= Filtre
+en Filter
+de Filter
+fr Filtre
+es Filtro
+pt Filtro
+it Filtro
+ru Фильтр
+ar تصفية
+hi फ़िल्टर
+id Filter
+ja 絞り込み
+ko 필터
+zh 筛选
+= Ülkeyi kaldır
+en Remove country
+de Land entfernen
+fr Retirer le pays
+es Quitar país
+pt Remover país
+it Rimuovi paese
+ru Убрать страну
+ar إزالة البلد
+hi देश हटाएँ
+id Hapus negara
+ja 国を解除
+ko 국가 해제
+zh 移除国家
+= Türü kaldır
+en Remove genre
+de Genre entfernen
+fr Retirer le genre
+es Quitar género
+pt Remover gênero
+it Rimuovi genere
+ru Убрать жанр
+ar إزالة النوع
+hi शैली हटाएँ
+id Hapus genre
+ja ジャンルを解除
+ko 장르 해제
+zh 移除类型
+= Dili kaldır
+en Remove language
+de Sprache entfernen
+fr Retirer la langue
+es Quitar idioma
+pt Remover idioma
+it Rimuovi lingua
+ru Убрать язык
+ar إزالة اللغة
+hi भाषा हटाएँ
+id Hapus bahasa
+ja 言語を解除
+ko 언어 해제
+zh 移除语言
+= Radyolar alınamadı. İnternet bağlantını kontrol et.
+en Could not load stations. Check your internet connection.
+de Sender konnten nicht geladen werden. Prüfe deine Internetverbindung.
+fr Impossible de charger les stations. Vérifiez votre connexion.
+es No se pudieron cargar las emisoras. Comprueba tu conexión.
+pt Não foi possível carregar as estações. Verifique sua conexão.
+it Impossibile caricare le stazioni. Controlla la connessione.
+ru Не удалось загрузить станции. Проверьте подключение.
+ar تعذر تحميل الإذاعات. تحقق من اتصالك بالإنترنت.
+hi स्टेशन लोड नहीं हो सके। अपना इंटरनेट कनेक्शन जाँचें।
+id Gagal memuat stasiun. Periksa koneksi internet Anda.
+ja 放送局を読み込めませんでした。インターネット接続を確認してください。
+ko 방송을 불러올 수 없습니다. 인터넷 연결을 확인하세요.
+zh 无法加载电台。请检查网络连接。
+= Tekrar dene
+en Try again
+de Erneut versuchen
+fr Réessayer
+es Reintentar
+pt Tentar novamente
+it Riprova
+ru Повторить
+ar أعد المحاولة
+hi फिर कोशिश करें
+id Coba lagi
+ja 再試行
+ko 다시 시도
+zh 重试
+= Radyo bulunamadı. Filtreleri azaltmayı dene.
+en No station found. Try fewer filters.
+de Kein Sender gefunden. Versuche es mit weniger Filtern.
+fr Aucune station trouvée. Essayez avec moins de filtres.
+es No se encontró ninguna emisora. Prueba con menos filtros.
+pt Nenhuma estação encontrada. Tente com menos filtros.
+it Nessuna stazione trovata. Prova con meno filtri.
+ru Станции не найдены. Уберите часть фильтров.
+ar لم يُعثر على إذاعة. جرّب تقليل عوامل التصفية.
+hi कोई स्टेशन नहीं मिला। फ़िल्टर कम करके देखें।
+id Stasiun tidak ditemukan. Coba kurangi filter.
+ja 放送局が見つかりません。絞り込みを減らしてみてください。
+ko 방송을 찾을 수 없습니다. 필터를 줄여 보세요.
+zh 未找到电台。请减少筛选条件。
+= Bu listedeki her radyo gizli. Ayarlar'daki Gizlenenler'den geri getirebilirsin.
+en Every station in this list is hidden. You can bring them back from Hidden in Settings.
+de Alle Sender dieser Liste sind ausgeblendet. Unter Einstellungen > Ausgeblendet holst du sie zurück.
+fr Toutes les stations de cette liste sont masquées. Rétablissez-les depuis Masquées dans les réglages.
+es Todas las emisoras de esta lista están ocultas. Recupéralas desde Ocultas en Ajustes.
+pt Todas as estações desta lista estão ocultas. Restaure-as em Ocultas nos Ajustes.
+it Tutte le stazioni di questo elenco sono nascoste. Puoi ripristinarle da Nascoste nelle impostazioni.
+ru Все станции в этом списке скрыты. Вернуть их можно в «Настройки > Скрытые».
+ar كل الإذاعات في هذه القائمة مخفية. يمكنك استعادتها من «المخفية» في الإعدادات.
+hi इस सूची के सभी स्टेशन छिपे हुए हैं। सेटिंग के \"छिपे हुए\" से उन्हें वापस ला सकते हैं।
+id Semua stasiun di daftar ini disembunyikan. Anda bisa memunculkannya lagi dari Disembunyikan di Setelan.
+ja この一覧の放送局はすべて非表示です。設定の「非表示」から戻せます。
+ko 이 목록의 모든 방송이 숨겨져 있습니다. 설정의 숨김에서 다시 표시할 수 있습니다.
+zh 此列表中的电台均已隐藏。可在“设置”的“已隐藏”中恢复。
+= Kapat
+en Close
+de Schließen
+fr Fermer
+es Cerrar
+pt Fechar
+it Chiudi
+ru Закрыть
+ar إغلاق
+hi बंद करें
+id Tutup
+ja 閉じる
+ko 닫기
+zh 关闭
+= Sıralama
+en Sort
+de Sortierung
+fr Tri
+es Orden
+pt Ordem
+it Ordinamento
+ru Сортировка
+ar الترتيب
+hi क्रम
+id Urutkan
+ja 並べ替え
+ko 정렬
+zh 排序
+= Tür
+en Genre
+de Genre
+fr Genre
+es Género
+pt Gênero
+it Genere
+ru Жанр
+ar النوع
+hi शैली
+id Genre
+ja ジャンル
+ko 장르
+zh 类型
+= Hepsi
+en All
+de Alle
+fr Tout
+es Todos
+pt Todos
+it Tutti
+ru Все
+ar الكل
+hi सभी
+id Semua
+ja すべて
+ko 전체
+zh 全部
+= Tüm türler
+en All genres
+de Alle Genres
+fr Tous les genres
+es Todos los géneros
+pt Todos os gêneros
+it Tutti i generi
+ru Все жанры
+ar كل الأنواع
+hi सभी शैलियाँ
+id Semua genre
+ja すべてのジャンル
+ko 모든 장르
+zh 所有类型
+= Ülke ve dil
+en Country and language
+de Land und Sprache
+fr Pays et langue
+es País e idioma
+pt País e idioma
+it Paese e lingua
+ru Страна и язык
+ar البلد واللغة
+hi देश और भाषा
+id Negara dan bahasa
+ja 国と言語
+ko 국가 및 언어
+zh 国家和语言
+= Tüm diller
+en All languages
+de Alle Sprachen
+fr Toutes les langues
+es Todos los idiomas
+pt Todos os idiomas
+it Tutte le lingue
+ru Все языки
+ar كل اللغات
+hi सभी भाषाएँ
+id Semua bahasa
+ja すべての言語
+ko 모든 언어
+zh 所有语言
+= Radyoları göster
+en Show stations
+de Sender anzeigen
+fr Afficher les stations
+es Mostrar emisoras
+pt Mostrar estações
+it Mostra stazioni
+ru Показать станции
+ar عرض الإذاعات
+hi स्टेशन दिखाएँ
+id Tampilkan stasiun
+ja 放送局を表示
+ko 방송 보기
+zh 显示电台
+= Diller
+en Languages
+de Sprachen
+fr Langues
+es Idiomas
+pt Idiomas
+it Lingue
+ru Языки
+ar اللغات
+hi भाषाएँ
+id Bahasa
+ja 言語
+ko 언어
+zh 语言
+= Ekolayzır
+en Equalizer
+de Equalizer
+fr Égaliseur
+es Ecualizador
+pt Equalizador
+it Equalizzatore
+ru Эквалайзер
+ar المعادل الصوتي
+hi इक्वलाइज़र
+id Ekualiser
+ja イコライザー
+ko 이퀄라이저
+zh 均衡器
+= Ekolayzır, bir radyo çalarken ayarlanır. Önce bir radyo başlatın.
+en The equalizer is set while a station is playing. Start a station first.
+de Der Equalizer wird bei laufendem Sender eingestellt. Starte zuerst einen Sender.
+fr L’égaliseur se règle pendant qu’une station joue. Lancez d’abord une station.
+es El ecualizador se ajusta mientras suena una emisora. Primero pon una emisora.
+pt O equalizador é ajustado com uma estação tocando. Primeiro toque uma estação.
+it L’equalizzatore si regola mentre una stazione è in riproduzione. Avviane prima una.
+ru Эквалайзер настраивается во время воспроизведения. Сначала включите станцию.
+ar يُضبط المعادل أثناء تشغيل إذاعة. شغّل إذاعة أولًا.
+hi इक्वलाइज़र स्टेशन बजते समय सेट होता है। पहले कोई स्टेशन चलाएँ।
+id Ekualiser diatur saat stasiun diputar. Putar stasiun terlebih dahulu.
+ja イコライザーは再生中に設定します。先に放送局を再生してください。
+ko 이퀄라이저는 방송 재생 중에 설정합니다. 먼저 방송을 재생하세요.
+zh 均衡器需在播放时设置。请先播放一个电台。
+= Tamam
+en OK
+de OK
+fr OK
+es Aceptar
+pt OK
+it OK
+ru ОК
+ar حسنًا
+hi ठीक है
+id OK
+ja OK
+ko 확인
+zh 确定
+= Açık
+en On
+de Ein
+fr Activé
+es Activado
+pt Ligado
+it Attivo
+ru Вкл.
+ar مفعّل
+hi चालू
+id Aktif
+ja オン
+ko 켬
+zh 开
+= Henüz favori yok. Bir radyonun yanındaki kalbe dokun, burada dursun.
+en No favorites yet. Tap the heart next to a station and it stays here.
+de Noch keine Favoriten. Tippe auf das Herz neben einem Sender, dann bleibt er hier.
+fr Pas encore de favoris. Touchez le cœur à côté d’une station pour la garder ici.
+es Aún no hay favoritos. Toca el corazón junto a una emisora y se quedará aquí.
+pt Ainda não há favoritos. Toque no coração ao lado de uma estação para guardá-la aqui.
+it Ancora nessun preferito. Tocca il cuore accanto a una stazione per tenerla qui.
+ru Избранного пока нет. Нажмите на сердечко рядом со станцией.
+ar لا مفضلة بعد. اضغط على القلب بجانب إذاعة لتبقى هنا.
+hi अभी कोई पसंदीदा नहीं। किसी स्टेशन के पास दिल पर टैप करें, वह यहाँ रहेगा।
+id Belum ada favorit. Ketuk hati di samping stasiun dan stasiun itu akan tersimpan di sini.
+ja お気に入りはまだありません。放送局の横のハートをタップすると、ここに残ります。
+ko 아직 즐겨찾기가 없습니다. 방송 옆의 하트를 누르면 여기에 남습니다.
+zh 还没有收藏。点按电台旁的心形，它就会保存在这里。
+= Sıralamak için tutup sürükle
+en Hold and drag to reorder
+de Zum Sortieren halten und ziehen
+fr Maintenez et glissez pour trier
+es Mantén pulsado y arrastra para ordenar
+pt Segure e arraste para ordenar
+it Tieni premuto e trascina per ordinare
+ru Удерживайте и перетащите для сортировки
+ar اضغط مطولًا واسحب للترتيب
+hi क्रम बदलने के लिए दबाकर खींचें
+id Tahan lalu geser untuk mengurutkan
+ja 長押ししてドラッグで並べ替え
+ko 길게 눌러 끌어서 정렬
+zh 按住拖动以排序
+= Yukarı al
+en Move up
+de Nach oben
+fr Monter
+es Subir
+pt Mover para cima
+it Sposta su
+ru Вверх
+ar نقل لأعلى
+hi ऊपर करें
+id Naikkan
+ja 上へ
+ko 위로
+zh 上移
+= Aşağı al
+en Move down
+de Nach unten
+fr Descendre
+es Bajar
+pt Mover para baixo
+it Sposta giù
+ru Вниз
+ar نقل لأسفل
+hi नीचे करें
+id Turunkan
+ja 下へ
+ko 아래로
+zh 下移
+= Sıralamak için tutup sürükle, menü için basılı tutup bırak
+en Hold and drag to reorder; hold and release for the menu
+de Halten und ziehen zum Sortieren, halten und loslassen für das Menü
+fr Maintenez et glissez pour trier, relâchez pour le menu
+es Mantén y arrastra para ordenar; mantén y suelta para el menú
+pt Segure e arraste para ordenar; segure e solte para o menu
+it Tieni e trascina per ordinare; tieni e rilascia per il menu
+ru Удерживайте и тащите для сортировки; отпустите для меню
+ar اضغط واسحب للترتيب، أو اضغط وحرر للقائمة
+hi क्रम बदलने के लिए दबाकर खींचें; मेनू के लिए दबाकर छोड़ें
+id Tahan lalu geser untuk mengurutkan; tahan lalu lepas untuk menu
+ja 長押ししてドラッグで並べ替え、長押しして離すとメニュー
+ko 길게 눌러 끌면 정렬, 길게 눌렀다 떼면 메뉴
+zh 按住拖动排序；按住后松开打开菜单
+= Menü
+en Menu
+de Menü
+fr Menu
+es Menú
+pt Menu
+it Menu
+ru Меню
+ar القائمة
+hi मेनू
+id Menu
+ja メニュー
+ko 메뉴
+zh 菜单
+= Öne al
+en Move earlier
+de Nach vorn
+fr Avancer
+es Mover antes
+pt Mover para antes
+it Sposta avanti
+ru Переместить вперёд
+ar نقل للأمام
+hi आगे करें
+id Majukan
+ja 前へ
+ko 앞으로
+zh 前移
+= Arkaya al
+en Move later
+de Nach hinten
+fr Reculer
+es Mover después
+pt Mover para depois
+it Sposta indietro
+ru Переместить назад
+ar نقل للخلف
+hi पीछे करें
+id Mundurkan
+ja 後ろへ
+ko 뒤로
+zh 后移
+= Adın (örnek: Aykut)
+en Your name (e.g. Aykut)
+de Dein Name (z. B. Aykut)
+fr Votre prénom (ex. Aykut)
+es Tu nombre (ej.: Aykut)
+pt Seu nome (ex.: Aykut)
+it Il tuo nome (es. Aykut)
+ru Ваше имя (например, Aykut)
+ar اسمك (مثال: Aykut)
+hi आपका नाम (जैसे Aykut)
+id Nama Anda (mis. Aykut)
+ja お名前（例: Aykut）
+ko 이름(예: Aykut)
+zh 你的名字（例如 Aykut）
+= Şimdi
+en Now
+de Jetzt
+fr Maintenant
+es Ahora
+pt Agora
+it Adesso
+ru Сейчас
+ar الآن
+hi अभी
+id Sekarang
+ja 現在
+ko 지금
+zh 现在
+= Kopyala
+en Copy
+de Kopieren
+fr Copier
+es Copiar
+pt Copiar
+it Copia
+ru Копировать
+ar نسخ
+hi कॉपी करें
+id Salin
+ja コピー
+ko 복사
+zh 复制
+= Şarkı
+en Song
+de Titel
+fr Morceau
+es Canción
+pt Música
+it Brano
+ru Песня
+ar الأغنية
+hi गाना
+id Lagu
+ja 曲
+ko 곡
+zh 歌曲
+= Kopyalandı
+en Copied
+de Kopiert
+fr Copié
+es Copiado
+pt Copiado
+it Copiato
+ru Скопировано
+ar تم النسخ
+hi कॉपी हो गया
+id Disalin
+ja コピーしました
+ko 복사했습니다
+zh 已复制
+= YouTube'da ara
+en Search on YouTube
+de Auf YouTube suchen
+fr Chercher sur YouTube
+es Buscar en YouTube
+pt Buscar no YouTube
+it Cerca su YouTube
+ru Искать на YouTube
+ar ابحث في YouTube
+hi YouTube पर खोजें
+id Cari di YouTube
+ja YouTube で検索
+ko YouTube에서 검색
+zh 在 YouTube 上搜索
+= Spotify'da ara
+en Search on Spotify
+de Auf Spotify suchen
+fr Chercher sur Spotify
+es Buscar en Spotify
+pt Buscar no Spotify
+it Cerca su Spotify
+ru Искать в Spotify
+ar ابحث في Spotify
+hi Spotify पर खोजें
+id Cari di Spotify
+ja Spotify で検索
+ko Spotify에서 검색
+zh 在 Spotify 上搜索
+= Şarkı sözlerini ara
+en Search for lyrics
+de Songtext suchen
+fr Chercher les paroles
+es Buscar la letra
+pt Buscar a letra
+it Cerca il testo
+ru Найти текст песни
+ar ابحث عن الكلمات
+hi गाने के बोल खोजें
+id Cari lirik
+ja 歌詞を検索
+ko 가사 검색
+zh 搜索歌词
+= Geçmiş
+en History
+de Verlauf
+fr Historique
+es Historial
+pt Histórico
+it Cronologia
+ru История
+ar السجل
+hi इतिहास
+id Riwayat
+ja 履歴
+ko 기록
+zh 历史
+= Şarkılar
+en Songs
+de Titel
+fr Morceaux
+es Canciones
+pt Músicas
+it Brani
+ru Песни
+ar الأغاني
+hi गाने
+id Lagu
+ja 曲
+ko 곡
+zh 歌曲
+= Henüz radyo dinlenmedi.
+en No station played yet.
+de Noch kein Sender gehört.
+fr Aucune station écoutée pour l’instant.
+es Aún no has escuchado ninguna emisora.
+pt Nenhuma estação ouvida ainda.
+it Nessuna stazione ascoltata finora.
+ru Вы ещё не слушали станции.
+ar لم تستمع إلى أي إذاعة بعد.
+hi अभी तक कोई स्टेशन नहीं सुना।
+id Belum ada stasiun yang diputar.
+ja まだ放送局を聴いていません。
+ko 아직 들은 방송이 없습니다.
+zh 还没有收听过电台。

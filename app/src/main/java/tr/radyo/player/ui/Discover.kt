@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.key
@@ -99,7 +100,7 @@ internal fun SearchPill(value: String, onChange: (String) -> Unit, hint: String,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { fm.clearFocus() }),
             decorationBox = { field -> Box(contentAlignment = Alignment.CenterStart) { if (value.isEmpty()) Text(hint, color = Quiet, fontSize = 16.sp, maxLines = 1); field() } },
         )
-        if (value.isNotEmpty()) IconDot(Icons.Rounded.Close, "Temizle", size = 46.dp, iconSize = 20.dp, tint = Quiet) { onChange("") }
+        if (value.isNotEmpty()) IconDot(Icons.Rounded.Close, tx("Temizle"), size = 46.dp, iconSize = 20.dp, tint = Quiet) { onChange("") }
     }
 }
 
@@ -108,8 +109,8 @@ internal fun SearchPill(value: String, onChange: (String) -> Unit, hint: String,
 internal fun DiscoverScreen(vm: MainViewModel, page: Int, onPage: (Int) -> Unit, short: Boolean, focusSearch: Boolean, onFocused: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         // On a phone on its side every line counts: no title there.
-        if (!short) PageTitle("Keşfet") { if (page == 0) GridToggle(vm) }
-        Segmented(listOf("Radyolar", "Ülkeler"), page, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), onPick = onPage)
+        if (!short) PageTitle(tx("Keşfet")) { if (page == 0) GridToggle(vm) }
+        Segmented(listOf(tx("Radyolar"), tx("Ülkeler")), page, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), onPick = onPage)
         if (page == 0) Stations(vm, focusSearch, onFocused) else CountriesScreen(vm) { onPage(0) }
     }
 }
@@ -138,14 +139,14 @@ private fun Stations(vm: MainViewModel, focusSearch: Boolean, onFocused: () -> U
         snapshotFlow { (if (grid) gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index else listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index) ?: 0 }
             .collect { if (it >= shown.visible.size - 6) vm.loadMore() }
     }
-    SearchPill(query, vm::setQuery, "Radyo, şehir veya tür ara", Modifier.padding(horizontal = 16.dp, vertical = 4.dp), focus)
+    SearchPill(query, vm::setQuery, tx("Radyo, şehir veya tür ara"), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), focus)
     LazyRow(Modifier.padding(vertical = 6.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Pill("Filtre", true, icon = Icons.Rounded.Tune) { filters = true } }
+        item { Pill(tx("Filtre"), true, icon = Icons.Rounded.Tune) { filters = true } }
         // What the list is narrowed to; a tap takes it off (the order opens the filters: there always is one).
-        item { Pill(Countries.name(country), false, after = if (country.isEmpty()) null else Icons.Rounded.Close, afterLabel = "Ülkeyi kaldır") { if (country.isEmpty()) filters = true else vm.setCountry("") } }
+        item { Pill(Countries.name(country), false, after = if (country.isEmpty()) null else Icons.Rounded.Close, afterLabel = tx("Ülkeyi kaldır")) { if (country.isEmpty()) filters = true else vm.setCountry("") } }
         item { Pill(orderLabel(order), false) { filters = true } }
-        if (tag.isNotEmpty() && query.isBlank()) item { Pill(titled(tag), false, after = Icons.Rounded.Close, afterLabel = "Türü kaldır") { vm.setTag(tag) } }
-        if (language.isNotEmpty()) item { Pill(titled(language), false, after = Icons.Rounded.Close, afterLabel = "Dili kaldır") { vm.setLanguage(language) } }
+        if (tag.isNotEmpty() && query.isBlank()) item { Pill(titled(tag), false, after = Icons.Rounded.Close, afterLabel = tx("Türü kaldır")) { vm.setTag(tag) } }
+        if (language.isNotEmpty()) item { Pill(titled(language), false, after = Icons.Rounded.Close, afterLabel = tx("Dili kaldır")) { vm.setLanguage(language) } }
     }
     if (filters) FilterSheet(vm) { filters = false }
     Box(Modifier.fillMaxSize()) {
@@ -158,12 +159,12 @@ private fun Stations(vm: MainViewModel, focusSearch: Boolean, onFocused: () -> U
         when {
             state.loading && state.stations.isEmpty() -> CircularProgressIndicator(Modifier.align(Alignment.Center))
             state.error && state.stations.isEmpty() -> Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Radyolar alınamadı. İnternet bağlantını kontrol et.", textAlign = TextAlign.Center)
+                Text(tx("Radyolar alınamadı. İnternet bağlantını kontrol et."), textAlign = TextAlign.Center)
                 Spacer(Modifier.size(12.dp))
-                Button(vm::retry) { Text("Tekrar dene") }
+                Button(vm::retry) { Text(tx("Tekrar dene")) }
             }
             !state.loading && !state.error && shown.visible.isEmpty() -> Text(
-                if (state.stations.isEmpty()) "Radyo bulunamadı. Filtreleri azaltmayı dene." else "Bu listedeki her radyo gizli. Ayarlar'daki Gizlenenler'den geri getirebilirsin.",
+                if (state.stations.isEmpty()) tx("Radyo bulunamadı. Filtreleri azaltmayı dene.") else tx("Bu listedeki her radyo gizli. Ayarlar'daki Gizlenenler'den geri getirebilirsin."),
                 Modifier.align(Alignment.Center).padding(24.dp), color = Quiet, textAlign = TextAlign.Center,
             )
         }
@@ -188,29 +189,29 @@ private fun FilterSheet(vm: MainViewModel, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = MaterialTheme.colorScheme.surface) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Filtre", Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                IconDot(Icons.Rounded.Close, "Kapat", onClick = close)
+                Text(tx("Filtre"), Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                IconDot(Icons.Rounded.Close, tx("Kapat"), onClick = close)
             }
-            FilterGroup("Sıralama") { StationOrder.entries.forEach { o -> Pill(orderLabel(o), order == o, idle = idle) { if (order != o) vm.setOrder(o) } } }
-            FilterGroup("Tür") {
-                Pill("Hepsi", tag.isEmpty(), idle = idle) { if (tag.isNotEmpty()) vm.setTag(tag) }
+            FilterGroup(tx("Sıralama")) { StationOrder.entries.forEach { o -> Pill(orderLabel(o), order == o, idle = idle) { if (order != o) vm.setOrder(o) } } }
+            FilterGroup(tx("Tür")) {
+                Pill(tx("Hepsi"), tag.isEmpty(), idle = idle) { if (tag.isNotEmpty()) vm.setTag(tag) }
                 TAGS.forEach { t -> Pill(titled(t), tag == t, idle = idle) { vm.setTag(t) } }
-                Pill(if (tag.isNotEmpty() && tag !in TAGS) titled(tag) else "Tüm türler", tag.isNotEmpty() && tag !in TAGS, after = Icons.Rounded.KeyboardArrowDown, idle = idle) { vm.loadOptions(); picker = 1 }
+                Pill(if (tag.isNotEmpty() && tag !in TAGS) titled(tag) else tx("Tüm türler"), tag.isNotEmpty() && tag !in TAGS, after = Icons.Rounded.KeyboardArrowDown, idle = idle) { vm.loadOptions(); picker = 1 }
             }
-            FilterGroup("Ülke ve dil") {
+            FilterGroup(tx("Ülke ve dil")) {
                 Box {
                     Pill(Countries.name(country), country.isNotEmpty(), after = Icons.Rounded.KeyboardArrowDown, idle = idle) { picker = 3 }
                     CountryMenu(picker == 3, { picker = 0 }, country, vm::setCountry)
                 }
-                Pill(if (language.isEmpty()) "Tüm diller" else titled(language), language.isNotEmpty(), after = Icons.Rounded.KeyboardArrowDown, idle = idle) { vm.loadOptions(); picker = 2 }
+                Pill(if (language.isEmpty()) tx("Tüm diller") else titled(language), language.isNotEmpty(), after = Icons.Rounded.KeyboardArrowDown, idle = idle) { vm.loadOptions(); picker = 2 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Pill("Temizle", false, Modifier.weight(1f), height = 54.dp, idle = idle) { vm.clearFilters() }
-                Pill("Radyoları göster", true, Modifier.weight(1.7f), height = 54.dp, onClick = close)
+                Pill(tx("Temizle"), false, Modifier.weight(1f), height = 54.dp, idle = idle) { vm.clearFilters() }
+                Pill(tx("Radyoları göster"), true, Modifier.weight(1.7f), height = 54.dp, onClick = close)
             }
         }
-        if (picker == 1) OptionPicker("Türler", tagOptions, { if (it != tag) vm.setTag(it) }, { picker = 0 })
-        if (picker == 2) OptionPicker("Diller", languageOptions, { vm.setLanguage(it) }, { picker = 0 })
+        if (picker == 1) OptionPicker(tx("Türler"), tagOptions, { if (it != tag) vm.setTag(it) }, { picker = 0 })
+        if (picker == 2) OptionPicker(tx("Diller"), languageOptions, { vm.setLanguage(it) }, { picker = 0 })
     }
 }
 

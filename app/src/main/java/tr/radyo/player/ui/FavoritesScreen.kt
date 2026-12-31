@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
@@ -144,12 +145,12 @@ internal fun FavoritesScreen(vm: MainViewModel) {
     var add by remember { mutableStateOf(false) }
     if (add) AddStationDialog(vm) { add = false }
     Column(Modifier.fillMaxSize()) {
-        PageTitle("Favoriler") {
-            IconDot(Icons.Rounded.Add, "Kendi radyonu ekle", iconSize = 26.dp) { add = true }
+        PageTitle(tx("Favoriler")) {
+            IconDot(Icons.Rounded.Add, tx("Kendi radyonu ekle"), iconSize = 26.dp) { add = true }
             GridToggle(vm)
         }
         when {
-            favs.isEmpty() -> Text("Henüz favori yok. Bir radyonun yanındaki kalbe dokun, burada dursun.", Modifier.padding(16.dp), color = Quiet)
+            favs.isEmpty() -> Text(tx("Henüz favori yok. Bir radyonun yanındaki kalbe dokun, burada dursun."), Modifier.padding(16.dp), color = Quiet)
             grid -> SortableTiles(vm, favs)
             else -> SortableFavorites(vm, favs)
         }
@@ -171,7 +172,7 @@ private fun SortableFavorites(vm: MainViewModel, favs: List<RadioStation>) {
     }
     val drop = { drag.key = null; vm.favorites.arrange(drag.order.map { it.uuid }) }
     LazyColumn(state = list, contentPadding = PaddingValues(bottom = 12.dp)) {
-        if (favs.size > 1) item(key = "hint") { Text("Sıralamak için tutup sürükle", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = Quiet, fontSize = 14.sp) }
+        if (favs.size > 1) item(key = "hint") { Text(tx("Sıralamak için tutup sürükle"), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = Quiet, fontSize = 14.sp) }
         items(drag.order, key = { it.uuid }) { s ->
             val held = drag.key == s.uuid
             Box(
@@ -181,8 +182,8 @@ private fun SortableFavorites(vm: MainViewModel, favs: List<RadioStation>) {
                     }
                     .semantics {
                         customActions = listOf(
-                            CustomAccessibilityAction("Yukarı al") { vm.favorites.move(s.uuid, -1); true },
-                            CustomAccessibilityAction("Aşağı al") { vm.favorites.move(s.uuid, 1); true },
+                            CustomAccessibilityAction(tx("Yukarı al")) { vm.favorites.move(s.uuid, -1); true },
+                            CustomAccessibilityAction(tx("Aşağı al")) { vm.favorites.move(s.uuid, 1); true },
                         )
                     },
             ) {
@@ -221,7 +222,7 @@ private fun SortableTiles(vm: MainViewModel, favs: List<RadioStation>) {
     val drop = { drag.key = null; vm.favorites.arrange(drag.order.map { it.uuid }) }
     LazyVerticalGrid(GridCells.Adaptive(104.dp), state = grid, contentPadding = PaddingValues(8.dp)) {
         if (favs.size > 1) item(key = "hint", span = { GridItemSpan(maxLineSpan) }) {
-            Text("Sıralamak için tutup sürükle, menü için basılı tutup bırak", Modifier.padding(horizontal = 8.dp, vertical = 6.dp), color = Quiet, fontSize = 14.sp)
+            Text(tx("Sıralamak için tutup sürükle, menü için basılı tutup bırak"), Modifier.padding(horizontal = 8.dp, vertical = 6.dp), color = Quiet, fontSize = 14.sp)
         }
         gridItems(drag.order, key = { it.uuid }) { s ->
             val held = drag.key == s.uuid
@@ -237,9 +238,9 @@ private fun SortableTiles(vm: MainViewModel, favs: List<RadioStation>) {
                     }
                     .semantics {
                         customActions = listOf(
-                            CustomAccessibilityAction("Menü") { menu.value = true; true },
-                            CustomAccessibilityAction("Öne al") { vm.favorites.move(s.uuid, -1); true },
-                            CustomAccessibilityAction("Arkaya al") { vm.favorites.move(s.uuid, 1); true },
+                            CustomAccessibilityAction(tx("Menü")) { menu.value = true; true },
+                            CustomAccessibilityAction(tx("Öne al")) { vm.favorites.move(s.uuid, -1); true },
+                            CustomAccessibilityAction(tx("Arkaya al")) { vm.favorites.move(s.uuid, 1); true },
                         )
                     },
             ) {

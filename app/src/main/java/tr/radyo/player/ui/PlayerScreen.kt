@@ -1,5 +1,9 @@
 package tr.radyo.player.ui
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
+import tr.radyo.core.tx
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -136,7 +140,7 @@ internal fun FocusClick(onClick: () -> Unit, modifier: Modifier = Modifier, shap
     ) { content() }
 }
 
-private val TABS = listOf("Kapak", "Bilgi", "Şarkılar", "Sözler")
+private val TABS get() = listOf(tx("Kapak"), tx("Bilgi"), tx("Şarkılar"), tx("Sözler"))
 
 /** What the player's parts share: what plays, whose it is and how it looks. */
 private class Now(val play: PlayState, val station: RadioStation, val isFav: Boolean, val left: Int) {
@@ -155,7 +159,7 @@ private fun splitSong(song: String?): Pair<String, String>? {
 }
 
 private fun liveLine(play: PlayState, left: Int): String =
-    (if (play.buffering) "Bağlanıyor…" else if (play.playing) "Canlı yayın" else "Duraklatıldı") + if (left > 0) " · $left dk sonra kapanır" else ""
+    (if (play.buffering) tx("Bağlanıyor…") else if (play.playing) tx("Canlı yayın") else tx("Duraklatıldı")) + if (left > 0) tx(" · %1\$s dk sonra kapanır", left) else ""
 
 @Composable
 private fun rememberNow(vm: MainViewModel): Now? {
@@ -217,7 +221,7 @@ internal fun PlayerScreen(vm: MainViewModel) {
 
 @Composable
 private fun TopRow(vm: MainViewModel, now: Now) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    Tool(Icons.Filled.KeyboardArrowDown, "Kapat", 48.dp, Modifier.background(MaterialTheme.colorScheme.surface, CircleShape)) { vm.closePlayer() }
+    Tool(Icons.Filled.KeyboardArrowDown, tx("Kapat"), 48.dp, Modifier.background(MaterialTheme.colorScheme.surface, CircleShape)) { vm.closePlayer() }
     Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(now.station.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(liveLine(now.play, now.left), fontSize = 13.sp, color = Quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -280,10 +284,13 @@ private fun SongTitle(now: Now, modifier: Modifier, size: TextUnit, under: TextU
 
 @Composable
 private fun Controls(vm: MainViewModel, now: Now, main: Dp, side: Dp, gap: Dp, focus: FocusRequester? = null, modifier: Modifier = Modifier) =
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
-        Tool(Icons.Filled.SkipPrevious, "Önceki radyo", side, Modifier.background(MaterialTheme.colorScheme.surface, CircleShape)) { vm.previous() }
-        PlayTool(vm, now, main, focus)
-        Tool(Icons.Filled.SkipNext, "Sonraki radyo", side, Modifier.background(MaterialTheme.colorScheme.surface, CircleShape)) { vm.next() }
+    // Previous and next keep their places in right-to-left languages, like the buttons on any player.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+            Tool(Icons.Filled.SkipPrevious, tx("Önceki radyo"), side, Modifier.background(MaterialTheme.colorScheme.surface, CircleShape)) { vm.previous() }
+            PlayTool(vm, now, main, focus)
+            Tool(Icons.Filled.SkipNext, tx("Sonraki radyo"), side, Modifier.background(MaterialTheme.colorScheme.surface, CircleShape)) { vm.next() }
+        }
     }
 
 @Composable
@@ -292,7 +299,7 @@ private fun PlayTool(vm: MainViewModel, now: Now, size: Dp, focus: FocusRequeste
     FocusClick(vm::togglePlay, Modifier.size(size).background(Red, shape), shape, focus) {
         val on = MaterialTheme.colorScheme.onPrimary
         if (now.play.buffering) CircularProgressIndicator(Modifier.size(size * 0.42f), color = on, strokeWidth = 3.dp)
-        else Icon(if (now.play.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (now.play.playing) "Duraklat" else "Çal", Modifier.size(size * 0.5f), tint = on)
+        else Icon(if (now.play.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (now.play.playing) tx("Duraklat") else tx("Çal"), Modifier.size(size * 0.5f), tint = on)
     }
 }
 
@@ -304,7 +311,7 @@ private fun Tool(icon: ImageVector, label: String, size: Dp, modifier: Modifier 
 private fun MenuTool(vm: MainViewModel, s: RadioStation, size: Dp) {
     var open by remember { mutableStateOf(false) }
     Box {
-        Tool(Icons.Filled.MoreVert, "Menü", size) { open = true }
+        Tool(Icons.Filled.MoreVert, tx("Menü"), size) { open = true }
         StationMenu(vm, s, canHide = false, expanded = open) { open = false }
     }
 }
@@ -317,16 +324,16 @@ private fun Tools(vm: MainViewModel, now: Now, size: Dp, modifier: Modifier = Mo
     if (eqOpen) EqualizerDialog { eqOpen = false }
     val ink = MaterialTheme.colorScheme.onSurface
     Row(modifier, horizontalArrangement = arrange, verticalAlignment = Alignment.CenterVertically) {
-        Tool(if (now.isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (now.isFav) "Favoriden çıkar" else "Favorilere ekle", size, tint = if (now.isFav) Red else ink) { vm.favorites.toggle(now.station) }
+        Tool(if (now.isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (now.isFav) tx("Favoriden çıkar") else tx("Favorilere ekle"), size, tint = if (now.isFav) Red else ink) { vm.favorites.toggle(now.station) }
         Box {
-            Tool(Icons.Filled.Bedtime, "Uyku zamanlayıcısı", size, tint = if (now.left > 0) Red else ink) { sleepMenu = true }
+            Tool(Icons.Filled.Bedtime, tx("Uyku zamanlayıcısı"), size, tint = if (now.left > 0) Red else ink) { sleepMenu = true }
             DropdownMenu(sleepMenu, { sleepMenu = false }) {
-                SLEEP_MINUTES.forEach { m -> DropdownMenuItem({ Text("$m dakika") }, { vm.setSleep(m); sleepMenu = false }) }
-                if (now.left > 0) DropdownMenuItem({ Text("Kapat") }, { vm.setSleep(0); sleepMenu = false })
+                SLEEP_MINUTES.forEach { m -> DropdownMenuItem({ Text(tx("%1\$s dakika", m)) }, { vm.setSleep(m); sleepMenu = false }) }
+                if (now.left > 0) DropdownMenuItem({ Text(tx("Kapat")) }, { vm.setSleep(0); sleepMenu = false })
             }
         }
-        Tool(Icons.Filled.Equalizer, "Ekolayzır", size) { eqOpen = true }
-        Tool(Icons.Filled.Stop, "Durdur", size) { vm.stop() }
+        Tool(Icons.Filled.Equalizer, tx("Ekolayzır"), size) { eqOpen = true }
+        Tool(Icons.Filled.Stop, tx("Durdur"), size) { vm.stop() }
         if (menu) MenuTool(vm, now.station, size)
     }
 }
@@ -352,7 +359,7 @@ private fun WidePlayer(vm: MainViewModel, now: Now, focus: FocusRequester) {
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Segmented(TABS, pager.currentPage, Modifier.weight(1f), height = 40.dp) { scope.launch { pager.animateScrollToPage(it) } }
-                Tool(Icons.Filled.KeyboardArrowDown, "Kapat", 48.dp) { vm.closePlayer() }
+                Tool(Icons.Filled.KeyboardArrowDown, tx("Kapat"), 48.dp) { vm.closePlayer() }
             }
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp), pageSpacing = 16.dp) { page ->
                 if (page == 0) Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
@@ -470,15 +477,15 @@ private fun InfoPage(vm: MainViewModel, now: Now, tv: Boolean, onUp: () -> Unit,
             Logo(now.station, 72)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(now.station.name, fontSize = (24 * big).sp, lineHeight = (28 * big).sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (now.isFav) Text("Favorilerinde", fontSize = (14 * big).sp, color = Red, fontWeight = FontWeight.SemiBold)
+                if (now.isFav) Text(tx("Favorilerinde"), fontSize = (14 * big).sp, color = Red, fontWeight = FontWeight.SemiBold)
             }
         }
         val lines = listOf(
-            "Ülke" to Countries.name(s.country).takeIf { s.country.isNotBlank() }.orEmpty(),
-            "Dil" to s.language.split(',').joinToString(", ") { titled(it.trim()) },
-            "Tür" to s.tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }.take(6).joinToString(", ") { titled(it) },
-            "Yayın" to listOf(s.codec, if (s.bitrate > 0) "${s.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · "),
-            "Dinlenme" to if (s.clicks > 0) "Son 24 saatte ${s.clicks}" else "",
+            tx("Ülke") to Countries.name(s.country).takeIf { s.country.isNotBlank() }.orEmpty(),
+            tx("Dil") to s.language.split(',').joinToString(", ") { titled(it.trim()) },
+            tx("Tür") to s.tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }.take(6).joinToString(", ") { titled(it) },
+            tx("Yayın") to listOf(s.codec, if (s.bitrate > 0) "${s.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · "),
+            tx("Dinlenme") to if (s.clicks > 0) tx("Son 24 saatte %1\$s", s.clicks) else "",
         ).filter { it.second.isNotBlank() }
         Column(Modifier.padding(top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp)) {
             lines.forEachIndexed { i, (k, v) ->
@@ -489,7 +496,7 @@ private fun InfoPage(vm: MainViewModel, now: Now, tv: Boolean, onUp: () -> Unit,
                 }
             }
         }
-        if (!tv && s.homepage.isNotBlank()) Pill("Web sitesi", false, Modifier.padding(top = 14.dp), icon = Icons.Filled.Language, height = 48.dp) { openWithChooser(ctx, s.homepage) }
+        if (!tv && s.homepage.isNotBlank()) Pill(tx("Web sitesi"), false, Modifier.padding(top = 14.dp), icon = Icons.Filled.Language, height = 48.dp) { openWithChooser(ctx, s.homepage) }
         Spacer(Modifier.height(12.dp))
     }
 }
@@ -499,10 +506,10 @@ private fun LyricsPage(vm: MainViewModel, tv: Boolean, onUp: () -> Unit, onRight
     val l by vm.lyrics.collectAsStateWithLifecycle()
     val enabled by vm.lyricsOn.collectAsStateWithLifecycle()
     val msg = when {
-        !enabled -> "Şarkı sözleri kapalı. Ayarlar'dan açabilirsiniz."
-        l.song == null -> "Radyo şarkı adı gönderince sözler burada görünür."
-        l.loading -> "Sözler aranıyor…"
-        l.text == null -> "Bu şarkının sözü bulunamadı."
+        !enabled -> tx("Şarkı sözleri kapalı. Ayarlar'dan açabilirsiniz.")
+        l.song == null -> tx("Radyo şarkı adı gönderince sözler burada görünür.")
+        l.loading -> tx("Sözler aranıyor…")
+        l.text == null -> tx("Bu şarkının sözü bulunamadı.")
         else -> null
     }
     val scroll = rememberScrollState()
@@ -522,7 +529,7 @@ private fun SongsPage(vm: MainViewModel, now: Now, tv: Boolean, onUp: () -> Unit
     val songs by vm.history.songs.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
     Box(Modifier.fillMaxSize().remoteScroll(tv, list, onUp, onRight).padding(if (tv) 14.dp else 0.dp)) {
-        if (songs.isEmpty()) Text("Henüz şarkı bilgisi yok.", Modifier.align(Alignment.Center), fontSize = if (tv) 20.sp else 15.sp, color = Quiet)
+        if (songs.isEmpty()) Text(tx("Henüz şarkı bilgisi yok."), Modifier.align(Alignment.Center), fontSize = if (tv) 20.sp else 15.sp, color = Quiet)
         else LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 8.dp)) {
             itemsIndexed(songs) { i, s -> SongRow(s, now = i == 0 && now.play.song == s.title, open = !tv, big = tv) }
         }
@@ -614,7 +621,7 @@ internal fun MiniBar(vm: MainViewModel) {
             Text(now.play.song ?: now.station.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(statusLine(now.play, now.left), fontSize = 13.sp, color = Quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Tool(if (now.isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (now.isFav) "Favoriden çıkar" else "Favorilere ekle", 48.dp, tint = if (now.isFav) Red else Quiet) { vm.favorites.toggle(now.station) }
+        Tool(if (now.isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (now.isFav) tx("Favoriden çıkar") else tx("Favorilere ekle"), 48.dp, tint = if (now.isFav) Red else Quiet) { vm.favorites.toggle(now.station) }
         PlayTool(vm, now, 48.dp)
     }
 }
@@ -622,8 +629,8 @@ internal fun MiniBar(vm: MainViewModel) {
 /** The line under the song: the station, or what is going on with it. */
 internal fun statusLine(play: PlayState, sleepLeft: Int): String =
     when {
-        play.buffering -> "Bağlanıyor…"
+        play.buffering -> tx("Bağlanıyor…")
         play.song != null -> play.station?.name.orEmpty()
-        play.playing -> "Canlı yayın"
-        else -> "Duraklatıldı"
-    } + if (sleepLeft > 0) " · $sleepLeft dk sonra kapanır" else ""
+        play.playing -> tx("Canlı yayın")
+        else -> tx("Duraklatıldı")
+    } + if (sleepLeft > 0) tx(" · %1\$s dk sonra kapanır", sleepLeft) else ""

@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +54,7 @@ internal fun UpdateWindows(vm: MainViewModel, tv: Boolean) {
                     lines.forEach { Text(it, fontSize = 15.sp, lineHeight = 21.sp) }
                 }
             },
-            confirmButton = { Button({ vm.whatsNew.value = null }, Modifier.focusRequester(focus)) { Text("Tamam") } },
+            confirmButton = { Button({ vm.whatsNew.value = null }, Modifier.focusRequester(focus)) { Text(tx("Tamam")) } },
         )
         if (tv) FocusFirst(focus)
     }
@@ -73,29 +74,29 @@ private fun UpdateDialog(vm: MainViewModel, release: Updates.Release, tv: Boolea
     val loading = state as? UpdateState.Downloading
     AlertDialog(
         onDismissRequest = vm::updateLater,
-        title = { Text(if (state is UpdateState.Ready) "Sürüm ${release.version} hazır" else "Yeni sürüm: ${release.version}") },
+        title = { Text(if (state is UpdateState.Ready) tx("Sürüm %1\$s hazır", release.version) else tx("Yeni sürüm: %1\$s", release.version)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when {
                     permission -> Text(
-                        if (tv) "Yükleme izni gerekiyor. Açılan sayfada Dayı Radyo'ya izin verin, geri gelip yeniden Yükle'ye basın. Sayfa açılmadıysa Fire TV'de: " +
-                            "Ayarlar → My Fire TV → Geliştirici seçenekleri → Bilinmeyen uygulamaları yükle → Dayı Radyo."
-                        else "Yükleme izni gerekiyor. Açılan sayfada Dayı Radyo'ya izin verin, geri gelip yeniden Yükle'ye basın.",
+                        if (tv) tx("Yükleme izni gerekiyor. Açılan sayfada Dayı Radyo'ya izin verin, geri gelip yeniden Yükle'ye basın. Sayfa açılmadıysa Fire TV'de: ") +
+                            tx("Ayarlar → My Fire TV → Geliştirici seçenekleri → Bilinmeyen uygulamaları yükle → Dayı Radyo.")
+                        else tx("Yükleme izni gerekiyor. Açılan sayfada Dayı Radyo'ya izin verin, geri gelip yeniden Yükle'ye basın."),
                     )
-                    failed -> Text("Yükleme ekranı açılamadı. Biraz sonra yeniden deneyin.")
+                    failed -> Text(tx("Yükleme ekranı açılamadı. Biraz sonra yeniden deneyin."))
                     (state as? UpdateState.Failed) != null -> Text((state as UpdateState.Failed).message)
                     notes.isNotBlank() -> Text(notes, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 9, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 if (loading != null) {
-                    Text("İndiriliyor… %${loading.percent}", fontWeight = FontWeight.Bold)
+                    Text(tx("İndiriliyor… %%%1\$s", loading.percent), fontWeight = FontWeight.Bold)
                     LinearProgressIndicator({ loading.percent / 100f }, Modifier.fillMaxWidth())
-                } else if (!permission) Text("Ayarların ve favorilerin aynen kalır.", fontSize = 13.sp, color = Quiet)
+                } else if (!permission) Text(tx("Ayarların ve favorilerin aynen kalır."), fontSize = 13.sp, color = Quiet)
             }
         },
         confirmButton = {
             // The window opens with "Yükle" focused for the remote, not with the first button in the row.
             Row(Modifier.focusProperties { onEnter = { focus.requestFocus() } }.focusGroup().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(vm::updateLater) { Text("Sonra") }
+                TextButton(vm::updateLater) { Text(tx("Sonra")) }
                 Button(
                     {
                         if (loading == null) {
@@ -104,7 +105,7 @@ private fun UpdateDialog(vm: MainViewModel, release: Updates.Release, tv: Boolea
                         }
                     },
                     Modifier.focusRequester(focus),
-                ) { Text("Yükle") }
+                ) { Text(tx("Yükle")) }
             }
         },
     )

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0 — 2026-12-31
+
+- **14 dil:** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, İtalyanca, Rusça, Arapça, Hintçe, Endonezce, Japonca, Korece ve Çince. Arapçada arayüz sağdan sola.
+- Dil cihaza göre seçilir; Türkiye'de Türkçe kalır. Ayarlar > Dil'den değiştirilebilir.
+
 ## 2.1.7 — 2026-12-30
 
 - Ana sayfadaki hoparlörler artık üç boyutlu görünüyor ve radyo adına doğru bakıyor.

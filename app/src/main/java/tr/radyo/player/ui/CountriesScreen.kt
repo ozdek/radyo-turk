@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +43,7 @@ import tr.radyo.player.MainViewModel
 
 /** "Türkiye · 1.234" with the flag: what the countries list shows for a country. */
 internal fun countryLine(c: NameCount): Triple<String, String, String> =
-    Triple(Countries.flag(c.name).ifEmpty { "🌍" }, Countries.name(c.name), NumberFormat.getIntegerInstance(Locale.forLanguageTag("tr")).format(c.count))
+    Triple(Countries.flag(c.name).ifEmpty { "🌍" }, Countries.name(c.name), NumberFormat.getIntegerInstance(tr.radyo.core.L10n.locale).format(c.count))
 
 /** The countries tab: every country of the directory with its flag and number of stations; tapping one lists its radios. */
 @Composable
@@ -54,16 +55,16 @@ internal fun CountriesScreen(vm: MainViewModel, onPicked: () -> Unit) {
     val all = remember(counts, byCount) { Countries.page(counts, byCount) }
     val shown = if (query.isBlank()) all else all.filter { Countries.name(it.name).contains(query.trim(), ignoreCase = true) }
     Column(Modifier.fillMaxSize()) {
-        SearchPill(query, { query = it }, "Ülke ara", Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+        SearchPill(query, { query = it }, tx("Ülke ara"), Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill("A-Z", !byCount) { vm.setCountriesByCount(false) }
-            Pill("İstasyon sayısı", byCount) { vm.setCountriesByCount(true) }
+            Pill(tx("İstasyon sayısı"), byCount) { vm.setCountriesByCount(true) }
         }
         if (counts.isEmpty()) {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.padding(24.dp))
                 CircularProgressIndicator()
-                Text("Ülkeler yükleniyor… (bağlantı yoksa liste boş kalır)", Modifier.padding(16.dp), color = Quiet)
+                Text(tx("Ülkeler yükleniyor… (bağlantı yoksa liste boş kalır)"), Modifier.padding(16.dp), color = Quiet)
             }
         } else LazyColumn(Modifier.fillMaxSize()) {
             items(shown, key = { it.name }) { c ->
@@ -76,7 +77,7 @@ internal fun CountriesScreen(vm: MainViewModel, onPicked: () -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text("$n istasyon", fontSize = 13.sp, color = Quiet)
+                        Text(tx("%1\$s istasyon", n), fontSize = 13.sp, color = Quiet)
                     }
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Quiet)
                 }

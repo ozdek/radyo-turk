@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -65,7 +66,7 @@ internal fun SectionHead(text: String, modifier: Modifier = Modifier, onAll: (()
     Row(modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f).semantics { heading() }, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.2).sp)
         if (onAll != null) Text(
-            "Tümü", Modifier.clip(CircleShape).clickable(onClick = onAll).padding(horizontal = 10.dp, vertical = 8.dp),
+            tx("Tümü"), Modifier.clip(CircleShape).clickable(onClick = onAll).padding(horizontal = 10.dp, vertical = 8.dp),
             color = Red, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
         )
     }
@@ -155,15 +156,15 @@ internal val OnBrand = Color(0xFF1A0E06)
 internal val BrandButton = Color(0xFF14212B)
 
 /** The genres the home page can show as coloured tiles (the settings pick which): what the directory calls them, how they are written, their colour (white text is readable on each). */
-internal val GENRES = listOf(
-    Triple("türkü", "Türkü", Color(0xFF5B6B1B)), Triple("haber", "Haber", Color(0xFF1F5FA8)), Triple("arabesk", "Arabesk", Color(0xFF8A1C3C)),
+internal val GENRES get() = listOf(
+    Triple("türkü", tx("Türkü"), Color(0xFF5B6B1B)), Triple("haber", tx("Haber"), Color(0xFF1F5FA8)), Triple("arabesk", tx("Arabesk"), Color(0xFF8A1C3C)),
     Triple("slow", "Slow", Color(0xFF20655F)), Triple("pop", "Pop", Color(0xFF7A2E6B)), Triple("rock", "Rock", Color(0xFF4A4F57)),
-    Triple("spor", "Spor", Color(0xFF2B6E3A)), Triple("dini", "Dini", Color(0xFF3F4C94)),
-    Triple("klasik", "Klasik", Color(0xFF6B4A2B)), Triple("jazz", "Jazz", Color(0xFF5A3F8F)),
+    Triple("spor", tx("Spor"), Color(0xFF2B6E3A)), Triple("dini", tx("Dini"), Color(0xFF3F4C94)),
+    Triple("klasik", tx("Klasik"), Color(0xFF6B4A2B)), Triple("jazz", "Jazz", Color(0xFF5A3F8F)),
 )
 
 /** "Türkü, Haber": the genres picked for the home page, in words. */
-internal fun genreNames(chosen: Set<String>): String = GENRES.filter { it.first in chosen }.joinToString { it.second }.ifEmpty { "Hiçbiri" }
+internal fun genreNames(chosen: Set<String>): String = GENRES.filter { it.first in chosen }.joinToString { it.second }.ifEmpty { tx("Hiçbiri") }
 
 /** "türkü" → "Türkü", with Turkish letters. */
-internal fun titled(tag: String): String = tag.replaceFirstChar { it.titlecase(java.util.Locale.forLanguageTag("tr")) }
+internal fun titled(tag: String): String = tag.replaceFirstChar { it.titlecase(tr.radyo.core.L10n.locale) }

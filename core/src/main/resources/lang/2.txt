@@ -1,0 +1,1190 @@
+= Henüz şarkı bilgisi yok. Şarkı adı gönderen radyolar dinlenince burada listelenir.
+en No song information yet. Stations that send song titles are listed here after you listen.
+de Noch keine Titelinfos. Sender, die Titel übermitteln, erscheinen nach dem Hören hier.
+fr Pas encore d’infos sur les morceaux. Ceux des stations qui les envoient s’affichent ici après écoute.
+es Aún no hay información de canciones. Aparecerán aquí al escuchar emisoras que la envían.
+pt Ainda não há informações de músicas. Elas aparecem aqui quando você ouve estações que as enviam.
+it Ancora nessuna informazione sui brani. Compaiono qui ascoltando stazioni che la inviano.
+ru Информации о песнях пока нет. Она появится после прослушивания станций, передающих названия.
+ar لا معلومات أغانٍ بعد. تظهر هنا بعد الاستماع لإذاعات ترسل أسماء الأغاني.
+hi अभी कोई गाने की जानकारी नहीं। गाने का नाम भेजने वाले स्टेशन सुनने पर यहाँ दिखते हैं।
+id Belum ada info lagu. Muncul di sini setelah mendengar stasiun yang mengirim judul lagu.
+ja 曲の情報はまだありません。曲名を送る局を聴くとここに表示されます。
+ko 아직 곡 정보가 없습니다. 곡 제목을 보내는 방송을 들으면 여기에 표시됩니다.
+zh 暂无歌曲信息。收听发送歌名的电台后会显示在这里。
+= Geçmiş silinsin mi?
+en Delete history?
+de Verlauf löschen?
+fr Effacer l’historique ?
+es ¿Borrar el historial?
+pt Apagar o histórico?
+it Cancellare la cronologia?
+ru Удалить историю?
+ar حذف السجل؟
+hi इतिहास मिटाएँ?
+id Hapus riwayat?
+ja 履歴を削除しますか？
+ko 기록을 삭제할까요?
+zh 删除历史记录？
+= Dinlenen radyolar ve şarkılar silinir. Favoriler kalır.
+en Played stations and songs are deleted. Favorites stay.
+de Gehörte Sender und Titel werden gelöscht. Favoriten bleiben.
+fr Les stations et morceaux écoutés sont effacés. Les favoris restent.
+es Se borran las emisoras y canciones escuchadas. Los favoritos se quedan.
+pt Estações e músicas ouvidas são apagadas. Os favoritos ficam.
+it Stazioni e brani ascoltati vengono cancellati. I preferiti restano.
+ru Прослушанные станции и песни будут удалены. Избранное останется.
+ar تُحذف الإذاعات والأغاني المستمع إليها وتبقى المفضلة.
+hi सुने गए स्टेशन और गाने मिट जाएँगे। पसंदीदा बने रहेंगे।
+id Stasiun dan lagu yang diputar dihapus. Favorit tetap ada.
+ja 再生した局と曲は削除されます。お気に入りは残ります。
+ko 들은 방송국과 노래가 삭제됩니다. 즐겨찾기는 유지됩니다.
+zh 将删除听过的电台和歌曲，收藏保留。
+= Sil
+en Delete
+de Löschen
+fr Effacer
+es Borrar
+pt Apagar
+it Cancella
+ru Удалить
+ar حذف
+hi मिटाएँ
+id Hapus
+ja 削除
+ko 삭제
+zh 删除
+= Şimdi çalıyor
+en Now playing
+de Läuft gerade
+fr En cours
+es Sonando ahora
+pt Tocando agora
+it In riproduzione
+ru Сейчас играет
+ar يُشغَّل الآن
+hi अभी बज रहा है
+id Sedang diputar
+ja 再生中
+ko 재생 중
+zh 正在播放
+= Duraklatıldı
+en Paused
+de Pausiert
+fr En pause
+es En pausa
+pt Pausado
+it In pausa
+ru Пауза
+ar متوقف مؤقتًا
+hi रुका हुआ
+id Dijeda
+ja 一時停止中
+ko 일시정지됨
+zh 已暂停
+= Bağlanıyor…
+en Connecting…
+de Verbinde…
+fr Connexion…
+es Conectando…
+pt Conectando…
+it Connessione…
+ru Подключение…
+ar جارٍ الاتصال…
+hi कनेक्ट हो रहा है…
+id Menghubungkan…
+ja 接続中…
+ko 연결 중…
+zh 正在连接…
+= Kaldığın yerden
+en Where you left off
+de Da weitermachen
+fr Là où vous en étiez
+es Donde lo dejaste
+pt De onde você parou
+it Da dove eri rimasto
+ru С того же места
+ar من حيث توقفت
+hi जहाँ छोड़ा था
+id Lanjutkan
+ja 続きから
+ko 이어 듣기
+zh 上次听到
+= Ara
+en Search
+de Suchen
+fr Rechercher
+es Buscar
+pt Buscar
+it Cerca
+ru Поиск
+ar بحث
+hi खोज
+id Cari
+ja 検索
+ko 검색
+zh 搜索
+= Favorilerin
+en Your favorites
+de Deine Favoriten
+fr Vos favoris
+es Tus favoritos
+pt Seus favoritos
+it I tuoi preferiti
+ru Ваше избранное
+ar مفضلتك
+hi आपके पसंदीदा
+id Favorit Anda
+ja あなたのお気に入り
+ko 내 즐겨찾기
+zh 你的收藏
+= Bir radyonun yanındaki kalbe dokun, burada dursun.
+en Tap the heart next to a station and it stays here.
+de Tippe auf das Herz neben einem Sender, dann bleibt er hier.
+fr Touchez le cœur à côté d’une station pour la garder ici.
+es Toca el corazón junto a una emisora y se quedará aquí.
+pt Toque no coração ao lado de uma estação para guardá-la aqui.
+it Tocca il cuore accanto a una stazione per tenerla qui.
+ru Нажмите на сердечко рядом со станцией, и она появится здесь.
+ar اضغط على القلب بجانب إذاعة لتبقى هنا.
+hi किसी स्टेशन के पास वाले दिल पर टैप करें, वह यहाँ रहेगा।
+id Ketuk hati di samping stasiun agar tetap di sini.
+ja 局の横のハートをタップすると、ここに残ります。
+ko 방송국 옆의 하트를 누르면 여기에 남습니다.
+zh 点按电台旁的爱心，它就会留在这里。
+= Türkiye'de trend
+en Trending in Turkey
+de Im Trend in der Türkei
+fr Tendances en Turquie
+es Tendencias en Turquía
+pt Em alta na Turquia
+it Di tendenza in Turchia
+ru Популярное в Турции
+ar الرائج في تركيا
+hi तुर्किये में ट्रेंडिंग
+id Tren di Turki
+ja トルコで人気急上昇
+ko 터키에서 인기 급상승
+zh 土耳其热门
+= Hoş geldin
+en Welcome
+de Willkommen
+fr Bienvenue
+es Bienvenido
+pt Boas-vindas
+it Benvenuto
+ru Добро пожаловать
+ar أهلًا بك
+hi स्वागत है
+id Selamat datang
+ja ようこそ
+ko 환영합니다
+zh 欢迎
+= İlk radyonu bul
+en Find your first station
+de Finde deinen ersten Sender
+fr Trouvez votre première station
+es Encuentra tu primera emisora
+pt Encontre sua primeira estação
+it Trova la tua prima stazione
+ru Найдите первую станцию
+ar اعثر على إذاعتك الأولى
+hi अपना पहला स्टेशन ढूँढें
+id Temukan stasiun pertama Anda
+ja 最初の局を見つけよう
+ko 첫 방송국을 찾아보세요
+zh 找到你的第一个电台
+= Türkiye'den ve dünyadan binlerce radyo
+en Thousands of stations from Turkey and the world
+de Tausende Sender aus der Türkei und aller Welt
+fr Des milliers de stations de Turquie et du monde
+es Miles de emisoras de Turquía y del mundo
+pt Milhares de estações da Turquia e do mundo
+it Migliaia di stazioni dalla Turchia e dal mondo
+ru Тысячи станций из Турции и всего мира
+ar آلاف الإذاعات من تركيا والعالم
+hi तुर्किये और दुनिया के हज़ारों स्टेशन
+id Ribuan stasiun dari Turki dan dunia
+ja トルコと世界の数千の局
+ko 터키와 전 세계의 수천 개 방송국
+zh 来自土耳其和世界各地的数千个电台
+= Duraklat
+en Pause
+de Pause
+fr Pause
+es Pausar
+pt Pausar
+it Pausa
+ru Пауза
+ar إيقاف مؤقت
+hi रोकें
+id Jeda
+ja 一時停止
+ko 일시정지
+zh 暂停
+= Çal
+en Play
+de Abspielen
+fr Lire
+es Reproducir
+pt Tocar
+it Riproduci
+ru Слушать
+ar تشغيل
+hi चलाएँ
+id Putar
+ja 再生
+ko 재생
+zh 播放
+= Otomatik
+en Automatic
+de Automatisch
+fr Automatique
+es Automático
+pt Automático
+it Automatica
+ru Автоматически
+ar تلقائي
+hi स्वचालित
+id Otomatis
+ja 自動
+ko 자동
+zh 自动
+= Dil
+en Language
+de Sprache
+fr Langue
+es Idioma
+pt Idioma
+it Lingua
+ru Язык
+ar اللغة
+hi भाषा
+id Bahasa
+ja 言語
+ko 언어
+zh 语言
+= Şununla aç
+en Open with
+de Öffnen mit
+fr Ouvrir avec
+es Abrir con
+pt Abrir com
+it Apri con
+ru Открыть в
+ar فتح باستخدام
+hi इससे खोलें
+id Buka dengan
+ja アプリで開く
+ko 다음으로 열기
+zh 打开方式
+= Açılamadı
+en Could not open
+de Konnte nicht geöffnet werden
+fr Impossible d’ouvrir
+es No se pudo abrir
+pt Não foi possível abrir
+it Impossibile aprire
+ru Не удалось открыть
+ar تعذر الفتح
+hi खोल नहीं सके
+id Tidak dapat membuka
+ja 開けませんでした
+ko 열 수 없습니다
+zh 无法打开
+= Tümü
+en See all
+de Alle
+fr Tout voir
+es Ver todo
+pt Ver tudo
+it Vedi tutti
+ru Все
+ar عرض الكل
+hi सब देखें
+id Semua
+ja すべて見る
+ko 모두 보기
+zh 查看全部
+= Türkü
+en Folk (Türkü)
+de Türkü (Folk)
+fr Türkü (folk)
+es Türkü (folk)
+pt Türkü (folk)
+it Türkü (folk)
+ru Тюркю (фолк)
+ar تركو (شعبي)
+hi तुर्कू (लोक)
+id Türkü (rakyat)
+ja トゥルキュ（民謡）
+ko 튀르퀴 (민요)
+zh 土耳其民谣
+= Haber
+en News
+de Nachrichten
+fr Actualités
+es Noticias
+pt Notícias
+it Notizie
+ru Новости
+ar أخبار
+hi समाचार
+id Berita
+ja ニュース
+ko 뉴스
+zh 新闻
+= Arabesk
+en Arabesque
+de Arabesk
+fr Arabesque
+es Arabesco
+pt Arabesco
+it Arabesk
+ru Арабеск
+ar أرابيسك
+hi अरबेस्क
+id Arabesk
+ja アラベスク
+ko 아라베스크
+zh 阿拉伯风
+= Spor
+en Sports
+de Sport
+fr Sport
+es Deportes
+pt Esportes
+it Sport
+ru Спорт
+ar رياضة
+hi खेल
+id Olahraga
+ja スポーツ
+ko 스포츠
+zh 体育
+= Dini
+en Religious
+de Religiös
+fr Religieux
+es Religioso
+pt Religioso
+it Religiosa
+ru Религия
+ar دينية
+hi धार्मिक
+id Religi
+ja 宗教
+ko 종교
+zh 宗教
+= Klasik
+en Classical
+de Klassik
+fr Classique
+es Clásica
+pt Clássica
+it Classica
+ru Классика
+ar كلاسيك
+hi शास्त्रीय
+id Klasik
+ja クラシック
+ko 클래식
+zh 古典
+= Hiçbiri
+en None
+de Keiner
+fr Aucune
+es Ninguna
+pt Nenhuma
+it Nessuno
+ru Нет
+ar لا شيء
+hi कोई नहीं
+id Tidak ada
+ja なし
+ko 없음
+zh 无
+= Kapak
+en Cover
+de Cover
+fr Pochette
+es Portada
+pt Capa
+it Copertina
+ru Обложка
+ar الغلاف
+hi कवर
+id Sampul
+ja ジャケット
+ko 커버
+zh 封面
+= Bilgi
+en Info
+de Info
+fr Infos
+es Info
+pt Info
+it Info
+ru Инфо
+ar معلومات
+hi जानकारी
+id Info
+ja 情報
+ko 정보
+zh 信息
+= Sözler
+en Lyrics
+de Songtext
+fr Paroles
+es Letra
+pt Letra
+it Testo
+ru Текст
+ar الكلمات
+hi बोल
+id Lirik
+ja 歌詞
+ko 가사
+zh 歌词
+=  · %1$s dk sonra kapanır
+en  · stops in %1$s min
+de  · aus in %1$s Min.
+fr  · arrêt dans %1$s min
+es  · se apaga en %1$s min
+pt  · desliga em %1$s min
+it  · si ferma tra %1$s min
+ru  · выкл. через %1$s мин
+ar  · يتوقف بعد %1$s د
+hi  · %1$s मिनट में बंद
+id  · berhenti dalam %1$s mnt
+ja  · %1$s分後に停止
+ko  · %1$s분 후 종료
+zh  · %1$s 分钟后停止
+= Önceki radyo
+en Previous station
+de Vorheriger Sender
+fr Station précédente
+es Emisora anterior
+pt Estação anterior
+it Stazione precedente
+ru Предыдущая станция
+ar الإذاعة السابقة
+hi पिछला स्टेशन
+id Stasiun sebelumnya
+ja 前の局
+ko 이전 방송국
+zh 上一个电台
+= Sonraki radyo
+en Next station
+de Nächster Sender
+fr Station suivante
+es Emisora siguiente
+pt Próxima estação
+it Stazione successiva
+ru Следующая станция
+ar الإذاعة التالية
+hi अगला स्टेशन
+id Stasiun berikutnya
+ja 次の局
+ko 다음 방송국
+zh 下一个电台
+= Favoriden çıkar
+en Remove from favorites
+de Aus Favoriten entfernen
+fr Retirer des favoris
+es Quitar de favoritos
+pt Remover dos favoritos
+it Rimuovi dai preferiti
+ru Убрать из избранного
+ar إزالة من المفضلة
+hi पसंदीदा से हटाएँ
+id Hapus dari favorit
+ja お気に入りから削除
+ko 즐겨찾기에서 삭제
+zh 取消收藏
+= Favorilere ekle
+en Add to favorites
+de Zu Favoriten
+fr Ajouter aux favoris
+es Añadir a favoritos
+pt Adicionar aos favoritos
+it Aggiungi ai preferiti
+ru В избранное
+ar إضافة إلى المفضلة
+hi पसंदीदा में जोड़ें
+id Tambah ke favorit
+ja お気に入りに追加
+ko 즐겨찾기에 추가
+zh 加入收藏
+= Uyku zamanlayıcısı
+en Sleep timer
+de Schlaf-Timer
+fr Minuterie de veille
+es Temporizador de apagado
+pt Timer para desligar
+it Timer di spegnimento
+ru Таймер сна
+ar مؤقت النوم
+hi स्लीप टाइमर
+id Timer tidur
+ja スリープタイマー
+ko 취침 타이머
+zh 睡眠定时
+= %1$s dakika
+en %1$s minutes
+de %1$s Minuten
+fr %1$s minutes
+es %1$s minutos
+pt %1$s minutos
+it %1$s minuti
+ru %1$s мин
+ar %1$s دقيقة
+hi %1$s मिनट
+id %1$s menit
+ja %1$s分
+ko %1$s분
+zh %1$s 分钟
+= Favorilerinde
+en In your favorites
+de In deinen Favoriten
+fr Dans vos favoris
+es En tus favoritos
+pt Nos seus favoritos
+it Nei tuoi preferiti
+ru В избранном
+ar في مفضلتك
+hi आपके पसंदीदा में है
+id Ada di favorit Anda
+ja お気に入りに登録済み
+ko 즐겨찾기에 있음
+zh 已在收藏中
+= Ülke
+en Country
+de Land
+fr Pays
+es País
+pt País
+it Paese
+ru Страна
+ar البلد
+hi देश
+id Negara
+ja 国
+ko 국가
+zh 国家
+= Yayın
+en Stream
+de Stream
+fr Flux
+es Emisión
+pt Transmissão
+it Flusso
+ru Поток
+ar البث
+hi स्ट्रीम
+id Siaran
+ja ストリーム
+ko 스트림
+zh 直播流
+= Dinlenme
+en Listens
+de Aufrufe
+fr Écoutes
+es Escuchas
+pt Audições
+it Ascolti
+ru Прослушивания
+ar مرات الاستماع
+hi सुने गए
+id Diputar
+ja 再生回数
+ko 재생 수
+zh 收听次数
+= Son 24 saatte %1$s
+en %1$s in the last 24 hours
+de %1$s in den letzten 24 Stunden
+fr %1$s ces dernières 24 h
+es %1$s en las últimas 24 horas
+pt %1$s nas últimas 24 horas
+it %1$s nelle ultime 24 ore
+ru %1$s за последние 24 часа
+ar %1$s خلال آخر 24 ساعة
+hi पिछले 24 घंटों में %1$s
+id %1$s dalam 24 jam terakhir
+ja 過去24時間で%1$s
+ko 지난 24시간 %1$s
+zh 过去 24 小时 %1$s
+= Web sitesi
+en Website
+de Website
+fr Site web
+es Sitio web
+pt Site
+it Sito web
+ru Сайт
+ar الموقع
+hi वेबसाइट
+id Situs web
+ja ウェブサイト
+ko 웹사이트
+zh 网站
+= Şarkı sözleri kapalı. Ayarlar'dan açabilirsiniz.
+en Lyrics are off. You can turn them on in Settings.
+de Songtexte sind aus. Du kannst sie in den Einstellungen einschalten.
+fr Les paroles sont désactivées. Activez-les dans les réglages.
+es La letra está desactivada. Actívala en Ajustes.
+pt As letras estão desativadas. Ative nos Ajustes.
+it I testi sono disattivati. Attivali nelle impostazioni.
+ru Тексты песен выключены. Включите их в настройках.
+ar الكلمات متوقفة. يمكنك تفعيلها من الإعدادات.
+hi बोल बंद हैं। इन्हें सेटिंग्स से चालू कर सकते हैं।
+id Lirik nonaktif. Anda bisa mengaktifkannya di Setelan.
+ja 歌詞はオフです。設定でオンにできます。
+ko 가사가 꺼져 있습니다. 설정에서 켤 수 있습니다.
+zh 歌词已关闭，可在设置中开启。
+= Radyo şarkı adı gönderince sözler burada görünür.
+en Lyrics appear here when the station sends the song title.
+de Der Songtext erscheint, sobald der Sender den Titel sendet.
+fr Les paroles s’affichent quand la station envoie le titre.
+es La letra aparece cuando la emisora envía el título.
+pt A letra aparece quando a estação envia o título.
+it Il testo compare quando la stazione invia il titolo.
+ru Текст появится, когда станция передаст название.
+ar تظهر الكلمات عندما ترسل الإذاعة اسم الأغنية.
+hi स्टेशन गाने का नाम भेजे तो बोल यहाँ दिखते हैं।
+id Lirik muncul saat stasiun mengirim judul lagu.
+ja 局が曲名を送ると歌詞がここに表示されます。
+ko 방송국이 곡 제목을 보내면 가사가 표시됩니다.
+zh 电台发送歌名时，歌词会显示在这里。
+= Sözler aranıyor…
+en Looking for lyrics…
+de Songtext wird gesucht…
+fr Recherche des paroles…
+es Buscando la letra…
+pt Procurando a letra…
+it Ricerca del testo…
+ru Поиск текста…
+ar جارٍ البحث عن الكلمات…
+hi बोल खोजे जा रहे हैं…
+id Mencari lirik…
+ja 歌詞を検索中…
+ko 가사 찾는 중…
+zh 正在查找歌词…
+= Bu şarkının sözü bulunamadı.
+en No lyrics found for this song.
+de Kein Songtext zu diesem Titel gefunden.
+fr Aucune parole trouvée pour ce morceau.
+es No se encontró la letra de esta canción.
+pt Letra não encontrada.
+it Testo non trovato.
+ru Текст этой песни не найден.
+ar لم يُعثر على كلمات هذه الأغنية.
+hi इस गाने के बोल नहीं मिले।
+id Lirik lagu ini tidak ditemukan.
+ja この曲の歌詞は見つかりませんでした。
+ko 이 곡의 가사를 찾지 못했습니다.
+zh 未找到这首歌的歌词。
+= Henüz şarkı bilgisi yok.
+en No song information yet.
+de Noch keine Titelinfo.
+fr Pas encore d’infos sur le morceau.
+es Aún no hay información de la canción.
+pt Ainda sem informações da música.
+it Ancora nessuna informazione sul brano.
+ru Информации о песне пока нет.
+ar لا معلومات عن الأغنية بعد.
+hi अभी गाने की जानकारी नहीं।
+id Belum ada info lagu.
+ja 曲の情報はまだありません。
+ko 아직 곡 정보가 없습니다.
+zh 暂无歌曲信息。
+= Mobil veri kullanılıyor
+en You’re using mobile data
+de Mobile Daten werden genutzt
+fr Données mobiles utilisées
+es Estás usando datos móviles
+pt Você está usando dados móveis
+it Stai usando i dati mobili
+ru Используются мобильные данные
+ar تستخدم بيانات الهاتف
+hi आप मोबाइल डेटा पर हैं
+id Anda memakai data seluler
+ja モバイルデータを使用中です
+ko 모바일 데이터를 사용 중입니다
+zh 正在使用移动数据
+= Radyo yayını mobil veri harcar. Yine de çalınsın mı?
+en Radio streaming uses mobile data. Play anyway?
+de Radio-Streaming verbraucht mobile Daten. Trotzdem abspielen?
+fr La radio consomme vos données mobiles. Lire quand même ?
+es La radio gasta datos móviles. ¿Reproducir igualmente?
+pt A rádio consome dados móveis. Tocar mesmo assim?
+it La radio consuma dati mobili. Riprodurre comunque?
+ru Радио расходует мобильный трафик. Всё равно включить?
+ar البث يستهلك بيانات الهاتف. هل تريد التشغيل؟
+hi रेडियो में मोबाइल डेटा खर्च होता है। फिर भी चलाएँ?
+id Radio memakai data seluler. Tetap putar?
+ja ラジオはモバイルデータを消費します。再生しますか？
+ko 라디오는 모바일 데이터를 사용합니다. 그래도 재생할까요?
+zh 收听电台会消耗移动数据，仍要播放吗？
+= Çal, bir daha sorma
+en Play, don’t ask again
+de Abspielen, nicht mehr fragen
+fr Lire et ne plus demander
+es Reproducir y no preguntar más
+pt Tocar e não perguntar mais
+it Riproduci e non chiedere più
+ru Включить и не спрашивать
+ar تشغيل وعدم السؤال مجددًا
+hi चलाएँ, दोबारा न पूछें
+id Putar, jangan tanya lagi
+ja 再生して今後は確認しない
+ko 재생하고 다시 묻지 않기
+zh 播放且不再询问
+= Ana sayfa
+en Home
+de Start
+fr Accueil
+es Inicio
+pt Início
+it Home
+ru Главная
+ar الرئيسية
+hi होम
+id Beranda
+ja ホーム
+ko 홈
+zh 首页
+= Ayarlar
+en Settings
+de Einstellungen
+fr Réglages
+es Ajustes
+pt Ajustes
+it Impostazioni
+ru Настройки
+ar الإعدادات
+hi सेटिंग्स
+id Setelan
+ja 設定
+ko 설정
+zh 设置
+= Favoriye ekle
+en Add to favorites
+de Zu Favoriten hinzufügen
+fr Ajouter aux favoris
+es Añadir a favoritos
+pt Adicionar aos favoritos
+it Aggiungi ai preferiti
+ru Добавить в избранное
+ar إضافة إلى المفضلة
+hi पसंदीदा में जोड़ें
+id Tambahkan ke favorit
+ja お気に入りに追加
+ko 즐겨찾기에 추가
+zh 添加到收藏
+= Gizlenenler
+en Hidden
+de Ausgeblendet
+fr Masquées
+es Ocultas
+pt Ocultas
+it Nascoste
+ru Скрытые
+ar المخفية
+hi छिपाए गए
+id Disembunyikan
+ja 非表示
+ko 숨김
+zh 已隐藏
+= Aynı radyoyu iki kez gösterme
+en Don’t show the same station twice
+de Sender nicht doppelt anzeigen
+fr Ne pas afficher deux fois la même station
+es No mostrar dos veces la misma emisora
+pt Não mostrar a mesma estação duas vezes
+it Non mostrare due volte la stessa stazione
+ru Не показывать станцию дважды
+ar عدم إظهار الإذاعة مرتين
+hi एक ही स्टेशन दो बार न दिखाएँ
+id Jangan tampilkan stasiun yang sama dua kali
+ja 同じ局を二重に表示しない
+ko 같은 방송국 중복 표시 안 함
+zh 不重复显示同一电台
+= Aynı ada ya da aynı yayın adresine sahip kopyalar otomatik gizlenir.
+en Copies with the same name or stream address are hidden automatically.
+de Kopien mit gleichem Namen oder gleicher Stream-Adresse werden automatisch ausgeblendet.
+fr Les doublons de même nom ou adresse sont masqués automatiquement.
+es Las copias con el mismo nombre o dirección se ocultan solas.
+pt Cópias com o mesmo nome ou endereço são ocultadas automaticamente.
+it Le copie con lo stesso nome o indirizzo vengono nascoste automaticamente.
+ru Копии с тем же названием или адресом скрываются автоматически.
+ar تُخفى تلقائيًا النسخ ذات الاسم أو العنوان نفسه.
+hi एक जैसे नाम या पते वाली प्रतियाँ अपने-आप छिप जाती हैं।
+id Salinan dengan nama atau alamat sama disembunyikan otomatis.
+ja 名前やアドレスが同じ重複は自動で非表示になります。
+ko 이름이나 주소가 같은 중복은 자동으로 숨겨집니다.
+zh 名称或地址相同的重复项会自动隐藏。
+= Gizlediklerim (%1$s)
+en Hidden by me (%1$s)
+de Von mir ausgeblendet (%1$s)
+fr Masquées par moi (%1$s)
+es Ocultadas por mí (%1$s)
+pt Ocultadas por mim (%1$s)
+it Nascoste da me (%1$s)
+ru Скрытые мной (%1$s)
+ar ما أخفيته (%1$s)
+hi मेरे छिपाए हुए (%1$s)
+id Saya sembunyikan (%1$s)
+ja 自分で非表示にした局 (%1$s)
+ko 내가 숨긴 항목 (%1$s)
+zh 我隐藏的 (%1$s)
+= Henüz gizlediğiniz bir radyo yok. Listede bir radyonun ⋮ menüsünden Gizle'yi seçin.
+en You haven’t hidden any station yet. Choose Hide in a station’s ⋮ menu.
+de Du hast noch keinen Sender ausgeblendet. Wähle im ⋮-Menü eines Senders „Ausblenden“.
+fr Aucune station masquée. Choisissez Masquer dans le menu ⋮ d’une station.
+es Aún no has ocultado ninguna. Elige Ocultar en el menú ⋮ de una emisora.
+pt Você ainda não ocultou nenhuma. Escolha Ocultar no menu ⋮ de uma estação.
+it Non hai ancora nascosto nulla. Scegli Nascondi nel menu ⋮ di una stazione.
+ru Вы ещё не скрывали станции. Выберите «Скрыть» в меню ⋮.
+ar لم تُخفِ أي إذاعة بعد. اختر «إخفاء» من قائمة ⋮ للإذاعة.
+hi आपने अभी कोई स्टेशन नहीं छिपाया। किसी स्टेशन के ⋮ मेनू में “छिपाएँ” चुनें।
+id Belum ada yang disembunyikan. Pilih Sembunyikan di menu ⋮ stasiun.
+ja 非表示の局はまだありません。局の ⋮ メニューで「非表示」を選んでください。
+ko 아직 숨긴 방송국이 없습니다. ⋮ 메뉴에서 “숨기기”를 선택하세요.
+zh 尚未隐藏任何电台。在电台的 ⋮ 菜单中选择“隐藏”。
+= Göster
+en Show
+de Anzeigen
+fr Afficher
+es Mostrar
+pt Mostrar
+it Mostra
+ru Показать
+ar إظهار
+hi दिखाएँ
+id Tampilkan
+ja 表示
+ko 표시
+zh 显示
+= Otomatik gizlenen kopyalar (%1$s)
+en Copies hidden automatically (%1$s)
+de Automatisch ausgeblendete Kopien (%1$s)
+fr Doublons masqués automatiquement (%1$s)
+es Copias ocultadas automáticamente (%1$s)
+pt Cópias ocultadas automaticamente (%1$s)
+it Copie nascoste automaticamente (%1$s)
+ru Скрытые копии (%1$s)
+ar نسخ أُخفيت تلقائيًا (%1$s)
+hi अपने-आप छिपी प्रतियाँ (%1$s)
+id Salinan tersembunyi otomatis (%1$s)
+ja 自動で非表示の重複 (%1$s)
+ko 자동으로 숨긴 중복 (%1$s)
+zh 自动隐藏的重复项 (%1$s)
+= Şu anki listede ikinci kez geçen radyolar. Bir kopyayı geri getirmek için Göster'e dokunun.
+en Stations that appear a second time in the current list. Tap Show to bring a copy back.
+de Sender, die in der Liste doppelt vorkommen. Tippe auf „Anzeigen“, um eine Kopie zurückzuholen.
+fr Stations présentes une seconde fois dans la liste. Touchez Afficher pour rétablir un doublon.
+es Emisoras que aparecen repetidas en la lista. Toca Mostrar para recuperar una copia.
+pt Estações repetidas na lista atual. Toque em Mostrar para restaurar uma cópia.
+it Stazioni presenti due volte nell’elenco. Tocca Mostra per ripristinare una copia.
+ru Станции, встречающиеся в списке повторно. Нажмите «Показать», чтобы вернуть копию.
+ar إذاعات مكررة في القائمة الحالية. اضغط «إظهار» لاستعادة نسخة.
+hi मौजूदा सूची में दूसरी बार आने वाले स्टेशन। किसी प्रति को वापस लाने के लिए “दिखाएँ” दबाएँ।
+id Stasiun yang muncul dua kali di daftar ini. Ketuk Tampilkan untuk mengembalikan salinan.
+ja 一覧に2回目に現れる局です。「表示」で重複を戻せます。
+ko 현재 목록에 두 번 나타나는 방송국입니다. “표시”를 누르면 복원됩니다.
+zh 当前列表中重复出现的电台。点按“显示”可恢复。
+= Otomatik gizleme kapalı.
+en Automatic hiding is off.
+de Automatisches Ausblenden ist aus.
+fr Le masquage automatique est désactivé.
+es La ocultación automática está desactivada.
+pt A ocultação automática está desativada.
+it L’occultamento automatico è disattivato.
+ru Автоскрытие выключено.
+ar الإخفاء التلقائي متوقف.
+hi अपने-आप छिपाना बंद है।
+id Penyembunyian otomatis nonaktif.
+ja 自動非表示はオフです。
+ko 자동 숨기기가 꺼져 있습니다.
+zh 自动隐藏已关闭。
+= %1$s kbps
+en %1$s kbps
+de %1$s kbit/s
+fr %1$s kbit/s
+es %1$s kbps
+pt %1$s kbps
+it %1$s kbps
+ru %1$s кбит/с
+ar %1$s kbps
+hi %1$s kbps
+id %1$s kbps
+ja %1$s kbps
+ko %1$s kbps
+zh %1$s kbps
+= Liste görünümü
+en List view
+de Listenansicht
+fr Vue en liste
+es Vista de lista
+pt Visualização em lista
+it Vista elenco
+ru Список
+ar عرض كقائمة
+hi सूची दृश्य
+id Tampilan daftar
+ja リスト表示
+ko 목록 보기
+zh 列表视图
+= Izgara görünümü
+en Grid view
+de Rasteransicht
+fr Vue en grille
+es Vista de cuadrícula
+pt Visualização em grade
+it Vista griglia
+ru Сетка
+ar عرض كشبكة
+hi ग्रिड दृश्य
+id Tampilan petak
+ja グリッド表示
+ko 격자 보기
+zh 网格视图
+= Çalma
+en Playback
+de Wiedergabe
+fr Lecture
+es Reproducción
+pt Reprodução
+it Riproduzione
+ru Воспроизведение
+ar التشغيل
+hi प्लेबैक
+id Pemutaran
+ja 再生
+ko 재생
+zh 播放
+= Liste ve logolar
+en List and logos
+de Liste und Logos
+fr Liste et logos
+es Lista y logotipos
+pt Lista e logos
+it Elenco e loghi
+ru Список и логотипы
+ar القائمة والشعارات
+hi सूची और लोगो
+id Daftar dan logo
+ja 一覧とロゴ
+ko 목록과 로고
+zh 列表和图标
+= Ana sayfa türleri
+en Home page genres
+de Genres auf der Startseite
+fr Genres de l’accueil
+es Géneros de Inicio
+pt Gêneros do início
+it Generi nella Home
+ru Жанры на главной
+ar أنواع الصفحة الرئيسية
+hi होम पेज की शैलियाँ
+id Genre di beranda
+ja ホームのジャンル
+ko 홈 화면 장르
+zh 首页类型
+= Radyolarım ve yedek
+en My stations and backup
+de Meine Sender und Sicherung
+fr Mes stations et sauvegarde
+es Mis emisoras y copia de seguridad
+pt Minhas estações e backup
+it Le mie stazioni e backup
+ru Мои станции и резервная копия
+ar إذاعاتي والنسخ الاحتياطي
+hi मेरे स्टेशन और बैकअप
+id Stasiun saya dan cadangan
+ja マイ局とバックアップ
+ko 내 방송국 및 백업
+zh 我的电台与备份
+= Hakkında
+en About
+de Über
+fr À propos
+es Acerca de
+pt Sobre
+it Informazioni
+ru О приложении
+ar حول التطبيق
+hi इसके बारे में
+id Tentang
+ja アプリ情報
+ko 앱 정보
+zh 关于应用
+= Geri
+en Back
+de Zurück
+fr Retour
+es Atrás
+pt Voltar
+it Indietro
+ru Назад
+ar رجوع
+hi वापस
+id Kembali
+ja 戻る
+ko 뒤로
+zh 返回
+= Selamlama hitabı
+en How to greet you
+de Anrede in der Begrüßung
+fr Comment vous saluer
+es Cómo saludarte
+pt Como cumprimentar você
+it Come salutarti
+ru Как к вам обращаться
+ar اسمك في التحية
+hi आपको कैसे संबोधित करें
+id Cara menyapa Anda
+ja 呼びかけ名
+ko 호칭
+zh 如何称呼你
+= Örnek: %1$s
+en Example: %1$s
+de Beispiel: %1$s
+fr Exemple : %1$s
+es Ejemplo: %1$s
+pt Exemplo: %1$s
+it Esempio: %1$s
+ru Пример: %1$s
+ar مثال: %1$s
+hi उदाहरण: %1$s
+id Contoh: %1$s
+ja 例: %1$s
+ko 예: %1$s
+zh 示例：%1$s
+= Tema
+en Theme
+de Design
+fr Thème
+es Tema
+pt Tema
+it Tema
+ru Тема
+ar السمة
+hi थीम
+id Tema
+ja テーマ
+ko 테마
+zh 主题
+= Kapak renkleri
+en Cover colors
+de Cover-Farben
+fr Couleurs de la pochette
+es Colores de la portada
+pt Cores da capa
+it Colori della copertina
+ru Цвета обложки
+ar ألوان الغلاف
+hi कवर के रंग
+id Warna sampul
+ja ジャケットの色
+ko 커버 색상
+zh 封面配色
+= Oynatıcı, rengini çalan şarkının kapağından alır.
+en The player takes its colors from the current song’s cover.
+de Der Player übernimmt die Farben vom Cover des laufenden Titels.
+fr Le lecteur prend les couleurs de la pochette du morceau.
+es El reproductor toma los colores de la portada de la canción.
+pt O player usa as cores da capa da música atual.
+it Il lettore prende i colori dalla copertina del brano.
+ru Плеер берёт цвета из обложки текущей песни.
+ar يأخذ المشغل ألوانه من غلاف الأغنية الحالية.
+hi प्लेयर अपने रंग बज रहे गाने के कवर से लेता है।
+id Pemutar mengambil warna dari sampul lagu yang diputar.
+ja プレーヤーが再生中の曲のジャケットから色を取ります。
+ko 플레이어가 재생 중인 곡의 커버 색을 사용합니다.
+zh 播放器根据当前歌曲封面取色。
+= Bölünmüş ekran
+en Split screen
+de Geteilter Bildschirm
+fr Écran partagé
+es Pantalla dividida
+pt Tela dividida
+it Schermo diviso
+ru Разделённый экран
+ar شاشة مقسومة
+hi स्प्लिट स्क्रीन
+id Layar terpisah
+ja 分割画面
+ko 화면 분할
+zh 分屏
+= Oynatıcı tam ekran açılmaz, listenin yanında ya da altında durur.
+en The player doesn’t open full screen; it stays beside or below the list.
+de Der Player öffnet nicht im Vollbild, sondern bleibt neben oder unter der Liste.
+fr Le lecteur ne s’ouvre pas en plein écran ; il reste à côté ou sous la liste.
+es El reproductor no se abre a pantalla completa; queda al lado o debajo de la lista.
+pt O player não abre em tela cheia; fica ao lado ou abaixo da lista.
+it Il lettore non si apre a schermo intero; resta accanto o sotto l’elenco.
+ru Плеер не открывается на весь экран, а остаётся рядом или под списком.
+ar لا يُفتح المشغل بملء الشاشة بل يبقى بجانب القائمة أو أسفلها.
+hi प्लेयर पूरी स्क्रीन पर नहीं खुलता; वह सूची के बगल या नीचे रहता है।
+id Pemutar tidak terbuka penuh; tetap di samping atau bawah daftar.
+ja プレーヤーは全画面にならず、一覧の横か下に表示されます。
+ko 플레이어가 전체 화면으로 열리지 않고 목록 옆이나 아래에 남습니다.
+zh 播放器不全屏打开，而是停留在列表旁边或下方。
+= Favorilerle aç
+en Open on favorites
+de Mit Favoriten starten
+fr Ouvrir sur les favoris
+es Abrir en favoritos
+pt Abrir nos favoritos
+it Apri sui preferiti
+ru Открывать избранное
+ar الفتح على المفضلة
+hi पसंदीदा पर खोलें
+id Buka di favorit
+ja お気に入りで開く
+ko 즐겨찾기로 시작
+zh 打开时显示收藏
+= Uygulama Favoriler sayfasıyla açılır (favori varsa). Radyo açıkken dönerseniz kaldığınız yerden sürer.
+en The app opens on the Favorites page (if you have any). If a station is playing when you return, you stay where you were.
+de Die App startet mit der Favoritenseite (falls vorhanden). Läuft beim Zurückkehren ein Sender, bleibst du, wo du warst.
+fr L’app s’ouvre sur les favoris (s’il y en a). Si une station joue au retour, vous reprenez où vous étiez.
+es La app se abre en Favoritos (si tienes). Si la radio sigue sonando al volver, continúas donde estabas.
+pt O app abre em Favoritos (se houver). Se a rádio estiver tocando ao voltar, você continua onde estava.
+it L’app si apre sui Preferiti (se ce ne sono). Se la radio è accesa quando torni, resti dov’eri.
+ru Приложение открывается на избранном (если оно есть). Если радио играет, вы вернётесь туда, где были.
+ar يُفتح التطبيق على المفضلة (إن وجدت). وإن كانت إذاعة تعمل عند العودة تبقى حيث كنت.
+hi ऐप पसंदीदा पेज पर खुलता है (अगर कोई हो)। लौटने पर स्टेशन बज रहा हो तो आप वहीं रहते हैं।
+id Aplikasi terbuka di Favorit (jika ada). Jika stasiun masih diputar saat kembali, Anda tetap di tempat semula.
+ja お気に入りがあれば、その画面で起動します。戻ったとき再生中なら、元の画面のままです。
+ko 즐겨찾기가 있으면 그 화면으로 시작합니다. 돌아왔을 때 재생 중이면 그대로 유지됩니다.
+zh 有收藏时应用打开收藏页。返回时若仍在播放，则停留原处。
+= Kapaklar, sözler, alarm, ekolayzır, mobil veri
+en Covers, lyrics, alarm, equalizer, mobile data
+de Cover, Songtexte, Wecker, Equalizer, mobile Daten
+fr Pochettes, paroles, réveil, égaliseur, données mobiles
+es Portadas, letras, alarma, ecualizador, datos móviles
+pt Capas, letras, alarme, equalizador, dados móveis
+it Copertine, testi, sveglia, equalizzatore, dati mobili
+ru Обложки, тексты, будильник, эквалайзер, мобильный трафик
+ar الأغلفة، الكلمات، المنبه، المعادل، بيانات الهاتف
+hi कवर, बोल, अलार्म, इक्वलाइज़र, मोबाइल डेटा
+id Sampul, lirik, alarm, ekualiser, data seluler
+ja ジャケット、歌詞、アラーム、イコライザー、モバイルデータ
+ko 커버, 가사, 알람, 이퀄라이저, 모바일 데이터
+zh 封面、歌词、闹钟、均衡器、移动数据
+= Kompakt liste, logo arama, ülke sırası
+en Compact list, logo search, country order
+de Kompakte Liste, Logosuche, Länderreihenfolge
+fr Liste compacte, recherche de logos, ordre des pays
+es Lista compacta, búsqueda de logos, orden de países
+pt Lista compacta, busca de logos, ordem dos países
+it Elenco compatto, ricerca loghi, ordine dei paesi
+ru Компактный список, поиск логотипов, порядок стран
+ar قائمة مضغوطة، البحث عن الشعارات، ترتيب البلدان
+hi कॉम्पैक्ट सूची, लोगो खोज, देशों का क्रम
+id Daftar ringkas, pencarian logo, urutan negara
+ja コンパクト表示、ロゴ検索、国の順番
+ko 간결한 목록, 로고 검색, 국가 순서
+zh 紧凑列表、图标搜索、国家排序

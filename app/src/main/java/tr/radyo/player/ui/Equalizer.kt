@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,9 +38,9 @@ internal fun EqualizerDialog(onDismiss: () -> Unit) {
     if (eq == null) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Ekolayzır") },
-            text = { Text("Ekolayzır, bir radyo çalarken ayarlanır. Önce bir radyo başlatın.") },
-            confirmButton = { TextButton(onDismiss) { Text("Tamam") } },
+            title = { Text(tx("Ekolayzır")) },
+            text = { Text(tx("Ekolayzır, bir radyo çalarken ayarlanır. Önce bir radyo başlatın.")) },
+            confirmButton = { TextButton(onDismiss) { Text(tx("Tamam")) } },
         )
         return
     }
@@ -52,11 +53,11 @@ internal fun EqualizerDialog(onDismiss: () -> Unit) {
     fun save() = Settings.setEq(ctx, on, levels.toList())
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ekolayzır") },
+        title = { Text(tx("Ekolayzır")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Açık", Modifier.weight(1f))
+                    Text(tx("Açık"), Modifier.weight(1f))
                     Switch(on, { on = it; eq.enabled = it; save() })
                 }
                 val presets = eq.numberOfPresets.toInt()
@@ -79,6 +80,6 @@ internal fun EqualizerDialog(onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text("Tamam") } },
+        confirmButton = { TextButton(onDismiss) { Text(tx("Tamam")) } },
     )
 }
