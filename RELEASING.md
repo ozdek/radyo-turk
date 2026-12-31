@@ -33,7 +33,8 @@ Anahtar dosyasını ve şifrelerini güvenli bir yerde (parola yöneticisi) yede
 
 ## Her sürümde
 1. `app/build.gradle.kts` içinde `versionName` ve `versionCode` değerlerini artırın (`versionCode` her sürümde büyümeli).
-2. `CHANGELOG.md` dosyasına `## <sürüm> — <tarih>` başlığıyla bir bölüm ekleyin; sürüm notları buradan alınır.
+2. `CHANGELOG.md` dosyasına `## <sürüm> — <tarih>` başlığıyla bir bölüm ekleyin; sürüm notları buradan alınır. Notlar **iki dilde** yazılır: bölümün içinde önce `### Türkçe`, sonra `### English`
+   başlığı olur; biri eksikse Release iş akışı durur.
 3. `main`'e birleştirin, sonra yayınlayın. İki yol var:
 
 **Telefondan ya da tarayıcıdan (en kolayı):** repo → **Actions** → soldan **Release** → **Run workflow** → dal `main` →
