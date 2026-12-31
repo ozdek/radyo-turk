@@ -112,7 +112,7 @@ Android 8.0+ (minSdk 26). Many stations stream over plain `http`, so `usesCleart
 APK: `app/build/outputs/apk/debug/`. GitHub Actions runs the core tests and builds on every push. Releasing: [RELEASING.md](RELEASING.md) (Turkish).
 
 ## Privacy
-No device or user information is sent. The full list of outgoing requests is in [PRIVACY.md](PRIVACY.md) (Turkish): to
+No device or user information is sent. The full list of outgoing requests is in [PRIVACY.md](PRIVACY.md): to
 radio-browser.info the search text, country code and the ID of the station you play or vote for; to GitHub the update check; to iTunes
 (if covers are on) and LRCLIB (if lyrics are on) only the "Artist - Title" text; to Wikipedia and the station's own site (when looking
 for a missing logo) the station's name and site. The cover, lyrics and logo lookups can be turned off in Settings.
