@@ -119,6 +119,17 @@ object Updates {
     fun shouldAsk(current: String, latest: String, laterVersion: String?, laterAt: Long, now: Long): Boolean =
         isNewer(current, latest) && (latest != laterVersion || now - laterAt !in 0 until LATER_MS)
 
+    /** Notes written in both languages ("### Türkçe", then "### English"): the part for [language], English for any
+     *  language but Turkish. Notes without both headings come back whole. */
+    fun notesFor(notes: String, language: String): String {
+        val lines = notes.lines()
+        val turkish = lines.indexOfFirst { it.trim() == "### Türkçe" }
+        val english = lines.indexOfFirst { it.trim() == "### English" }
+        if (turkish < 0 || english < turkish) return notes
+        val part = if (language == "tr") lines.subList(turkish + 1, english) else lines.subList(english + 1, lines.size)
+        return part.joinToString("\n").trim()
+    }
+
     /** Release notes as plain lines for a dialog: Markdown marks, links' addresses and the checksum lines are left out. */
     fun plainNotes(notes: String): String = notes.lines()
         .map { it.trim().replace(Regex("^#+\\s*"), "").replace(Regex("^[-*]\\s+"), "• ").replace("**", "").replace("`", "").replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1") }

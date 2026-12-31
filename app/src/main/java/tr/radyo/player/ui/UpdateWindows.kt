@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import tr.radyo.core.L10n
 import tr.radyo.core.Updates
 import tr.radyo.player.MainViewModel
 import tr.radyo.player.data.UpdateState
@@ -70,7 +71,7 @@ private fun UpdateDialog(vm: MainViewModel, release: Updates.Release, tv: Boolea
     var permission by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
-    val notes = remember(release) { Updates.plainNotes(release.notes) }
+    val notes = remember(release, L10n.code) { Updates.plainNotes(Updates.notesFor(release.notes, L10n.code)) }
     val loading = state as? UpdateState.Downloading
     AlertDialog(
         onDismissRequest = vm::updateLater,

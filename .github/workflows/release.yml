@@ -30,6 +30,9 @@ jobs:
           fi
           awk -v v="$NAME" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section for $NAME"; exit 1; }
+          for h in "### Türkçe" "### English"; do
+            grep -qx "$h" notes.md || { echo "::error::Release notes of $NAME need a '$h' part (both languages)"; exit 1; }
+          done
           echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Signing secrets are set

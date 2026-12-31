@@ -1,8 +1,24 @@
 # Changelog
 
+## 2.2.2 — 2026-12-31
+
+### Türkçe
+
+- Güncelleme penceresi sürüm notlarını uygulamanın dilinde gösteriyor: Türkçede Türkçe, diğer dillerde İngilizce.
+
+### English
+
+- The update window shows the release notes in the app's language: Turkish in Turkish, English in every other language.
+
 ## 2.2.1 — 2026-12-31
 
+### Türkçe
+
 - Uygulama Türkçe dışında bir dildeyken ana sayfadaki trend satırı ve Keşfet artık tüm dünyayla açılıyor. Türkçede değişiklik yok.
+
+### English
+
+- When the app is in a language other than Turkish, the home page's trending row and Discover now start with the whole world. No change in Turkish.
 
 ## 2.2.0 — 2026-12-31
 
