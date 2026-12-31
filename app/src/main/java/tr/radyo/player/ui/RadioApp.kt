@@ -2,6 +2,8 @@ package tr.radyo.player.ui
 
 import tr.radyo.core.L10n
 import tr.radyo.core.tx
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import android.content.res.Configuration
@@ -144,6 +146,15 @@ internal val TAGS = listOf("pop", "haber", "türkü", "arabesk", "rock", "klasik
 internal val SLEEP_MINUTES = listOf(15, 30, 45, 60, 90)
 
 @Composable
+private fun KeepScreenOn(on: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, on) {
+        view.keepScreenOn = on
+        onDispose { view.keepScreenOn = false }
+    }
+}
+
+@Composable
 fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
     val theme by vm.theme.collectAsStateWithLifecycle()
     val round by vm.roundLogos.collectAsStateWithLifecycle()
@@ -164,6 +175,9 @@ fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
                     // A tablet on its side has the player beside the lists instead.
                     val sheet = open && playing.station != null && if (tv) full else full && !hasSidePlayer()
                     BarIcons(isDark(theme) || sheet)
+                    // TV: while the radio plays with the app on screen, no screensaver or sleep (they end the sound),
+                    // the way video apps behave. Pausing, the sleep timer or leaving the app lets the TV rest again.
+                    if (tv) KeepScreenOn(playing.playing || playing.buffering)
                     if (tv) TvApp(vm) else PhoneApp(vm, theme)
                     if (sheet) BackHandler { vm.closePlayer() }
                     androidx.compose.animation.AnimatedVisibility(

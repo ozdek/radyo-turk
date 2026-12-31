@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.3 — 2026-12-31
+
+### Türkçe
+
+- Android TV / Fire TV: radyo çalarken ve uygulama ekrandayken ekran koruyucu ve uyku devreye girmiyor, müzik kesilmiyor. Durdurunca ya da uygulamadan çıkınca TV eskisi gibi uyuyabiliyor.
+
+### English
+
+- Android TV / Fire TV: while the radio plays with the app on screen, the screensaver and sleep no longer kick in and cut the music. Once you pause or leave the app, the TV can rest as before.
+
 ## 2.2.2 — 2026-12-31
 
 ### Türkçe
