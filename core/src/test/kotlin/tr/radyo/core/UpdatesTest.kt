@@ -120,6 +120,14 @@ class UpdatesTest {
         assertFalse(Updates.shouldAsk("2.1.0", "2.1.0", null, 0, 100 * h))
     }
 
+    @Test fun notesInTheListenersLanguage() {
+        val both = "### Türkçe\n\n- Yeni\n\n### English\n\n- New"
+        assertEquals("- Yeni", Updates.notesFor(both, "tr"))
+        assertEquals("- New", Updates.notesFor(both, "en"))
+        assertEquals("- New", Updates.notesFor(both.replace("\n", "\r\n"), "de"))
+        assertEquals("- Eski", Updates.notesFor("- Eski", "en"))
+    }
+
     @Test fun notesAsPlainLines() {
         assertEquals(
             "Arayüz\n• Yeni ana sayfa\n• Bak: site",
