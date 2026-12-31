@@ -20,6 +20,22 @@ directory [radio-browser.info](https://www.radio-browser.info/). Turkey is the d
 countries) from the menu. It keeps playing in the background with the screen off. Works on phones, tablets, Android TV / Fire TV and
 Android Auto.
 
+## Ekran görüntüleri / Screenshots
+
+**Telefon / Phone**
+
+![Telefon: ana sayfa, oynatıcı, keşfet, favoriler](docs/img/ekran-telefon.png)
+
+**Android TV**
+
+![Android TV: ana sayfa ve keşfet](docs/img/ekran-tv.png)
+
+**Tablet**
+
+![Tablet: ana sayfa ve yan oynatıcı](docs/img/ekran-tablet.png)
+
+<sub>Görüntüler örnek verilerle oluşturuldu; istasyon logoları yerine baş harfler görünür. / Rendered with sample data; initials stand in for station logos.</sub>
+
 ## İndirme / Download
 - **Telefon:** <https://github.com/ozdek/radyo-turk/releases/latest/download/dayi-radyo.apk>
 - **Android TV / Fire TV:** Downloader uygulamasında kod: **9447608**
