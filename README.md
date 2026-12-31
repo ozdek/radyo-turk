@@ -17,6 +17,10 @@ Türkiye'nin ve dünyanın radyolarını [radio-browser.info](https://www.radio-
 reklamsız ve açık kaynaklı bir Android radyo çalar. Varsayılan ülke Türkiye, ama menüden herhangi bir ülkeyi ya da "Tüm dünya"yı seçebilirsiniz.
 **Ekran kapalıyken ve uygulama küçültülmüşken de çalmaya devam eder.** Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır.
 
+**Diller (14):** Türkçe, English, Deutsch, Français, Español, Português, Italiano, Русский, العربية (sağdan sola), हिन्दी,
+Bahasa Indonesia, 日本語, 한국어, 中文. Uygulama cihazın dilini kullanır (bu dillerden değilse İngilizce); Türkiye'de (saat dilimine göre)
+Türkçe kalır. **Ayarlar > Dil**'den başka bir dil seçebilirsiniz.
+
 ## Ekran görüntüleri
 
 **Telefon**

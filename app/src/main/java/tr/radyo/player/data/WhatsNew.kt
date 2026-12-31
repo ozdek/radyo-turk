@@ -1,10 +1,19 @@
 package tr.radyo.player.data
 
+import tr.radyo.core.L10n
+import tr.radyo.core.key
+import tr.radyo.core.tx
+
 /** What each version brings, for the window shown once after an update. A version without lines shows nothing. */
 object WhatsNew {
-    fun of(version: String): List<String> = NEWS[version.substringBefore('-')].orEmpty()
+    /** In a language other than Turkish only the lines that were translated are shown (older news is Turkish only). */
+    fun of(version: String): List<String> =
+        NEWS[version.substringBefore('-')].orEmpty().map { it to tx(it) }.filter { (turkish, shown) -> L10n.code == "tr" || shown != turkish }.map { it.second }
 
     private val NEWS = mapOf(
+        "2.2.0" to listOf(
+            key("Uygulama artık 14 dilde. Ayarlar > Dil'den seç."),
+        ),
         "2.1.7" to listOf(
             "Ana sayfadaki hoparlörler artık üç boyutlu ve radyo adına bakıyor.",
         ),

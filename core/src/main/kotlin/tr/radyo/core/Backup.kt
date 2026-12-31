@@ -38,5 +38,5 @@ object SongLinks {
     private fun q(s: String) = URLEncoder.encode(s.trim(), "UTF-8")
     fun youtube(title: String) = "https://www.youtube.com/results?search_query=" + q(title)
     fun spotify(title: String) = "https://open.spotify.com/search/" + q(title).replace("+", "%20")
-    fun lyrics(title: String) = "https://www.google.com/search?q=" + q("$title şarkı sözleri")
+    fun lyrics(title: String) = "https://www.google.com/search?q=" + q(tx("%1\$s şarkı sözleri", title))
 }

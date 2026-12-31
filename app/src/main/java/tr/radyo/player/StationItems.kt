@@ -1,5 +1,6 @@
 package tr.radyo.player
 
+import tr.radyo.core.tx
 import android.os.Bundle
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
@@ -9,7 +10,7 @@ import tr.radyo.core.CarIds
 import tr.radyo.core.RadioStation
 
 /** Shown as the title until the station tells which song it is playing. */
-const val LIVE = "Canlı yayın"
+val LIVE get() = tx("Canlı yayın")
 
 /** Key of the station's own logo in an item's extras: the artwork becomes the song's cover while one is known. */
 const val LOGO = "logo"
@@ -52,6 +53,6 @@ object StationItems {
         )
         .build()
 
-    val folders: Map<String, String> = mapOf(ROOT to "Dayı Radyo", FAVORITES to "Favoriler", TOP to "En çok dinlenenler", TAGS to "Türler",
-        COUNTRIES to "Ülkeler", ALL_COUNTRIES to "Tüm ülkeler (A–Z)")
+    val folders: Map<String, String> = mapOf(ROOT to "Dayı Radyo", FAVORITES to tx("Favoriler"), TOP to tx("En çok dinlenenler"), TAGS to tx("Türler"),
+        COUNTRIES to tx("Ülkeler"), ALL_COUNTRIES to tx("Tüm ülkeler (A–Z)"))
 }

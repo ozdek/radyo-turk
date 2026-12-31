@@ -1,5 +1,7 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.L10n
+import tr.radyo.core.tx
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,11 +41,7 @@ import tr.radyo.player.data.UpdateState
 internal const val TELEGRAM_URL = "https://t.me/firetvturk"
 internal const val GITHUB_URL = "https://github.com/ozdek/radyo-turk"
 
-internal const val ABOUT_SUMMARY =
-    "Türkiye'nin ve dünyanın radyolarını tek yerde dinleten, ekran kapalıyken bile çalmaya devam eden ücretsiz, " +
-        "reklamsız ve açık kaynaklı bir radyo çalar. Ülke ve türe göre gezin, isimle arayın, favorilerinizi sıralayın, geçmişe bakın, alarm kurun; " +
-        "şarkı adı, albüm kapağı ve şarkı sözleri gösterilir. Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır. " +
-        "İstasyon listesi radio-browser.info topluluk veritabanından gelir."
+internal val ABOUT_SUMMARY get() = tx("Türkiye'nin ve dünyanın radyolarını tek yerde dinleten, ekran kapalıyken bile çalmaya devam eden ücretsiz, reklamsız ve açık kaynaklı bir radyo çalar. Ülke ve türe göre gezin, isimle arayın, favorilerinizi sıralayın, geçmişe bakın, alarm kurun; şarkı adı, albüm kapağı ve şarkı sözleri gösterilir. Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır. İstasyon listesi radio-browser.info topluluk veritabanından gelir.")
 
 internal const val ABOUT_SUMMARY_EN =
     "A free, ad-free, open-source radio player for stations from Turkey and the whole world. It keeps playing with the " +
@@ -51,7 +49,7 @@ internal const val ABOUT_SUMMARY_EN =
         "and lyrics are shown. Works on phones, tablets, Android TV / Fire TV and Android Auto. The station list comes from the " +
         "community database radio-browser.info."
 
-internal const val THANKS = "Fikir ve test için Aykut Çakır'a teşekkürler."
+internal val THANKS get() = tx("Fikir ve test için Aykut Çakır'a teşekkürler.")
 
 /** What the stream says about the song: to find out why a station shows no song title. */
 @Composable
@@ -60,29 +58,29 @@ internal fun StreamDiagnostics(fontSize: androidx.compose.ui.unit.TextUnit = and
     val icy by StreamDiag.icy.collectAsStateWithLifecycle()
     val title by StreamDiag.title.collectAsStateWithLifecycle()
     Text(
-        "Yayın başlığı: $header\nRadyodan gelen şarkı: $icy\nÇalardaki başlık: $title",
+        tx("Yayın başlığı: %1\$s\nRadyodan gelen şarkı: %2\$s\nÇalardaki başlık: %3\$s", header, icy, title),
         fontSize = fontSize, color = Quiet,
     )
 }
 
 /** What the update line says. */
 internal fun updateText(s: UpdateState, current: String): String = when (s) {
-    UpdateState.Idle -> "Henüz denetlenmedi."
-    UpdateState.Checking -> "Denetleniyor…"
-    UpdateState.UpToDate -> "Güncelsiniz (sürüm $current)."
-    is UpdateState.Available -> "Yeni sürüm var: ${s.release.version}"
-    is UpdateState.Downloading -> "Sürüm ${s.release.version} indiriliyor… %${s.percent}"
-    is UpdateState.Ready -> "Sürüm ${s.release.version} yüklemeye hazır."
+    UpdateState.Idle -> tx("Henüz denetlenmedi.")
+    UpdateState.Checking -> tx("Denetleniyor…")
+    UpdateState.UpToDate -> tx("Güncelsiniz (sürüm %1\$s).", current)
+    is UpdateState.Available -> tx("Yeni sürüm var: %1\$s", s.release.version)
+    is UpdateState.Downloading -> tx("Sürüm %1\$s indiriliyor… %%%2\$s", s.release.version, s.percent)
+    is UpdateState.Ready -> tx("Sürüm %1\$s yüklemeye hazır.", s.release.version)
     is UpdateState.Failed -> s.message
 }
 
 /** The button's label for each state. */
 internal fun updateAction(s: UpdateState): String = when (s) {
-    is UpdateState.Available -> "Güncelle (${s.release.version})"
-    is UpdateState.Ready -> "Yükle (${s.release.version})"
-    is UpdateState.Downloading -> "İndiriliyor…"
-    UpdateState.Checking -> "Denetleniyor…"
-    else -> "Güncellemeleri denetle"
+    is UpdateState.Available -> tx("Güncelle (%1\$s)", s.release.version)
+    is UpdateState.Ready -> tx("Yükle (%1\$s)", s.release.version)
+    is UpdateState.Downloading -> tx("İndiriliyor…")
+    UpdateState.Checking -> tx("Denetleniyor…")
+    else -> tx("Güncellemeleri denetle")
 }
 
 internal fun updateBusy(s: UpdateState) = s is UpdateState.Downloading || s == UpdateState.Checking
@@ -112,7 +110,7 @@ internal fun AboutHeader(version: String) {
         Spacer(Modifier.width(16.dp))
         Column {
             Text("Dayı Radyo", style = MaterialTheme.typography.headlineSmall)
-            Text("Sürüm $version", style = MaterialTheme.typography.bodyMedium, color = Quiet)
+            Text(tx("Sürüm %1\$s", version), style = MaterialTheme.typography.bodyMedium, color = Quiet)
         }
     }
 }
@@ -123,13 +121,13 @@ fun AboutScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         AboutHeader(vm.updater.current)
         Text(ABOUT_SUMMARY)
-        Text(ABOUT_SUMMARY_EN, style = MaterialTheme.typography.bodySmall, color = Quiet)
-        Text("Teşekkürler", style = MaterialTheme.typography.titleMedium, color = Red)
+        if (L10n.code == "tr") Text(ABOUT_SUMMARY_EN, style = MaterialTheme.typography.bodySmall, color = Quiet)
+        Text(tx("Teşekkürler"), style = MaterialTheme.typography.titleMedium, color = Red)
         Text(THANKS)
-        LinkRow("Telegram kanalı", "t.me/firetvturk") { openWithChooser(ctx, TELEGRAM_URL) }
-        LinkRow("Kaynak kodu (GPL-3.0)", "github.com/ozdek/radyo-turk") { openWithChooser(ctx, GITHUB_URL) }
+        LinkRow(tx("Telegram kanalı"), "t.me/firetvturk") { openWithChooser(ctx, TELEGRAM_URL) }
+        LinkRow(tx("Kaynak kodu (GPL-3.0)"), "github.com/ozdek/radyo-turk") { openWithChooser(ctx, GITHUB_URL) }
 
-        Text("Tanılama (çalan radyo)", style = MaterialTheme.typography.titleMedium, color = Red)
+        Text(tx("Tanılama (çalan radyo)"), style = MaterialTheme.typography.titleMedium, color = Red)
         StreamDiagnostics()
 
     }

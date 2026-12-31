@@ -1,5 +1,9 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.L10n
+import tr.radyo.core.tx
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -148,7 +152,9 @@ fun RadioApp(vm: MainViewModel, tv: Boolean = false) {
     // Back in front: look for a newer version (the view model limits how often).
     LifecycleStartEffect(Unit) { vm.onForeground(); onStopOrDispose { } }
     RadioTheme(theme) {
-        CompositionLocalProvider(LocalRoundLogos provides round, LocalLogoSearch provides logoSearch, LocalLogoLevel provides logoLevel) {
+        CompositionLocalProvider(
+            LocalLayoutDirection provides if (L10n.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            LocalRoundLogos provides round, LocalLogoSearch provides logoSearch, LocalLogoLevel provides logoLevel) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
                 Box(Modifier.fillMaxSize()) {
                     val full by vm.fullPlayer.collectAsStateWithLifecycle()
@@ -178,13 +184,13 @@ private fun MobileDataDialog(vm: MainViewModel) {
     val pending by vm.pendingMobile.collectAsStateWithLifecycle()
     if (pending != null) AlertDialog(
         onDismissRequest = vm::cancelMobile,
-        title = { Text("Mobil veri kullanılıyor") },
-        text = { Text("Radyo yayını mobil veri harcar. Yine de çalınsın mı?") },
-        confirmButton = { TextButton({ vm.confirmMobile(false) }) { Text("Çal", color = Red) } },
+        title = { Text(tx("Mobil veri kullanılıyor")) },
+        text = { Text(tx("Radyo yayını mobil veri harcar. Yine de çalınsın mı?")) },
+        confirmButton = { TextButton({ vm.confirmMobile(false) }) { Text(tx("Çal"), color = Red) } },
         dismissButton = {
             Column {
-                TextButton({ vm.confirmMobile(true) }) { Text("Çal, bir daha sorma") }
-                TextButton(vm::cancelMobile) { Text("Vazgeç") }
+                TextButton({ vm.confirmMobile(true) }) { Text(tx("Çal, bir daha sorma")) }
+                TextButton(vm::cancelMobile) { Text(tx("Vazgeç")) }
             }
         },
     )
@@ -194,7 +200,7 @@ private fun MobileDataDialog(vm: MainViewModel) {
 @Composable
 private fun hasSidePlayer(): Boolean = LocalConfiguration.current.run { smallestScreenWidthDp >= 600 && screenWidthDp >= 840 }
 
-private val PLACES = listOf("Ana sayfa" to Icons.Filled.Home, "Keşfet" to Icons.Filled.Explore, "Favoriler" to Icons.Filled.Favorite, "Ayarlar" to Icons.Filled.Settings)
+private val PLACES get() = listOf(tx("Ana sayfa") to Icons.Filled.Home, tx("Keşfet") to Icons.Filled.Explore, tx("Favoriler") to Icons.Filled.Favorite, tx("Ayarlar") to Icons.Filled.Settings)
 private const val HISTORY = 4
 
 @Composable
@@ -301,11 +307,11 @@ internal fun StationRow(
         }
         if (current) EqBars(play.playing, Modifier.padding(horizontal = 6.dp))
         IconButton({ vm.favorites.toggle(s) }) {
-            Icon(if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (isFav) "Favoriden çıkar" else "Favoriye ekle", Modifier.size(22.dp), tint = if (isFav) Red else Quiet)
+            Icon(if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (isFav) tx("Favoriden çıkar") else tx("Favoriye ekle"), Modifier.size(22.dp), tint = if (isFav) Red else Quiet)
         }
         var menu by remember { mutableStateOf(false) }
         Box {
-            IconButton({ menu = true }, Modifier.width(40.dp)) { Icon(Icons.Filled.MoreVert, "Menü", Modifier.size(20.dp), tint = Quiet) }
+            IconButton({ menu = true }, Modifier.width(40.dp)) { Icon(Icons.Filled.MoreVert, tx("Menü"), Modifier.size(20.dp), tint = Quiet) }
             StationMenu(vm, s, canHide, menu) { menu = false }
         }
         trailing()
@@ -319,28 +325,28 @@ internal fun HiddenScreen(vm: MainViewModel) {
     val auto by vm.hidden.auto.collectAsStateWithLifecycle()
     val shown by vm.shown.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-        item { PageTitle("Gizlenenler") }
+        item { PageTitle(tx("Gizlenenler")) }
         item {
             Row(
                 Modifier.fillMaxWidth().clickable { vm.hidden.setAuto(!auto) }.padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Aynı radyoyu iki kez gösterme")
+                    Text(tx("Aynı radyoyu iki kez gösterme"))
                     Text(
-                        "Aynı ada ya da aynı yayın adresine sahip kopyalar otomatik gizlenir.",
+                        tx("Aynı ada ya da aynı yayın adresine sahip kopyalar otomatik gizlenir."),
                         style = MaterialTheme.typography.bodySmall, color = Quiet,
                     )
                 }
                 Switch(auto, { vm.hidden.setAuto(it) })
             }
         }
-        item { SectionTitle("Gizlediklerim (${manual.size})") }
-        if (manual.isEmpty()) item { Hint("Henüz gizlediğiniz bir radyo yok. Listede bir radyonun ⋮ menüsünden Gizle'yi seçin.") }
-        items(manual, key = { "m:" + it.uuid }) { s -> HiddenRow(vm, s, "Göster") { vm.hidden.unhide(s.uuid) } }
-        item { SectionTitle("Otomatik gizlenen kopyalar (${shown.duplicates.size})") }
-        item { Hint(if (auto) "Şu anki listede ikinci kez geçen radyolar. Bir kopyayı geri getirmek için Göster'e dokunun." else "Otomatik gizleme kapalı.") }
-        items(shown.duplicates, key = { "d:" + it.uuid }) { s -> HiddenRow(vm, s, "Göster") { vm.hidden.forceShow(s.uuid) } }
+        item { SectionTitle(tx("Gizlediklerim (%1\$s)", manual.size)) }
+        if (manual.isEmpty()) item { Hint(tx("Henüz gizlediğiniz bir radyo yok. Listede bir radyonun ⋮ menüsünden Gizle'yi seçin.")) }
+        items(manual, key = { "m:" + it.uuid }) { s -> HiddenRow(vm, s, tx("Göster")) { vm.hidden.unhide(s.uuid) } }
+        item { SectionTitle(tx("Otomatik gizlenen kopyalar (%1\$s)", shown.duplicates.size)) }
+        item { Hint(if (auto) tx("Şu anki listede ikinci kez geçen radyolar. Bir kopyayı geri getirmek için Göster'e dokunun.") else tx("Otomatik gizleme kapalı.")) }
+        items(shown.duplicates, key = { "d:" + it.uuid }) { s -> HiddenRow(vm, s, tx("Göster")) { vm.hidden.forceShow(s.uuid) } }
     }
 }
 
@@ -363,7 +369,7 @@ private fun HiddenRow(vm: MainViewModel, s: RadioStation, action: String, onActi
         Column(Modifier.weight(1f)) {
             Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                listOf(s.codec.takeIf { it.isNotBlank() }, s.bitrate.takeIf { it > 0 }?.let { "$it kbps" }).filterNotNull().joinToString(" · "),
+                listOf(s.codec.takeIf { it.isNotBlank() }, s.bitrate.takeIf { it > 0 }?.let { tx("%1\$s kbps", it) }).filterNotNull().joinToString(" · "),
                 maxLines = 1, style = MaterialTheme.typography.bodySmall, color = Quiet,
             )
         }
@@ -404,7 +410,7 @@ internal fun CountryMenu(expanded: Boolean, onDismiss: () -> Unit, selected: Str
 internal fun GridToggle(vm: MainViewModel) {
     val grid by vm.grid.collectAsStateWithLifecycle()
     IconButton({ vm.setGrid(!grid) }) {
-        Icon(if (grid) Icons.AutoMirrored.Filled.ListIcon else Icons.Filled.GridView, if (grid) "Liste görünümü" else "Izgara görünümü")
+        Icon(if (grid) Icons.AutoMirrored.Filled.ListIcon else Icons.Filled.GridView, if (grid) tx("Liste görünümü") else tx("Izgara görünümü"))
     }
 }
 

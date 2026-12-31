@@ -77,6 +77,10 @@ object Settings {
     fun setLogoSearch(ctx: Context, on: Boolean) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("logoSearch", on).apply() }
 
     /** The countries page: false alphabetical (default), true by number of stations. Turkey stays first either way. */
+    /** The language picked in the settings; "" follows the device. */
+    fun language(ctx: Context): String = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("language", "").orEmpty()
+    fun setLanguage(ctx: Context, v: String) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString("language", v).apply() }
+
     /** What the home page calls the listener; "" greets without a name. */
     fun hail(ctx: Context): String = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("hail", "").orEmpty()
     fun setHail(ctx: Context, v: String) { ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString("hail", v).apply() }

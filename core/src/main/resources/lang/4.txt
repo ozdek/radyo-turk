@@ -1,0 +1,1162 @@
+= Paylaş
+en Share
+de Teilen
+fr Partager
+es Compartir
+pt Compartilhar
+it Condividi
+ru Поделиться
+ar مشاركة
+hi साझा करें
+id Bagikan
+ja 共有
+ko 공유
+zh 分享
+= Akış adresini kopyala
+en Copy stream address
+de Stream-Adresse kopieren
+fr Copier l’adresse du flux
+es Copiar dirección de la emisión
+pt Copiar endereço da transmissão
+it Copia indirizzo del flusso
+ru Копировать адрес потока
+ar نسخ عنوان البث
+hi स्ट्रीम पता कॉपी करें
+id Salin alamat siaran
+ja ストリームアドレスをコピー
+ko 스트림 주소 복사
+zh 复制流地址
+= Logoyu değiştir
+en Change logo
+de Logo ändern
+fr Changer le logo
+es Cambiar logotipo
+pt Trocar logo
+it Cambia logo
+ru Сменить логотип
+ar تغيير الشعار
+hi लोगो बदलें
+id Ganti logo
+ja ロゴを変更
+ko 로고 변경
+zh 更换图标
+= Alarm kur
+en Set alarm
+de Wecker stellen
+fr Régler un réveil
+es Poner alarma
+pt Criar alarme
+it Imposta sveglia
+ru Поставить будильник
+ar ضبط منبه
+hi अलार्म लगाएँ
+id Setel alarm
+ja アラームを設定
+ko 알람 설정
+zh 设为闹钟
+= Gizle
+en Hide
+de Ausblenden
+fr Masquer
+es Ocultar
+pt Ocultar
+it Nascondi
+ru Скрыть
+ar إخفاء
+hi छिपाएँ
+id Sembunyikan
+ja 非表示
+ko 숨기기
+zh 隐藏
+= Alarm kuruldu
+en Alarm set
+de Wecker gestellt
+fr Réveil réglé
+es Alarma activada
+pt Alarme definido
+it Sveglia impostata
+ru Будильник установлен
+ar تم ضبط المنبه
+hi अलार्म लग गया
+id Alarm disetel
+ja アラームを設定しました
+ko 알람을 설정했습니다
+zh 闹钟已设定
+= Biçim
+en Format
+de Format
+fr Format
+es Formato
+pt Formato
+it Formato
+ru Формат
+ar الصيغة
+hi प्रारूप
+id Format
+ja 形式
+ko 형식
+zh 格式
+= Akış adresi
+en Stream address
+de Stream-Adresse
+fr Adresse du flux
+es Dirección de la emisión
+pt Endereço da transmissão
+it Indirizzo del flusso
+ru Адрес потока
+ar عنوان البث
+hi स्ट्रीम पता
+id Alamat siaran
+ja ストリームアドレス
+ko 스트림 주소
+zh 流地址
+= Oyunuz alındı
+en Vote received
+de Stimme gezählt
+fr Vote enregistré
+es Voto recibido
+pt Voto recebido
+it Voto ricevuto
+ru Голос принят
+ar تم استلام صوتك
+hi आपका वोट मिल गया
+id Suara diterima
+ja 投票しました
+ko 투표했습니다
+zh 投票成功
+= Oy verilemedi (günde bir kez verilebilir)
+en Could not vote (once a day)
+de Abstimmen nicht möglich (einmal pro Tag)
+fr Vote impossible (une fois par jour)
+es No se pudo votar (una vez al día)
+pt Não foi possível votar (uma vez por dia)
+it Impossibile votare (una volta al giorno)
+ru Не удалось проголосовать (раз в день)
+ar تعذر التصويت (مرة يوميًا)
+hi वोट नहीं हो सका (दिन में एक बार)
+id Gagal memberi suara (sekali sehari)
+ja 投票できませんでした（1日1回）
+ko 투표할 수 없습니다 (하루 1회)
+zh 无法投票（每天一次）
+= Oy ver
+en Vote
+de Abstimmen
+fr Voter
+es Votar
+pt Votar
+it Vota
+ru Голосовать
+ar تصويت
+hi वोट दें
+id Beri suara
+ja 投票する
+ko 투표하기
+zh 投票
+= Yükleniyor… (bağlantı yoksa liste boş kalır)
+en Loading… (the list stays empty without a connection)
+de Wird geladen… (ohne Verbindung bleibt die Liste leer)
+fr Chargement… (la liste reste vide sans connexion)
+es Cargando… (sin conexión la lista queda vacía)
+pt Carregando… (sem conexão a lista fica vazia)
+it Caricamento… (senza connessione l’elenco resta vuoto)
+ru Загрузка… (без подключения список пуст)
+ar جارٍ التحميل… (تبقى القائمة فارغة دون اتصال)
+hi लोड हो रहा है… (कनेक्शन न हो तो सूची खाली रहती है)
+id Memuat… (daftar tetap kosong tanpa koneksi)
+ja 読み込み中…（接続がないと一覧は空のままです）
+ko 불러오는 중… (연결이 없으면 목록이 비어 있습니다)
+zh 加载中…（无网络时列表为空）
+= Logo kaydedildi
+en Logo saved
+de Logo gespeichert
+fr Logo enregistré
+es Logotipo guardado
+pt Logo salvo
+it Logo salvato
+ru Логотип сохранён
+ar تم حفظ الشعار
+hi लोगो सहेजा गया
+id Logo disimpan
+ja ロゴを保存しました
+ko 로고를 저장했습니다
+zh 图标已保存
+= Resim okunamadı
+en Could not read the image
+de Bild nicht lesbar
+fr Impossible de lire l’image
+es No se pudo leer la imagen
+pt Não foi possível ler a imagem
+it Impossibile leggere l’immagine
+ru Не удалось прочитать изображение
+ar تعذرت قراءة الصورة
+hi तस्वीर पढ़ नहीं सके
+id Gagal membaca gambar
+ja 画像を読み込めませんでした
+ko 이미지를 읽지 못했습니다
+zh 无法读取图片
+= Logo: 
+en Logo: 
+de Logo: 
+fr Logo : 
+es Logotipo: 
+pt Logo: 
+it Logo: 
+ru Логотип: 
+ar الشعار: 
+hi लोगो: 
+id Logo: 
+ja ロゴ: 
+ko 로고: 
+zh 图标： 
+= Resim adresi (https://…)
+en Image address (https://…)
+de Bildadresse (https://…)
+fr Adresse de l’image (https://…)
+es Dirección de la imagen (https://…)
+pt Endereço da imagem (https://…)
+it Indirizzo immagine (https://…)
+ru Адрес изображения (https://…)
+ar عنوان الصورة (https://…)
+hi तस्वीर का पता (https://…)
+id Alamat gambar (https://…)
+ja 画像のアドレス (https://…)
+ko 이미지 주소 (https://…)
+zh 图片地址 (https://…)
+= Galeriden seç
+en Choose from gallery
+de Aus Galerie wählen
+fr Choisir dans la galerie
+es Elegir de la galería
+pt Escolher da galeria
+it Scegli dalla galleria
+ru Выбрать из галереи
+ar اختيار من المعرض
+hi गैलरी से चुनें
+id Pilih dari galeri
+ja ギャラリーから選ぶ
+ko 갤러리에서 선택
+zh 从相册选择
+= Otomatik logoya dönüldü
+en Back to the automatic logo
+de Automatisches Logo wiederhergestellt
+fr Logo automatique rétabli
+es Logotipo automático restablecido
+pt Logo automático restaurado
+it Logo automatico ripristinato
+ru Возвращён автоматический логотип
+ar عاد الشعار التلقائي
+hi स्वचालित लोगो पर लौट आए
+id Kembali ke logo otomatis
+ja 自動のロゴに戻しました
+ko 자동 로고로 되돌렸습니다
+zh 已恢复自动图标
+= Otomatiğe dön
+en Use automatic
+de Automatisch verwenden
+fr Revenir à l’automatique
+es Usar automático
+pt Usar automático
+it Usa automatico
+ru Автоматический
+ar استخدام التلقائي
+hi स्वचालित अपनाएँ
+id Pakai otomatis
+ja 自動に戻す
+ko 자동 사용
+zh 使用自动
+= Geçerli bir adres yazın
+en Enter a valid address
+de Gib eine gültige Adresse ein
+fr Saisissez une adresse valide
+es Escribe una dirección válida
+pt Digite um endereço válido
+it Inserisci un indirizzo valido
+ru Введите правильный адрес
+ar أدخل عنوانًا صالحًا
+hi मान्य पता दर्ज करें
+id Masukkan alamat yang valid
+ja 有効なアドレスを入力してください
+ko 올바른 주소를 입력하세요
+zh 请输入有效地址
+= Kaydet
+en Save
+de Speichern
+fr Enregistrer
+es Guardar
+pt Salvar
+it Salva
+ru Сохранить
+ar حفظ
+hi सहेजें
+id Simpan
+ja 保存
+ko 저장
+zh 保存
+= Radyoları görmek için OK
+en OK to see stations
+de OK zeigt die Sender
+fr OK pour voir les stations
+es OK para ver las emisoras
+pt OK para ver as estações
+it OK per vedere le stazioni
+ru OK — показать станции
+ar اضغط OK لعرض الإذاعات
+hi स्टेशन देखने के लिए OK
+id OK untuk melihat stasiun
+ja OK で局を表示
+ko OK를 눌러 방송국 보기
+zh 按 OK 查看电台
+=  · Çalmak için OK
+en  · OK to play
+de  · OK zum Abspielen
+fr  · OK pour lire
+es  · OK para reproducir
+pt  · OK para tocar
+it  · OK per riprodurre
+ru  · OK — слушать
+ar  · اضغط OK للتشغيل
+hi  · चलाने के लिए OK
+id  · OK untuk memutar
+ja  · OK で再生
+ko  · OK 재생
+zh  · 按 OK 播放
+= Çalmak için OK
+en Press OK to play
+de OK zum Abspielen
+fr OK pour lire
+es OK para reproducir
+pt OK para tocar
+it OK per riprodurre
+ru OK — слушать
+ar اضغط OK للتشغيل
+hi चलाने के लिए OK दबाएँ
+id Tekan OK untuk memutar
+ja OK で再生
+ko OK를 눌러 재생
+zh 按 OK 播放
+= Favori ve diğer seçenekler için radyoda OK'a basılı tut
+en Hold OK on a station for favorite and more options
+de OK auf einem Sender halten für Favorit und mehr
+fr Maintenez OK sur une station pour les favoris et options
+es Mantén OK en una emisora para favorito y más opciones
+pt Segure OK numa estação para favorito e mais opções
+it Tieni premuto OK su una stazione per preferiti e altro
+ru Удерживайте OK на станции: избранное и другое
+ar اضغط مطولًا على OK فوق إذاعة للمفضلة وخيارات أخرى
+hi पसंदीदा और अन्य विकल्पों के लिए स्टेशन पर OK दबाए रखें
+id Tahan OK pada stasiun untuk favorit dan opsi lain
+ja 局の上で OK を長押しするとお気に入りなどを表示
+ko 방송국에서 OK를 길게 누르면 즐겨찾기와 더 많은 옵션
+zh 在电台上长按 OK 可收藏及查看更多选项
+= Aramayı kapat
+en Close search
+de Suche schließen
+fr Fermer la recherche
+es Cerrar búsqueda
+pt Fechar busca
+it Chiudi ricerca
+ru Закрыть поиск
+ar إغلاق البحث
+hi खोज बंद करें
+id Tutup pencarian
+ja 検索を閉じる
+ko 검색 닫기
+zh 关闭搜索
+= Sıra: 
+en Sort: 
+de Sortierung: 
+fr Tri : 
+es Orden: 
+pt Ordem: 
+it Ordine: 
+ru Порядок: 
+ar الترتيب: 
+hi क्रम: 
+id Urutan: 
+ja 並び順: 
+ko 정렬: 
+zh 排序： 
+= Tür: 
+en Genre: 
+de Genre: 
+fr Genre : 
+es Género: 
+pt Gênero: 
+it Genere: 
+ru Жанр: 
+ar النوع: 
+hi शैली: 
+id Genre: 
+ja ジャンル: 
+ko 장르: 
+zh 类型： 
+= Ülke: 
+en Country: 
+de Land: 
+fr Pays : 
+es País: 
+pt País: 
+it Paese: 
+ru Страна: 
+ar البلد: 
+hi देश: 
+id Negara: 
+ja 国: 
+ko 국가: 
+zh 国家： 
+= Dil: 
+en Language: 
+de Sprache: 
+fr Langue : 
+es Idioma: 
+pt Idioma: 
+it Lingua: 
+ru Язык: 
+ar اللغة: 
+hi भाषा: 
+id Bahasa: 
+ja 言語: 
+ko 언어: 
+zh 语言： 
+= Görünüm: Izgara
+en View: Grid
+de Ansicht: Raster
+fr Vue : grille
+es Vista: cuadrícula
+pt Visão: grade
+it Vista: griglia
+ru Вид: сетка
+ar العرض: شبكة
+hi दृश्य: ग्रिड
+id Tampilan: petak
+ja 表示: グリッド
+ko 보기: 격자
+zh 视图：网格
+= Görünüm: Liste
+en View: List
+de Ansicht: Liste
+fr Vue : liste
+es Vista: lista
+pt Visão: lista
+it Vista: elenco
+ru Вид: список
+ar العرض: قائمة
+hi दृश्य: सूची
+id Tampilan: daftar
+ja 表示: リスト
+ko 보기: 목록
+zh 视图：列表
+= İstasyonlar alınamadı. Tekrar denemek için OK'a basın.
+en Could not load stations. Press OK to try again.
+de Sender konnten nicht geladen werden. OK zum erneuten Versuch.
+fr Impossible de charger les stations. OK pour réessayer.
+es No se pudieron cargar las emisoras. Pulsa OK para reintentar.
+pt Não foi possível carregar as estações. Pressione OK para tentar de novo.
+it Impossibile caricare le stazioni. Premi OK per riprovare.
+ru Не удалось загрузить станции. Нажмите OK, чтобы повторить.
+ar تعذر تحميل الإذاعات. اضغط OK لإعادة المحاولة.
+hi स्टेशन लोड नहीं हो सके। फिर कोशिश के लिए OK दबाएँ।
+id Gagal memuat stasiun. Tekan OK untuk mencoba lagi.
+ja 局を読み込めませんでした。OK で再試行します。
+ko 방송국을 불러오지 못했습니다. OK를 눌러 다시 시도하세요.
+zh 无法加载电台，按 OK 重试。
+= İstasyon bulunamadı.
+en No station found.
+de Kein Sender gefunden.
+fr Aucune station trouvée.
+es No se encontró ninguna emisora.
+pt Nenhuma estação encontrada.
+it Nessuna stazione trovata.
+ru Станции не найдены.
+ar لم يُعثر على إذاعة.
+hi कोई स्टेशन नहीं मिला।
+id Stasiun tidak ditemukan.
+ja 局が見つかりません。
+ko 방송국을 찾을 수 없습니다.
+zh 未找到任何电台。
+= Bu listedeki her istasyon gizli. Ayarlar'daki Gizlenenler'den geri getirebilirsiniz.
+en Every station in this list is hidden. You can bring them back from Hidden in Settings.
+de Alle Sender dieser Liste sind ausgeblendet. Unter Einstellungen > Ausgeblendet holst du sie zurück.
+fr Toutes les stations de cette liste sont masquées. Rétablissez-les dans Réglages > Masquées.
+es Todas las emisoras de esta lista están ocultas. Recupéralas en Ajustes > Ocultas.
+pt Todas as estações desta lista estão ocultas. Restaure em Ajustes > Ocultas.
+it Tutte le stazioni di questo elenco sono nascoste. Ripristinale in Impostazioni > Nascoste.
+ru Все станции в списке скрыты. Вернуть их можно в «Настройки > Скрытые».
+ar كل الإذاعات هنا مخفية. استعدها من الإعدادات > المخفية.
+hi इस सूची के सभी स्टेशन छिपे हैं। सेटिंग्स के “छिपाए गए” से इन्हें वापस ला सकते हैं।
+id Semua stasiun di daftar ini disembunyikan. Kembalikan lewat Disembunyikan di Setelan.
+ja この一覧の局はすべて非表示です。設定の「非表示」から戻せます。
+ko 이 목록의 방송국이 모두 숨겨져 있습니다. 설정의 “숨김”에서 복원할 수 있습니다.
+zh 此列表中的电台均已隐藏，可在设置的“已隐藏”中恢复。
+= Bitti
+en Done
+de Fertig
+fr Terminé
+es Listo
+pt Concluído
+it Fatto
+ru Готово
+ar تم
+hi हो गया
+id Selesai
+ja 完了
+ko 완료
+zh 完成
+= Sırala
+en Reorder
+de Sortieren
+fr Réorganiser
+es Ordenar
+pt Ordenar
+it Riordina
+ru Упорядочить
+ar إعادة الترتيب
+hi क्रम बदलें
+id Susun ulang
+ja 並べ替える
+ko 순서 변경
+zh 调整顺序
+= Henüz favori yok. Bir radyoda OK'a basılı tutup "Favoriye ekle"yi seçin.
+en No favorites yet. Hold OK on a station and choose "Add to favorites".
+de Noch keine Favoriten. Halte OK auf einem Sender und wähle „Zu Favoriten hinzufügen“.
+fr Pas encore de favoris. Maintenez OK sur une station et choisissez « Ajouter aux favoris ».
+es Aún no hay favoritos. Mantén OK en una emisora y elige "Añadir a favoritos".
+pt Ainda não há favoritos. Segure OK numa estação e escolha "Adicionar aos favoritos".
+it Nessun preferito. Tieni premuto OK su una stazione e scegli "Aggiungi ai preferiti".
+ru Избранного пока нет. Удерживайте OK на станции и выберите «Добавить в избранное».
+ar لا مفضلة بعد. اضغط مطولًا على OK فوق إذاعة واختر «إضافة إلى المفضلة».
+hi अभी कोई पसंदीदा नहीं। किसी स्टेशन पर OK दबाए रखें और “पसंदीदा में जोड़ें” चुनें।
+id Belum ada favorit. Tahan OK pada stasiun dan pilih "Tambahkan ke favorit".
+ja お気に入りはまだありません。局で OK を長押しして「お気に入りに追加」を選んでください。
+ko 즐겨찾기가 없습니다. 방송국에서 OK를 길게 누르고 “즐겨찾기에 추가”를 선택하세요.
+zh 暂无收藏。在电台上长按 OK 并选择“添加到收藏”。
+= Oynatıcı
+en Player
+de Player
+fr Lecteur
+es Reproductor
+pt Player
+it Lettore
+ru Плеер
+ar المشغل
+hi प्लेयर
+id Pemutar
+ja プレーヤー
+ko 플레이어
+zh 播放器
+= Tam ekran
+en Full screen
+de Vollbild
+fr Plein écran
+es Pantalla completa
+pt Tela cheia
+it Schermo intero
+ru Во весь экран
+ar ملء الشاشة
+hi पूर्ण स्क्रीन
+id Layar penuh
+ja 全画面
+ko 전체 화면
+zh 全屏
+= %1$s tür açık
+en %1$s genres on
+de %1$s Genres aktiv
+fr %1$s genres activés
+es %1$s géneros activos
+pt %1$s gêneros ativos
+it %1$s generi attivi
+ru Включено жанров: %1$s
+ar الأنواع المفعّلة: %1$s
+hi %1$s शैलियाँ चालू
+id %1$s genre aktif
+ja %1$s ジャンル有効
+ko 장르 %1$s개 켜짐
+zh 已启用 %1$s 个类型
+= Açılışta favorilerden başla
+en Start on favorites
+de Mit Favoriten beginnen
+fr Commencer par les favoris
+es Empezar en favoritos
+pt Começar nos favoritos
+it Inizia dai preferiti
+ru Начинать с избранного
+ar البدء بالمفضلة
+hi पसंदीदा से शुरू करें
+id Mulai dari favorit
+ja お気に入りから開始
+ko 즐겨찾기에서 시작
+zh 从收藏开始
+= Diğer
+en More
+de Mehr
+fr Autres
+es Más
+pt Mais
+it Altro
+ru Другое
+ar المزيد
+hi और
+id Lainnya
+ja その他
+ko 더보기
+zh 更多
+= Elle gizlenenler ve kopyalar
+en Hidden by you and copies
+de Selbst ausgeblendete und Kopien
+fr Masquées à la main et doublons
+es Ocultas a mano y copias
+pt Ocultas manualmente e cópias
+it Nascoste a mano e copie
+ru Скрытые вручную и копии
+ar المخفية يدويًا والنسخ
+hi हाथ से छिपाए गए और प्रतियाँ
+id Disembunyikan manual dan salinan
+ja 手動の非表示と重複
+ko 직접 숨긴 항목과 중복
+zh 手动隐藏项与重复项
+= Sürüm 
+en Version 
+de Version 
+fr Version 
+es Versión 
+pt Versão 
+it Versione 
+ru Версия 
+ar الإصدار 
+hi संस्करण 
+id Versi 
+ja バージョン 
+ko 버전 
+zh 版本 
+= Favorilerden çıkarıldı
+en Removed from favorites
+de Aus Favoriten entfernt
+fr Retirée des favoris
+es Quitada de favoritos
+pt Removida dos favoritos
+it Rimossa dai preferiti
+ru Удалено из избранного
+ar أزيلت من المفضلة
+hi पसंदीदा से हटाया गया
+id Dihapus dari favorit
+ja お気に入りから削除しました
+ko 즐겨찾기에서 삭제했습니다
+zh 已取消收藏
+= Bu radyoyu gizle
+en Hide this station
+de Diesen Sender ausblenden
+fr Masquer cette station
+es Ocultar esta emisora
+pt Ocultar esta estação
+it Nascondi questa stazione
+ru Скрыть эту станцию
+ar إخفاء هذه الإذاعة
+hi इस स्टेशन को छिपाएँ
+id Sembunyikan stasiun ini
+ja この局を非表示
+ko 이 방송국 숨기기
+zh 隐藏此电台
+= Gizlendi. Ayarlar > Gizlenenler'den geri alınır
+en Hidden. Bring it back from Settings > Hidden
+de Ausgeblendet. Zurückholen unter Einstellungen > Ausgeblendet
+fr Masquée. À rétablir dans Réglages > Masquées
+es Ocultada. Recupérala en Ajustes > Ocultas
+pt Ocultada. Restaure em Ajustes > Ocultas
+it Nascosta. Ripristinala in Impostazioni > Nascoste
+ru Скрыто. Вернуть: «Настройки > Скрытые»
+ar تم الإخفاء. يمكنك استعادتها من الإعدادات > المخفية
+hi छिपा दिया। सेटिंग्स > छिपाए गए से वापस ला सकते हैं
+id Disembunyikan. Kembalikan lewat Setelan > Disembunyikan
+ja 非表示にしました。設定 > 非表示から戻せます
+ko 숨겼습니다. 설정 > 숨김에서 복원할 수 있습니다
+zh 已隐藏，可在 设置 > 已隐藏 中恢复
+= Alarmı kapat
+en Turn off alarm
+de Wecker ausschalten
+fr Désactiver le réveil
+es Desactivar la alarma
+pt Desligar o alarme
+it Disattiva sveglia
+ru Выключить будильник
+ar إيقاف المنبه
+hi अलार्म बंद करें
+id Matikan alarm
+ja アラームを解除
+ko 알람 끄기
+zh 关闭闹钟
+= Alarm kapatıldı
+en Alarm turned off
+de Wecker ausgeschaltet
+fr Réveil désactivé
+es Alarma desactivada
+pt Alarme desligado
+it Sveglia disattivata
+ru Будильник выключен
+ar تم إيقاف المنبه
+hi अलार्म बंद कर दिया
+id Alarm dimatikan
+ja アラームを解除しました
+ko 알람을 껐습니다
+zh 闹钟已关闭
+= Aynı radyoyu iki kez gösterme: 
+en Don’t show the same station twice: 
+de Sender nicht doppelt anzeigen: 
+fr Pas de station en double : 
+es No repetir emisoras: 
+pt Não repetir estações: 
+it Non ripetere stazioni: 
+ru Без повторов станций: 
+ar عدم تكرار الإذاعة: 
+hi एक ही स्टेशन दो बार न दिखाएँ: 
+id Jangan ulangi stasiun yang sama: 
+ja 同じ局の二重表示を防ぐ: 
+ko 중복 방송국 표시 안 함: 
+zh 不重复显示电台： 
+= Henüz gizlediğiniz bir radyo yok. Bir radyoda OK'a basılı tutup Gizle'yi seçin.
+en You haven’t hidden any station yet. Hold OK on a station and choose Hide.
+de Noch kein Sender ausgeblendet. Halte OK auf einem Sender und wähle „Ausblenden“.
+fr Aucune station masquée. Maintenez OK sur une station et choisissez Masquer.
+es Aún no has ocultado ninguna. Mantén OK en una emisora y elige Ocultar.
+pt Nenhuma estação oculta. Segure OK numa estação e escolha Ocultar.
+it Nessuna stazione nascosta. Tieni premuto OK e scegli Nascondi.
+ru Вы ещё не скрывали станции. Удерживайте OK и выберите «Скрыть».
+ar لم تُخفِ أي إذاعة بعد. اضغط مطولًا على OK واختر «إخفاء».
+hi आपने अभी कोई स्टेशन नहीं छिपाया। किसी स्टेशन पर OK दबाए रखें और “छिपाएँ” चुनें।
+id Belum ada yang disembunyikan. Tahan OK pada stasiun dan pilih Sembunyikan.
+ja 非表示の局はまだありません。局で OK を長押しして「非表示」を選んでください。
+ko 숨긴 방송국이 없습니다. 방송국에서 OK를 길게 누르고 “숨기기”를 선택하세요.
+zh 尚未隐藏任何电台。在电台上长按 OK 并选择“隐藏”。
+= Şu anki listede ikinci kez geçen radyolar.
+en Stations that appear a second time in the current list.
+de Sender, die in der Liste doppelt vorkommen.
+fr Stations présentes une seconde fois dans la liste.
+es Emisoras que aparecen repetidas en la lista.
+pt Estações repetidas na lista atual.
+it Stazioni presenti due volte nell’elenco.
+ru Станции, встречающиеся в списке повторно.
+ar إذاعات مكررة في القائمة الحالية.
+hi मौजूदा सूची में दूसरी बार आने वाले स्टेशन।
+id Stasiun yang muncul dua kali di daftar ini.
+ja 一覧に2回目に現れる局です。
+ko 현재 목록에 두 번 나타나는 방송국입니다.
+zh 当前列表中重复出现的电台。
+= Geçmişi temizle
+en Clear history
+de Verlauf löschen
+fr Effacer l’historique
+es Borrar historial
+pt Limpar histórico
+it Cancella cronologia
+ru Очистить историю
+ar مسح السجل
+hi इतिहास साफ़ करें
+id Bersihkan riwayat
+ja 履歴を消去
+ko 기록 지우기
+zh 清除历史
+= Son şarkılar
+en Recent songs
+de Letzte Titel
+fr Derniers morceaux
+es Últimas canciones
+pt Últimas músicas
+it Ultimi brani
+ru Последние песни
+ar آخر الأغاني
+hi हाल के गाने
+id Lagu terbaru
+ja 最近の曲
+ko 최근 노래
+zh 最近的歌曲
+= Yükleniyor…
+en Loading…
+de Wird geladen…
+fr Chargement…
+es Cargando…
+pt Carregando…
+it Caricamento…
+ru Загрузка…
+ar جارٍ التحميل…
+hi लोड हो रहा है…
+id Memuat…
+ja 読み込み中…
+ko 불러오는 중…
+zh 加载中…
+= Sürüm %1$s hazır
+en Version %1$s is ready
+de Version %1$s ist bereit
+fr La version %1$s est prête
+es La versión %1$s está lista
+pt A versão %1$s está pronta
+it La versione %1$s è pronta
+ru Версия %1$s готова
+ar الإصدار %1$s جاهز
+hi संस्करण %1$s तैयार है
+id Versi %1$s siap
+ja バージョン %1$s の準備ができました
+ko 버전 %1$s 준비 완료
+zh 版本 %1$s 已就绪
+= Yeni sürüm: %1$s
+en New version: %1$s
+de Neue Version: %1$s
+fr Nouvelle version : %1$s
+es Nueva versión: %1$s
+pt Nova versão: %1$s
+it Nuova versione: %1$s
+ru Новая версия: %1$s
+ar إصدار جديد: %1$s
+hi नया संस्करण: %1$s
+id Versi baru: %1$s
+ja 新しいバージョン: %1$s
+ko 새 버전: %1$s
+zh 新版本：%1$s
+= Yükleme izni gerekiyor. Açılan sayfada Dayı Radyo'ya izin verin, geri gelip yeniden Yükle'ye basın. Sayfa açılmadıysa Fire TV'de: 
+en Install permission needed. Allow Dayı Radyo on the page that opens, then come back and press Install again. If no page opened, on Fire TV: 
+de Installationsberechtigung nötig. Erlaube Dayı Radyo auf der geöffneten Seite, komm zurück und drücke erneut „Installieren“. Falls keine Seite aufging, auf Fire TV: 
+fr Autorisation d’installation requise. Autorisez Dayı Radyo sur la page ouverte, puis revenez appuyer sur Installer. Si rien ne s’est ouvert, sur Fire TV : 
+es Hace falta permiso de instalación. Autoriza Dayı Radyo en la página que se abre, vuelve y pulsa Instalar otra vez. Si no se abrió, en Fire TV: 
+pt É preciso permissão de instalação. Autorize o Dayı Radyo na página aberta, volte e pressione Instalar. Se nada abriu, na Fire TV: 
+it Serve il permesso di installazione. Autorizza Dayı Radyo nella pagina aperta, torna e premi di nuovo Installa. Se non si è aperta, su Fire TV: 
+ru Нужно разрешение на установку. Разрешите Dayı Radyo на открывшейся странице, вернитесь и снова нажмите «Установить». Если страница не открылась, на Fire TV: 
+ar يلزم إذن التثبيت. اسمح لـ Dayı Radyo في الصفحة المفتوحة ثم عد واضغط «تثبيت». إن لم تُفتح صفحة، على Fire TV: 
+hi इंस्टॉल की अनुमति चाहिए। खुलने वाले पेज पर Dayı Radyo को अनुमति दें, फिर लौटकर दोबारा “इंस्टॉल” दबाएँ। पेज न खुला हो तो Fire TV पर: 
+id Perlu izin pemasangan. Izinkan Dayı Radyo di halaman yang terbuka, lalu kembali dan tekan Pasang lagi. Jika tidak ada halaman, di Fire TV: 
+ja インストールの許可が必要です。開いた画面で Dayı Radyo を許可し、戻ってもう一度「インストール」を押してください。画面が開かない場合、Fire TV では: 
+ko 설치 권한이 필요합니다. 열리는 화면에서 Dayı Radyo를 허용한 뒤 돌아와 “설치”를 다시 누르세요. 화면이 열리지 않으면 Fire TV에서: 
+zh 需要安装权限。请在打开的页面中允许 Dayı Radyo，然后返回再次点按“安装”。若未打开页面，在 Fire TV 上： 
+= Ayarlar → My Fire TV → Geliştirici seçenekleri → Bilinmeyen uygulamaları yükle → Dayı Radyo.
+en Settings → My Fire TV → Developer options → Install unknown apps → Dayı Radyo.
+de Einstellungen → Mein Fire TV → Entwickleroptionen → Unbekannte Apps installieren → Dayı Radyo.
+fr Paramètres → Ma Fire TV → Options pour les développeurs → Installer des applications inconnues → Dayı Radyo.
+es Configuración → Mi Fire TV → Opciones para desarrolladores → Instalar apps desconocidas → Dayı Radyo.
+pt Configurações → Minha Fire TV → Opções do desenvolvedor → Instalar apps desconhecidos → Dayı Radyo.
+it Impostazioni → La mia Fire TV → Opzioni sviluppatore → Installa app sconosciute → Dayı Radyo.
+ru Настройки → Мой Fire TV → Параметры разработчика → Установка неизвестных приложений → Dayı Radyo.
+ar الإعدادات ← My Fire TV ← خيارات المطور ← تثبيت تطبيقات غير معروفة ← Dayı Radyo.
+hi सेटिंग्स → My Fire TV → डेवलपर विकल्प → अज्ञात ऐप्स इंस्टॉल करें → Dayı Radyo।
+id Setelan → My Fire TV → Opsi developer → Instal aplikasi tak dikenal → Dayı Radyo.
+ja 設定 → My Fire TV → 開発者オプション → 不明アプリのインストール → Dayı Radyo。
+ko 설정 → My Fire TV → 개발자 옵션 → 알 수 없는 앱 설치 → Dayı Radyo.
+zh 设置 → 我的 Fire TV → 开发者选项 → 安装未知应用 → Dayı Radyo。
+= Yükleme izni gerekiyor. Açılan sayfada Dayı Radyo'ya izin verin, geri gelip yeniden Yükle'ye basın.
+en Install permission needed. Allow Dayı Radyo on the page that opens, then come back and press Install again.
+de Installationsberechtigung nötig. Erlaube Dayı Radyo auf der geöffneten Seite, komm zurück und drücke erneut „Installieren“.
+fr Autorisation d’installation requise. Autorisez Dayı Radyo sur la page ouverte, puis revenez appuyer sur Installer.
+es Hace falta permiso de instalación. Autoriza Dayı Radyo en la página que se abre, vuelve y pulsa Instalar otra vez.
+pt É preciso permissão de instalação. Autorize o Dayı Radyo na página aberta, volte e pressione Instalar.
+it Serve il permesso di installazione. Autorizza Dayı Radyo nella pagina aperta, torna e premi di nuovo Installa.
+ru Нужно разрешение на установку. Разрешите Dayı Radyo на открывшейся странице, вернитесь и снова нажмите «Установить».
+ar يلزم إذن التثبيت. اسمح لـ Dayı Radyo في الصفحة المفتوحة ثم عد واضغط «تثبيت».
+hi इंस्टॉल की अनुमति चाहिए। खुलने वाले पेज पर Dayı Radyo को अनुमति दें, फिर लौटकर दोबारा “इंस्टॉल” दबाएँ।
+id Perlu izin pemasangan. Izinkan Dayı Radyo di halaman yang terbuka, lalu kembali dan tekan Pasang lagi.
+ja インストールの許可が必要です。開いた画面で Dayı Radyo を許可し、戻ってもう一度「インストール」を押してください。
+ko 설치 권한이 필요합니다. 열리는 화면에서 Dayı Radyo를 허용한 뒤 돌아와 “설치”를 다시 누르세요.
+zh 需要安装权限。请在打开的页面中允许 Dayı Radyo，然后返回再次点按“安装”。
+= Yükleme ekranı açılamadı. Biraz sonra yeniden deneyin.
+en Could not open the installer. Try again shortly.
+de Die Installation konnte nicht geöffnet werden. Versuche es gleich noch einmal.
+fr Impossible d’ouvrir l’installation. Réessayez dans un instant.
+es No se pudo abrir el instalador. Inténtalo en un momento.
+pt Não foi possível abrir o instalador. Tente daqui a pouco.
+it Impossibile aprire l’installazione. Riprova tra poco.
+ru Не удалось открыть установщик. Повторите чуть позже.
+ar تعذر فتح شاشة التثبيت. حاول بعد قليل.
+hi इंस्टॉलर खुल नहीं सका। थोड़ी देर में फिर कोशिश करें।
+id Pemasang tidak dapat dibuka. Coba lagi sebentar lagi.
+ja インストール画面を開けませんでした。少し待ってからもう一度お試しください。
+ko 설치 화면을 열 수 없습니다. 잠시 후 다시 시도하세요.
+zh 无法打开安装界面，请稍后重试。
+= İndiriliyor… %%%1$s
+en Downloading… %1$s%%
+de Wird geladen… %1$s %%
+fr Téléchargement… %1$s %%
+es Descargando… %1$s %%
+pt Baixando… %1$s%%
+it Download… %1$s%%
+ru Загрузка… %1$s %%
+ar جارٍ التنزيل… %1$s%%
+hi डाउनलोड हो रहा है… %1$s%%
+id Mengunduh… %1$s%%
+ja ダウンロード中… %1$s%%
+ko 다운로드 중… %1$s%%
+zh 下载中… %1$s%%
+= Ayarların ve favorilerin aynen kalır.
+en Your settings and favorites stay as they are.
+de Einstellungen und Favoriten bleiben erhalten.
+fr Vos réglages et favoris sont conservés.
+es Tus ajustes y favoritos se mantienen.
+pt Seus ajustes e favoritos são mantidos.
+it Impostazioni e preferiti restano.
+ru Настройки и избранное сохранятся.
+ar تبقى إعداداتك ومفضلتك كما هي.
+hi आपकी सेटिंग्स और पसंदीदा जस के तस रहते हैं।
+id Setelan dan favorit Anda tetap ada.
+ja 設定とお気に入りはそのまま残ります。
+ko 설정과 즐겨찾기는 그대로 유지됩니다.
+zh 你的设置和收藏保持不变。
+= Sonra
+en Later
+de Später
+fr Plus tard
+es Más tarde
+pt Depois
+it Più tardi
+ru Позже
+ar لاحقًا
+hi बाद में
+id Nanti
+ja 後で
+ko 나중에
+zh 稍后
+= Yükle
+en Install
+de Installieren
+fr Installer
+es Instalar
+pt Instalar
+it Installa
+ru Установить
+ar تثبيت
+hi इंस्टॉल करें
+id Pasang
+ja インストール
+ko 설치
+zh 安装
+= %1$s şarkı sözleri
+en %1$s lyrics
+de %1$s Songtext
+fr %1$s paroles
+es %1$s letra
+pt %1$s letra
+it %1$s testo
+ru %1$s текст песни
+ar كلمات %1$s
+hi %1$s के बोल
+id Lirik %1$s
+ja %1$sの歌詞
+ko %1$s 가사
+zh %1$s歌词
+= Tüm dünya
+en Whole world
+de Weltweit
+fr Monde entier
+es Todo el mundo
+pt Mundo todo
+it Tutto il mondo
+ru Весь мир
+ar كل العالم
+hi पूरी दुनिया
+id Seluruh dunia
+ja 全世界
+ko 전 세계
+zh 全球
+= Bugün
+en Today
+de Heute
+fr Aujourd’hui
+es Hoy
+pt Hoje
+it Oggi
+ru Сегодня
+ar اليوم
+hi आज
+id Hari ini
+ja 今日
+ko 오늘
+zh 今天
+= Dün
+en Yesterday
+de Gestern
+fr Hier
+es Ayer
+pt Ontem
+it Ieri
+ru Вчера
+ar أمس
+hi कल
+id Kemarin
+ja 昨日
+ko 어제
+zh 昨天
+= Bu hafta
+en This week
+de Diese Woche
+fr Cette semaine
+es Esta semana
+pt Esta semana
+it Questa settimana
+ru На этой неделе
+ar هذا الأسبوع
+hi इस हफ़्ते
+id Minggu ini
+ja 今週
+ko 이번 주
+zh 本周
+= Daha önce
+en Earlier
+de Früher
+fr Plus tôt
+es Antes
+pt Antes
+it Prima
+ru Ранее
+ar سابقًا
+hi पहले
+id Sebelumnya
+ja それ以前
+ko 이전
+zh 更早
+= Son dinlediğin radyo
+en The last station you played
+de Dein zuletzt gehörter Sender
+fr Votre dernière station écoutée
+es Tu última emisora
+pt Sua última estação
+it L’ultima stazione ascoltata
+ru Ваша последняя станция
+ar آخر إذاعة استمعت إليها
+hi आपका सुना आख़िरी स्टेशन
+id Stasiun terakhir yang Anda putar
+ja 最後に聴いた局
+ko 마지막으로 들은 방송국
+zh 你上次听的电台
+= Az önce dinledin
+en You listened just now
+de Gerade eben gehört
+fr Écoutée à l’instant
+es La escuchaste hace un momento
+pt Você ouviu agora há pouco
+it Ascoltata poco fa
+ru Вы слушали только что
+ar استمعت إليها للتو
+hi आपने अभी-अभी सुना
+id Baru saja Anda dengarkan
+ja ついさっき聴きました
+ko 방금 들었습니다
+zh 刚刚听过
+= Bu gece dinledin
+en You listened tonight
+de Heute Nacht gehört
+fr Écoutée cette nuit
+es La escuchaste esta noche
+pt Você ouviu esta noite
+it Ascoltata stanotte
+ru Вы слушали этой ночью
+ar استمعت إليها الليلة
+hi आपने आज रात सुना
+id Anda dengarkan malam ini
+ja 今夜聴きました
+ko 오늘 밤에 들었습니다
+zh 今晚听过
+= Bugün dinledin
+en You listened today
+de Heute gehört
+fr Écoutée aujourd’hui
+es La escuchaste hoy
+pt Você ouviu hoje
+it Ascoltata oggi
+ru Вы слушали сегодня
+ar استمعت إليها اليوم
+hi आपने आज सुना
+id Anda dengarkan hari ini
+ja 今日聴きました
+ko 오늘 들었습니다
+zh 今天听过
+= Dün gece dinledin
+en You listened last night
+de Gestern Abend gehört
+fr Écoutée hier soir
+es La escuchaste anoche
+pt Você ouviu ontem à noite
+it Ascoltata ieri sera
+ru Вы слушали вчера вечером
+ar استمعت إليها ليلة أمس
+hi आपने कल रात सुना
+id Anda dengarkan tadi malam
+ja 昨夜聴きました
+ko 어젯밤에 들었습니다
+zh 昨晚听过
+= Dün dinledin
+en You listened yesterday
+de Gestern gehört
+fr Écoutée hier
+es La escuchaste ayer
+pt Você ouviu ontem
+it Ascoltata ieri
+ru Вы слушали вчера
+ar استمعت إليها أمس
+hi आपने कल सुना
+id Anda dengarkan kemarin
+ja 昨日聴きました
+ko 어제 들었습니다
+zh 昨天听过
+= %1$s gün önce dinledin
+en You listened %1$s days ago
+de Vor %1$s Tagen gehört
+fr Écoutée il y a %1$s jours
+es La escuchaste hace %1$s días
+pt Você ouviu há %1$s dias
+it Ascoltata %1$s giorni fa
+ru Слушали %1$s дн. назад
+ar استمعت إليها قبل %1$s أيام
+hi आपने %1$s दिन पहले सुना
+id Anda dengarkan %1$s hari lalu
+ja %1$s日前に聴きました
+ko %1$s일 전에 들었습니다
+zh %1$s 天前听过
+= Günaydın
+en Good morning
+de Guten Morgen
+fr Bonjour
+es Buenos días
+pt Bom dia
+it Buongiorno
+ru Доброе утро
+ar صباح الخير
+hi सुप्रभात
+id Selamat pagi
+ja おはようございます
+ko 좋은 아침입니다
+zh 早上好
+= İyi günler
+en Good afternoon
+de Guten Tag
+fr Bon après-midi
+es Buenas tardes
+pt Boa tarde
+it Buon pomeriggio
+ru Добрый день
+ar مساء الخير
+hi नमस्कार
+id Selamat siang
+ja こんにちは
+ko 좋은 오후입니다
+zh 下午好
+= İyi akşamlar
+en Good evening
+de Guten Abend
+fr Bonsoir
+es Buenas tardes
+pt Boa noite
+it Buonasera
+ru Добрый вечер
+ar مساء الخير
+hi शुभ संध्या
+id Selamat sore
+ja こんばんは
+ko 좋은 저녁입니다
+zh 晚上好
+= İyi geceler
+en Good night
+de Gute Nacht
+fr Bonne nuit
+es Buenas noches
+pt Boa noite
+it Buonanotte
+ru Доброй ночи
+ar طابت ليلتك
+hi शुभ रात्रि
+id Selamat malam
+ja おやすみなさい
+ko 좋은 밤 되세요
+zh 晚安

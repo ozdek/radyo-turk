@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,19 +25,19 @@ internal fun AddStationDialog(vm: MainViewModel, onClose: () -> Unit) {
     var url by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Kendi radyonu ekle") },
+        title = { Text(tx("Kendi radyonu ekle")) },
         text = {
             Column {
-                OutlinedTextField(name, { name = it }, singleLine = true, label = { Text("Radyo adı") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(url, { url = it }, singleLine = true, label = { Text("Yayın adresi (http://… veya https://…)") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(tx("Radyo adı")) }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(url, { url = it }, singleLine = true, label = { Text(tx("Yayın adresi (http://… veya https://…)")) }, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
             TextButton({
-                if (vm.addCustom(name, url)) { Toast.makeText(ctx, "Favorilere eklendi", Toast.LENGTH_SHORT).show(); onClose() }
-                else Toast.makeText(ctx, "Geçerli bir yayın adresi yazın", Toast.LENGTH_SHORT).show()
-            }) { Text("Ekle", color = Red) }
+                if (vm.addCustom(name, url)) { Toast.makeText(ctx, tx("Favorilere eklendi"), Toast.LENGTH_SHORT).show(); onClose() }
+                else Toast.makeText(ctx, tx("Geçerli bir yayın adresi yazın"), Toast.LENGTH_SHORT).show()
+            }) { Text(tx("Ekle"), color = Red) }
         },
-        dismissButton = { TextButton(onClose) { Text("Vazgeç") } },
+        dismissButton = { TextButton(onClose) { Text(tx("Vazgeç")) } },
     )
 }

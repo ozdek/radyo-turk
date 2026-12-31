@@ -1,5 +1,6 @@
 package tr.radyo.player.ui
 
+import tr.radyo.core.tx
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,7 +64,7 @@ internal fun HailField(vm: MainViewModel, modifier: Modifier = Modifier, ground:
         keyboardActions = KeyboardActions(onDone = { if (onDone != null) onDone() else fm.clearFocus() }),
         decorationBox = { field ->
             Box(Modifier.clip(CircleShape).background(ground).heightIn(min = 50.dp).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text("Adın (örnek: Aykut)", color = Quiet, fontSize = 16.sp, maxLines = 1)
+                if (value.isEmpty()) Text(tx("Adın (örnek: Aykut)"), color = Quiet, fontSize = 16.sp, maxLines = 1)
                 field()
             }
         },

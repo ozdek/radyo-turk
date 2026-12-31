@@ -1,5 +1,6 @@
 package tr.radyo.player.data
 
+import tr.radyo.core.tx
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -87,7 +88,7 @@ class Updater(private val context: Context) {
             _state.value = before
             throw e
         } catch (e: Exception) {
-            UpdateState.Failed("GitHub'a ulaşılamadı. İnternet bağlantınızı kontrol edin.")
+            UpdateState.Failed(tx("GitHub'a ulaşılamadı. İnternet bağlantınızı kontrol edin."))
         }
         _state.value = next
         next
@@ -174,7 +175,7 @@ class Updater(private val context: Context) {
             val want = r.sha256Url?.let { url -> get(url).use { resp -> if (resp.isSuccessful) Updates.parseSha256(resp.body.string()) else null } }
             if (want != null && want != got) {
                 part.delete()
-                UpdateState.Failed("İndirilen dosya doğrulanamadı. Daha sonra tekrar deneyin.")
+                UpdateState.Failed(tx("İndirilen dosya doğrulanamadı. Daha sonra tekrar deneyin."))
             } else {
                 val target = fileFor(r)
                 target.delete()
@@ -183,7 +184,7 @@ class Updater(private val context: Context) {
             }
         } catch (e: Exception) {
             part.delete()
-            UpdateState.Failed("Güncelleme indirilemedi. Daha sonra tekrar deneyin.")
+            UpdateState.Failed(tx("Güncelleme indirilemedi. Daha sonra tekrar deneyin."))
         }
         _state.value = next
         next

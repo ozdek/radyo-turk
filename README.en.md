@@ -15,24 +15,26 @@
 
 A free, ad-free, open-source Android internet radio player for stations from Turkey **and the whole world**, listed from the community
 directory [radio-browser.info](https://www.radio-browser.info/). Turkey is the default country; you can pick any country or
-"Tüm dünya" (whole world). **It keeps playing with the screen off and the app in the background.** Works on phones, tablets,
+"Whole world". **It keeps playing with the screen off and the app in the background.** Works on phones, tablets,
 Android TV / Fire TV and Android Auto.
 
-> The app's interface is currently **Turkish only**. Turkish labels are quoted below with their meaning.
+**Languages (14):** Türkçe, English, Deutsch, Français, Español, Português, Italiano, Русский, العربية (right-to-left), हिन्दी,
+Bahasa Indonesia, 日本語, 한국어, 中文. The app follows your device's language (English if it is not one of these); in Turkey
+(by time zone) it stays Turkish. You can choose another one under **Settings > Language**.
 
 ## Screenshots
 
 **Phone**
 
-![Phone: home, player, discover, favourites](docs/img/ekran-telefon.png)
+![Phone: home, player, discover, favourites](docs/img/ekran-telefon-en.png)
 
 **Android TV**
 
-![Android TV: home and discover](docs/img/ekran-tv.png)
+![Android TV: home and discover](docs/img/ekran-tv-en.png)
 
 **Tablet**
 
-![Tablet: home with the player at the side](docs/img/ekran-tablet.png)
+![Tablet: home with the player at the side](docs/img/ekran-tablet-en.png)
 
 <sub>Rendered with sample data; initials stand in for station logos.</sub>
 
@@ -42,7 +44,7 @@ Android TV / Fire TV and Android Auto.
 - **Telegram:** <https://t.me/firetvturk>
 
 Automatic updates are on: the app downloads a new release in the background (not on mobile data), shows what changed when you open it,
-and installs it only after you confirm. You can check by hand or turn this off in **Ayarlar** (Settings). The download total counts every
+and installs it only after you confirm. You can check by hand or turn this off in **Settings**. The download total counts every
 file of every release (APKs, checksums, in-app updates), so it is higher than the number of people.
 
 ## Beta
@@ -83,7 +85,7 @@ its own pre-releases and leaves the stable app alone. Beta builds are marked "Pr
 - A separate remote-friendly interface for Android TV / Fire TV.
 
 **Favourites and lists**
-- Favourites are stored on the device; drag to reorder on phones, or use **Sırala** (sort) on TV. The app can open on your favourites.
+- Favourites are stored on the device; drag to reorder on phones, or use **Reorder** on TV. The app can open on your favourites.
 - **Previous / next station** moves through the list you started from.
 - A station listed twice is shown once. You can hide stations and bring them back from the hidden page.
 
