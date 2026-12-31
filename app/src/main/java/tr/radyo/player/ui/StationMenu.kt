@@ -193,3 +193,6 @@ private fun LogoDialog(s: RadioStation, onClose: () -> Unit) {
         dismissButton = { TextButton(onClose) { Text(tx("Vazgeç")) } },
     )
 }
+
+/** The heading of the home page's trending row. */
+internal fun trendingTitle(): String = if (Countries.home() == Countries.DEFAULT) tx("Türkiye'de trend") else tx("Trend")

@@ -28,6 +28,8 @@ class CountriesTest {
 
     @Test fun nameOfACode() {
         assertEquals("Türkiye", Countries.name("TR"))
+        assertEquals("TR", Countries.home("tr"))
+        assertEquals(Countries.ALL, Countries.home("en"))
         assertEquals("Tüm dünya", Countries.name(""))
     }
 

@@ -131,9 +131,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         Dedupe.split(l.stations, manual.map { it.uuid }.toSet(), forced, auto).let { Shown(it.visible, it.duplicates) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, Shown())
 
-    /** The home page's "trend in Turkey" row; asked again when the page opens and there is none yet. */
+    /** The home page's trending row (Turkey or the world, see [Countries.home]); asked again when the page opens and there is none yet. */
     val trending = MutableStateFlow<List<RadioStation>>(emptyList())
     private var trendingJob: Job? = null
+    private var trendingFor: String? = null
 
     init {
         updater.cleanUp()
@@ -143,9 +144,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun loadTrending() {
-        if (trending.value.isNotEmpty() || trendingJob?.isActive == true) return
+        val home = Countries.home()
+        if (trendingFor == home && (trending.value.isNotEmpty() || trendingJob?.isActive == true)) return
+        // The language changed: the other row's radios don't stay under the new heading.
+        if (trendingFor != home) { trendingJob?.cancel(); trending.value = emptyList() }
+        trendingFor = home
         trendingJob = viewModelScope.launch {
-            api.search(Countries.DEFAULT, "", "", StationOrder.Trending).onSuccess { page ->
+            api.search(home, "", "", StationOrder.Trending).onSuccess { page ->
                 trending.value = Dedupe.split(page, hidden.manual.value.map { it.uuid }.toSet(), hidden.forced.value, true).visible.take(12)
             }
         }
@@ -156,9 +161,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun openCountry(code: String) { query.value = ""; tag.value = ""; language.value = ""; setCountry(code) }
     // Choosing a genre ends a search (a search ignores genres).
     fun setTag(t: String) { tag.value = if (tag.value == t && query.value.isBlank()) "" else t; query.value = ""; reload() }
-    /** Opens the directory on one genre of Turkey, or on one order of it (from the home page). */
+    /** Opens the directory on one genre of the home country (or the world), or on one order of it (from the home page). */
     fun browse(genre: String = "", by: StationOrder = StationOrder.Popular) {
-        country.value = Countries.DEFAULT; query.value = ""; language.value = ""; tag.value = genre; order.value = by
+        country.value = Countries.home(); query.value = ""; language.value = ""; tag.value = genre; order.value = by
         reload()
     }
     fun clearFilters() = browse()
