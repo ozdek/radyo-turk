@@ -11,18 +11,15 @@
 
 # Dayı Radyo
 
+**Türkçe** · [English](README.en.md)
+
 Türkiye'nin ve dünyanın radyolarını [radio-browser.info](https://www.radio-browser.info/) topluluk dizininden listeleyen, ücretsiz,
 reklamsız ve açık kaynaklı bir Android radyo çalar. Varsayılan ülke Türkiye, ama menüden herhangi bir ülkeyi ya da "Tüm dünya"yı seçebilirsiniz.
 **Ekran kapalıyken ve uygulama küçültülmüşken de çalmaya devam eder.** Telefon, tablet, Android TV / Fire TV ve Android Auto'da çalışır.
 
-A free, ad-free, open-source Android internet-radio player for stations from Turkey **and the whole world**, using the community
-directory [radio-browser.info](https://www.radio-browser.info/). Turkey is the default country; pick any country or "Tüm dünya" (all
-countries) from the menu. It keeps playing in the background with the screen off. Works on phones, tablets, Android TV / Fire TV and
-Android Auto.
+## Ekran görüntüleri
 
-## Ekran görüntüleri / Screenshots
-
-**Telefon / Phone**
+**Telefon**
 
 ![Telefon: ana sayfa, oynatıcı, keşfet, favoriler](docs/img/ekran-telefon.png)
 
@@ -34,9 +31,9 @@ Android Auto.
 
 ![Tablet: ana sayfa ve yan oynatıcı](docs/img/ekran-tablet.png)
 
-<sub>Görüntüler örnek verilerle oluşturuldu; istasyon logoları yerine baş harfler görünür. / Rendered with sample data; initials stand in for station logos.</sub>
+<sub>Görüntüler örnek verilerle oluşturuldu; istasyon logoları yerine baş harfler görünür.</sub>
 
-## İndirme / Download
+## İndirme
 - **Telefon:** <https://github.com/ozdek/radyo-turk/releases/latest/download/dayi-radyo.apk>
 - **Android TV / Fire TV:** Downloader uygulamasında kod: **9447608**
 - **Telegram:** <https://t.me/firetvturk>
@@ -117,6 +114,6 @@ Cihaz veya kullanıcı bilgisi gönderilmez. Dışarı giden isteklerin tam list
 yalnızca "Sanatçı - Şarkı" metni; Vikipedi'ye ve radyonun kendi sitesine (eksik logo aramasıyla) radyonun adı ve sitesi. Bunlar Ayarlar'dan kapatılabilir.
 Bu sayfadaki rozetler shields.io'dan yüklenir (yalnızca bu sayfayı açanlar için).
 
-## Lisans / Licence
+## Lisans
 GPL-3.0 — bkz. [LICENSE](LICENSE) ve [NOTICE](NOTICE).
 Radyo istasyonlarının yayınları sahiplerine aittir; uygulama yalnızca radio-browser.info dizinindeki istasyonları çalar.
