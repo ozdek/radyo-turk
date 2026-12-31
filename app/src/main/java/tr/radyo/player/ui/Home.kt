@@ -114,7 +114,7 @@ internal fun HomeScreen(vm: MainViewModel, wide: Boolean, onHistory: () -> Unit,
         }
         if (trending.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
-            SectionHead(tx("Türkiye'de trend"), onAll = { vm.browse(by = StationOrder.Trending); onBrowse() })
+            SectionHead(trendingTitle(), onAll = { vm.browse(by = StationOrder.Trending); onBrowse() })
             Spacer(Modifier.height(6.dp))
             if (wide) Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 trending.take(6).chunked(2).forEach { pair ->

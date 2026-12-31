@@ -325,7 +325,7 @@ private fun TvHome(vm: MainViewModel, first: FocusRequester, onDiscover: () -> U
             }
         }
         if (trending.isNotEmpty()) {
-            TvHead(tx("Türkiye'de trend"), Modifier.padding(start = 36.dp))
+            TvHead(trendingTitle(), Modifier.padding(start = 36.dp))
             LazyRow(contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 items(trending, key = { it.uuid }) { s -> TvCard(vm, s, trending, Modifier.width(248.dp), wide = true) { seen = it } }
             }

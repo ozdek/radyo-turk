@@ -9,7 +9,7 @@ data class LastPlace(
     val page: Int = 0,
     /** Phone: 1 when Keşfet showed the countries. */
     val discover: Int = 0,
-    val country: String = Countries.DEFAULT,
+    val country: String = Countries.home(),
     val tag: String = "",
     val query: String = "",
     val language: String = "",
@@ -23,7 +23,7 @@ data class LastPlace(
 
         fun get(ctx: Context): LastPlace = prefs(ctx).run {
             LastPlace(
-                getInt("page", 0), getInt("discover", 0), getString("country", null) ?: Countries.DEFAULT,
+                getInt("page", 0), getInt("discover", 0), getString("country", null) ?: Countries.home(),
                 getString("tag", null).orEmpty(), getString("query", null).orEmpty(), getString("language", null).orEmpty(),
                 StationOrder.entries.firstOrNull { it.name == getString("order", null) } ?: StationOrder.Popular,
             )

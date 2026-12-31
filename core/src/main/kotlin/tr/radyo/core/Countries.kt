@@ -10,6 +10,9 @@ object Countries {
     /** Empty code: every country. */
     const val ALL = ""
 
+    /** Where the app starts: Turkey when it speaks Turkish, the whole world in any other language. */
+    fun home(language: String = L10n.code): String = if (language == "tr") DEFAULT else ALL
+
     data class Country(val code: String, val name: String)
 
     /** The countries offered first in the car, where a long list is awkward: Turkey, every country, and a few where Turkish radio is listened to. */

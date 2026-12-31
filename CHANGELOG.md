@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 — 2026-12-31
+
+- Uygulama Türkçe dışında bir dildeyken ana sayfadaki trend satırı ve Keşfet artık tüm dünyayla açılıyor. Türkçede değişiklik yok.
+
 ## 2.2.0 — 2026-12-31
 
 - **14 dil:** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, İtalyanca, Rusça, Arapça, Hintçe, Endonezce, Japonca, Korece ve Çince. Arapçada arayüz sağdan sola.

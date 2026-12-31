@@ -13,14 +13,12 @@
 
 [Türkçe](README.md) · **English** · [Website](https://ozdek.github.io/radyo-turk/)
 
-A free, ad-free, open-source Android internet radio player for stations from Turkey **and the whole world**, listed from the community
-directory [radio-browser.info](https://www.radio-browser.info/). Turkey is the default country; you can pick any country or
-"Whole world". **It keeps playing with the screen off and the app in the background.** Works on phones, tablets,
+**Free radio from all over the world.** An ad-free, open-source Android internet radio player with stations from the community
+directory [radio-browser.info](https://www.radio-browser.info/). Pick any country, or the whole world. **It keeps playing with the screen off and the app in the background.** Works on phones, tablets,
 Android TV / Fire TV and Android Auto.
 
 **Languages (14):** Türkçe, English, Deutsch, Français, Español, Português, Italiano, Русский, العربية (right-to-left), हिन्दी,
-Bahasa Indonesia, 日本語, 한국어, 中文. The app follows your device's language (English if it is not one of these); in Turkey
-(by time zone) it stays Turkish. You can choose another one under **Settings > Language**.
+Bahasa Indonesia, 日本語, 한국어, 中文. The app follows your device's language (English if it is not one of these). You can choose another one under **Settings > Language**.
 
 ## Screenshots
 
@@ -54,7 +52,7 @@ its own pre-releases and leaves the stable app alone. Beta builds are marked "Pr
 
 ## Features
 **New in 2.1**
-- **New interface:** a **home** page with your last station, favourites, what is trending in Turkey and genres (you choose which genres
+- **New interface:** a **home** page with your last station, favourites, trending stations and genres (you choose which genres
   in Settings); a **discover** page with search, filters and countries.
 - **Themes:** dark, light, black (AMOLED), system. The player takes its colour from the cover of the current song (can be turned off).
 
