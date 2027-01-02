@@ -1174,20 +1174,20 @@ id Transfer lewat ponsel
 ja スマホで転送
 ko 휴대전화로 옮기기
 zh 用手机传输
-= Telefonu TV ile aynı ağa bağlayıp tarayıcısında bu adresi açın, sonra kodu yazın.
-en Connect your phone to the same network as the TV, open this address in its browser, then enter the code.
-de Verbinde dein Handy mit demselben Netzwerk wie den Fernseher, öffne diese Adresse im Browser und gib den Code ein.
-fr Connectez le téléphone au même réseau que la télé, ouvrez cette adresse dans son navigateur, puis saisissez le code.
-es Conecta el teléfono a la misma red que la tele, abre esta dirección en su navegador y escribe el código.
-pt Conecte o celular à mesma rede da TV, abra este endereço no navegador e digite o código.
-it Collega il telefono alla stessa rete della TV, apri questo indirizzo nel browser e inserisci il codice.
-ru Подключите телефон к той же сети, что и телевизор, откройте этот адрес в браузере и введите код.
-ar صِل هاتفك بالشبكة نفسها المتصل بها التلفزيون، وافتح هذا العنوان في المتصفح، ثم أدخل الرمز.
-hi फ़ोन को TV वाले नेटवर्क से जोड़ें, उसके ब्राउज़र में यह पता खोलें, फिर कोड डालें।
-id Hubungkan ponsel ke jaringan yang sama dengan TV, buka alamat ini di browser, lalu masukkan kodenya.
-ja スマホをテレビと同じネットワークに接続し、ブラウザでこのアドレスを開いてコードを入力してください。
-ko 휴대전화를 TV와 같은 네트워크에 연결하고 브라우저에서 이 주소를 연 다음 코드를 입력하세요.
-zh 让手机与电视连接同一网络，在浏览器中打开此地址，然后输入代码。
+= Telefonu TV ile aynı ağa bağlayın. Kamerasıyla kare kodu okutun ya da tarayıcıda bu adresi açıp kodu yazın.
+en Connect your phone to the same network as the TV. Scan the QR code with its camera, or open this address in the browser and enter the code.
+de Verbinde dein Handy mit demselben Netzwerk wie den Fernseher. Scanne den QR-Code mit der Kamera oder öffne diese Adresse im Browser und gib den Code ein.
+fr Connectez le téléphone au même réseau que la télé. Scannez le code QR avec l’appareil photo, ou ouvrez cette adresse dans le navigateur et saisissez le code.
+es Conecta el teléfono a la misma red que la tele. Escanea el código QR con la cámara o abre esta dirección en el navegador y escribe el código.
+pt Conecte o celular à mesma rede da TV. Leia o código QR com a câmera ou abra este endereço no navegador e digite o código.
+it Collega il telefono alla stessa rete della TV. Inquadra il codice QR con la fotocamera oppure apri questo indirizzo nel browser e inserisci il codice.
+ru Подключите телефон к той же сети, что и телевизор. Отсканируйте QR-код камерой или откройте этот адрес в браузере и введите код.
+ar صِل هاتفك بالشبكة نفسها المتصل بها التلفزيون. امسح رمز QR بالكاميرا، أو افتح هذا العنوان في المتصفح وأدخل الرمز.
+hi फ़ोन को TV वाले नेटवर्क से जोड़ें। कैमरे से QR कोड स्कैन करें, या ब्राउज़र में यह पता खोलकर कोड डालें।
+id Hubungkan ponsel ke jaringan yang sama dengan TV. Pindai kode QR dengan kamera, atau buka alamat ini di browser lalu masukkan kodenya.
+ja スマホをテレビと同じネットワークに接続してください。カメラで QR コードを読み取るか、ブラウザでこのアドレスを開いてコードを入力します。
+ko 휴대전화를 TV와 같은 네트워크에 연결하세요. 카메라로 QR 코드를 스캔하거나 브라우저에서 이 주소를 열고 코드를 입력하세요.
+zh 让手机与电视连接同一网络。用相机扫描二维码，或在浏览器中打开此地址并输入代码。
 = Kod: %1$s
 en Code: %1$s
 de Code: %1$s

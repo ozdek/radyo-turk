@@ -1,5 +1,9 @@
 package tr.radyo.player.ui
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
+import tr.radyo.core.Qr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -613,13 +617,33 @@ private fun TvTransfer(vm: MainViewModel, modifier: Modifier, first: FocusReques
         val at = address
         if (at == null) Text(tx("Ev ağına bağlantı bulunamadı."), fontSize = 20.sp)
         else {
-            Text(tx("Telefonu TV ile aynı ağa bağlayıp tarayıcısında bu adresi açın, sonra kodu yazın."), fontSize = 20.sp)
-            Text(at, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Red)
-            Text(tx("Kod: %1\$s", code), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
-            Text(tx("Bu ekran açık kaldığı sürece çalışır."), fontSize = 16.sp, color = Quiet)
+            Text(tx("Telefonu TV ile aynı ağa bağlayın. Kamerasıyla kare kodu okutun ya da tarayıcıda bu adresi açıp kodu yazın."), fontSize = 20.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                QrImage("$at/$code", Modifier.size(200.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(at, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Red)
+                    Text(tx("Kod: %1\$s", code), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(tx("Bu ekran açık kaldığı sürece çalışır."), fontSize = 16.sp, color = Quiet)
+                }
+            }
         }
         if (result.isNotEmpty()) Text(result, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         TvButton(back, focusRequester = first) { Text(tx("Geri"), fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+    }
+}
+
+/** Black on white whatever the theme, with the quiet margin cameras look for. */
+@Composable
+private fun QrImage(text: String, modifier: Modifier) {
+    val squares = remember(text) { Qr.squares(text) }
+    Canvas(modifier.background(Color.White)) {
+        val cell = size.width / (squares.size + 8)
+        squares.forEachIndexed { y, row ->
+            row.forEachIndexed { x, dark ->
+                // A hair larger than the cell, so no light seams show between neighbours.
+                if (dark) drawRect(Color.Black, Offset((x + 4) * cell, (y + 4) * cell), Size(cell + 0.5f, cell + 0.5f))
+            }
+        }
     }
 }
 
