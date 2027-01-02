@@ -1160,3 +1160,157 @@ id Selamat malam
 ja おやすみなさい
 ko 좋은 밤 되세요
 zh 晚安
+= Telefondan aktar
+en Transfer with a phone
+de Mit dem Handy übertragen
+fr Transférer avec un téléphone
+es Transferir con el teléfono
+pt Transferir pelo celular
+it Trasferisci dal telefono
+ru Перенос через телефон
+ar النقل عبر الهاتف
+hi फ़ोन से ट्रांसफ़र करें
+id Transfer lewat ponsel
+ja スマホで転送
+ko 휴대전화로 옮기기
+zh 用手机传输
+= Telefonu TV ile aynı ağa bağlayıp tarayıcısında bu adresi açın, sonra kodu yazın.
+en Connect your phone to the same network as the TV, open this address in its browser, then enter the code.
+de Verbinde dein Handy mit demselben Netzwerk wie den Fernseher, öffne diese Adresse im Browser und gib den Code ein.
+fr Connectez le téléphone au même réseau que la télé, ouvrez cette adresse dans son navigateur, puis saisissez le code.
+es Conecta el teléfono a la misma red que la tele, abre esta dirección en su navegador y escribe el código.
+pt Conecte o celular à mesma rede da TV, abra este endereço no navegador e digite o código.
+it Collega il telefono alla stessa rete della TV, apri questo indirizzo nel browser e inserisci il codice.
+ru Подключите телефон к той же сети, что и телевизор, откройте этот адрес в браузере и введите код.
+ar صِل هاتفك بالشبكة نفسها المتصل بها التلفزيون، وافتح هذا العنوان في المتصفح، ثم أدخل الرمز.
+hi फ़ोन को TV वाले नेटवर्क से जोड़ें, उसके ब्राउज़र में यह पता खोलें, फिर कोड डालें।
+id Hubungkan ponsel ke jaringan yang sama dengan TV, buka alamat ini di browser, lalu masukkan kodenya.
+ja スマホをテレビと同じネットワークに接続し、ブラウザでこのアドレスを開いてコードを入力してください。
+ko 휴대전화를 TV와 같은 네트워크에 연결하고 브라우저에서 이 주소를 연 다음 코드를 입력하세요.
+zh 让手机与电视连接同一网络，在浏览器中打开此地址，然后输入代码。
+= Kod: %1$s
+en Code: %1$s
+de Code: %1$s
+fr Code : %1$s
+es Código: %1$s
+pt Código: %1$s
+it Codice: %1$s
+ru Код: %1$s
+ar الرمز: %1$s
+hi कोड: %1$s
+id Kode: %1$s
+ja コード: %1$s
+ko 코드: %1$s
+zh 代码：%1$s
+= Bu ekran açık kaldığı sürece çalışır.
+en Works as long as this screen stays open.
+de Funktioniert, solange dieser Bildschirm geöffnet ist.
+fr Fonctionne tant que cet écran reste ouvert.
+es Funciona mientras esta pantalla siga abierta.
+pt Funciona enquanto esta tela estiver aberta.
+it Funziona finché questa schermata resta aperta.
+ru Работает, пока открыт этот экран.
+ar يعمل ما دامت هذه الشاشة مفتوحة.
+hi यह स्क्रीन खुली रहने तक काम करता है।
+id Berfungsi selama layar ini terbuka.
+ja この画面を開いている間だけ使えます。
+ko 이 화면이 열려 있는 동안 작동합니다.
+zh 仅在此界面打开时有效。
+= Ev ağına bağlantı bulunamadı.
+en No home network connection found.
+de Keine Verbindung zum Heimnetz gefunden.
+fr Aucune connexion au réseau domestique.
+es No hay conexión con la red doméstica.
+pt Nenhuma conexão com a rede doméstica.
+it Nessuna connessione alla rete di casa.
+ru Нет подключения к домашней сети.
+ar لا يوجد اتصال بالشبكة المنزلية.
+hi होम नेटवर्क कनेक्शन नहीं मिला।
+id Tidak ada koneksi ke jaringan rumah.
+ja ホームネットワークに接続されていません。
+ko 홈 네트워크 연결이 없습니다.
+zh 未找到家庭网络连接。
+= Kod
+en Code
+de Code
+fr Code
+es Código
+pt Código
+it Codice
+ru Код
+ar الرمز
+hi कोड
+id Kode
+ja コード
+ko 코드
+zh 代码
+= Aç
+en Open
+de Öffnen
+fr Ouvrir
+es Abrir
+pt Abrir
+it Apri
+ru Открыть
+ar فتح
+hi खोलें
+id Buka
+ja 開く
+ko 열기
+zh 打开
+= Yedeği indir
+en Download backup
+de Sicherung herunterladen
+fr Télécharger la sauvegarde
+es Descargar copia de seguridad
+pt Baixar backup
+it Scarica backup
+ru Скачать резервную копию
+ar تنزيل النسخة الاحتياطية
+hi बैकअप डाउनलोड करें
+id Unduh cadangan
+ja バックアップをダウンロード
+ko 백업 다운로드
+zh 下载备份
+= Favorileri indir (M3U)
+en Download favorites (M3U)
+de Favoriten herunterladen (M3U)
+fr Télécharger les favoris (M3U)
+es Descargar favoritos (M3U)
+pt Baixar favoritos (M3U)
+it Scarica preferiti (M3U)
+ru Скачать избранное (M3U)
+ar تنزيل المفضلة (M3U)
+hi पसंदीदा डाउनलोड करें (M3U)
+id Unduh favorit (M3U)
+ja お気に入りをダウンロード（M3U）
+ko 즐겨찾기 다운로드(M3U)
+zh 下载收藏（M3U）
+= Dosyadan içeri al
+en Import from a file
+de Aus Datei importieren
+fr Importer un fichier
+es Importar desde un archivo
+pt Importar de um arquivo
+it Importa da file
+ru Импорт из файла
+ar استيراد من ملف
+hi फ़ाइल से आयात करें
+id Impor dari file
+ja ファイルから読み込む
+ko 파일에서 가져오기
+zh 从文件导入
+= Yedek ya da M3U/PLS dosyası seçin. İçindekiler mevcut listeye eklenir.
+en Choose a backup or M3U/PLS file. Its contents are added to what is already there.
+de Wähle eine Sicherung oder M3U/PLS-Datei. Der Inhalt wird zur vorhandenen Liste hinzugefügt.
+fr Choisissez une sauvegarde ou un fichier M3U/PLS. Son contenu s’ajoute à la liste existante.
+es Elige una copia de seguridad o un archivo M3U/PLS. Su contenido se añade a lo que ya hay.
+pt Escolha um backup ou arquivo M3U/PLS. O conteúdo é adicionado à lista atual.
+it Scegli un backup o un file M3U/PLS. Il contenuto viene aggiunto alla lista esistente.
+ru Выберите резервную копию или файл M3U/PLS. Содержимое добавится к имеющемуся списку.
+ar اختر نسخة احتياطية أو ملف M3U/PLS. يُضاف محتواه إلى القائمة الحالية.
+hi बैकअप या M3U/PLS फ़ाइल चुनें। उसकी सामग्री मौजूदा सूची में जुड़ जाती है।
+id Pilih file cadangan atau M3U/PLS. Isinya ditambahkan ke daftar yang sudah ada.
+ja バックアップまたは M3U/PLS ファイルを選んでください。内容は今のリストに追加されます。
+ko 백업 또는 M3U/PLS 파일을 선택하세요. 내용이 기존 목록에 추가됩니다.
+zh 选择备份或 M3U/PLS 文件，其内容会添加到现有列表中。

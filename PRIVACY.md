@@ -12,6 +12,7 @@ Uygulama şu sunucularla konuşur:
 - **lrclib.net** (şarkı sözleri): sözler açıkken yalnızca çalan "Sanatçı - Şarkı" metni sözleri bulmak için LRCLIB'e gönderilir; LRCLIB IP adresinizi görebilir. "Şarkı sözleri" anahtarı ile kapatılabilir.
 - **tr.wikipedia.org / en.wikipedia.org ve radyonun kendi web sitesi** (eksik logo araması): logosu olmayan bir radyo için yalnızca radyonun adı Vikipedi'de aranır ve radyonun sitesinden logo alınır; bu sunucular IP adresinizi görebilir. "Eksik logoları internetten ara" anahtarı ile kapatılabilir.
 - **Oy verme:** ⋮ menüsünden oy verirseniz radio-browser.info'ya yalnızca o istasyonun kimliği gönderilir.
+- **Ev ağında aktarma (yalnızca TV):** "Radyolarım ve yedek" ekranı açıkken TV, aynı ağdaki bir tarayıcının ekrandaki kodla yedeği indirip yükleyebildiği bir sayfa sunar. İnternete bir şey gönderilmez; bağlantı şifresizdir (HTTP), ekrandan çıkınca sayfa kapanır.
 
 Çökme raporu, istatistik ya da başka bir şey gönderilmez. İzinler: internet, ağ durumu (güncellemeyi indirmeden önce mobil veri mi Wi-Fi mı olduğunu anlamak için), paket yükleme (indirilen güncellemeyi Android'in yükleyicisine vermek için), bildirim (çalan istasyonu göstermek ve kontrol etmek için), açılışta yeniden başlatma (cihaz açılınca kurduğunuz alarmı yeniden planlamak için) ve arka planda çalma (ekran kapalıyken radyoyu sürdürmek için).
 
@@ -27,5 +28,6 @@ It talks to:
 - **lrclib.net** (lyrics): with lyrics on, only the playing "Artist - Song" text is sent to LRCLIB to find the words; LRCLIB can see your IP address. The "Şarkı sözleri" switch turns it off.
 - **tr.wikipedia.org / en.wikipedia.org and the radio's own website** (missing-logo search): for a station without a logo, only the station's name is searched on Wikipedia and a logo is fetched from the station's site; these servers can see your IP address. The "Eksik logoları internetten ara" switch turns it off.
 - **Voting:** if you vote from the ⋮ menu, only that station's id is sent to radio-browser.info.
+- **Transfer on the home network (TV only):** while the "Radyolarım ve yedek" screen is open, the TV serves a page from which a browser on the same network can, with the code on screen, download and send the backup. Nothing goes to the internet; the connection is not encrypted (HTTP), and the page closes when you leave the screen.
 
 No crash reports, statistics or anything else is sent. Permissions: internet, network state (to tell mobile data from Wi-Fi before downloading an update), install packages (to hand a downloaded update to Android's installer), notifications (to show and control the station that is playing), boot completed (to re-schedule the alarm you set after a restart) and foreground media playback (to keep the radio going with the screen off).

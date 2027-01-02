@@ -433,6 +433,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun exportPlaylist(): String = tr.radyo.core.Playlists.writeM3u(favorites.items.value)
 
     // ---- Backup ----
+    /** A file sent from the phone, either a backup or a playlist; returns what came of it, in words. */
+    fun importFile(text: String): String {
+        importText(text)?.let { return tr.radyo.core.tx("Geri yüklendi: %1\$s favori, %2\$s gizli, %3\$s geçmiş", it.first, it.second, it.third) }
+        val p = tr.radyo.core.Playlists
+        if (p.parse(text).none { p.customStation(it.name, it.url) != null }) return tr.radyo.core.tx("Dosya okunamadı")
+        return tr.radyo.core.tx("%1\$s radyo favorilere eklendi", importPlaylist(text))
+    }
+
     fun exportText(): String = tr.radyo.core.Backup.write(
         tr.radyo.core.Backup.Data(favorites.items.value, hidden.manual.value, history.stations.value),
     )

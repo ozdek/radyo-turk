@@ -1,5 +1,9 @@
 package tr.radyo.player.ui
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import androidx.lifecycle.compose.LifecycleStartEffect
+import tr.radyo.core.TransferServer
 import tr.radyo.core.L10n
 import tr.radyo.core.key
 import tr.radyo.core.tx
@@ -216,7 +220,7 @@ private enum class Place(val label: String, val icon: ImageVector) {
     Home(key("Ana sayfa"), Icons.Filled.Home), Discover(key("Keşfet"), Icons.Filled.Explore), Favorites(key("Favoriler"), Icons.Filled.Favorite),
     History(key("Geçmiş"), Icons.Filled.History), Settings(key("Ayarlar"), Icons.Filled.Settings),
 }
-private enum class Sub { None, Countries, Hidden, About }
+private enum class Sub { None, Countries, Hidden, About, Transfer }
 
 @Composable
 fun TvApp(vm: MainViewModel) = TvCanvas {
@@ -253,6 +257,7 @@ fun TvApp(vm: MainViewModel) = TvCanvas {
                     Sub.Countries -> TvCountries(vm, page, first) { go(Place.Discover, Sub.None) }
                     Sub.Hidden -> TvHidden(vm, page, first)
                     Sub.About -> TvAbout(vm, page, first)
+                    Sub.Transfer -> TvTransfer(vm, page, first) { go(Place.Settings, Sub.None) }
                     Sub.None -> when (place) {
                         Place.Home -> TvHome(vm, first) { go(Place.Discover, Sub.None) }
                         Place.Discover -> TvDiscover(vm, first) { go(Place.Discover, Sub.Countries) }
@@ -576,8 +581,45 @@ private fun TvSettings(vm: MainViewModel, modifier: Modifier, first: FocusReques
         }
         TvLine(tx("Otomatik güncelleme"), onOff(auto)) { vm.updater.setAuto(!auto) }
         TvHead(tx("Diğer"), Modifier.padding(top = 12.dp))
+        TvLine(tx("Radyolarım ve yedek"), tx("Telefondan aktar")) { open(Sub.Transfer) }
         TvLine(tx("Gizlenenler"), tx("Elle gizlenenler ve kopyalar")) { open(Sub.Hidden) }
         TvLine(tx("Hakkında"), tx("Sürüm ") + vm.updater.current) { open(Sub.About) }
+    }
+}
+
+/**
+ * Backup and favourites over the home network: a TV has no file picker, so the phone's browser does the saving and
+ * choosing. The page is served only while this screen is in front.
+ */
+@Composable
+private fun TvTransfer(vm: MainViewModel, modifier: Modifier, first: FocusRequester, back: () -> Unit) {
+    var address by remember { mutableStateOf<String?>(null) }
+    var result by remember { mutableStateOf("") }
+    val code = remember { "%06d".format(java.util.Locale.ROOT, java.security.SecureRandom().nextInt(1_000_000)) }
+    LifecycleStartEffect(Unit) {
+        val host = TransferServer.lanAddress()
+        val server = host?.let {
+            runCatching {
+                TransferServer(code, backup = vm::exportText, playlist = vm::exportPlaylist, receive = { text ->
+                    runBlocking(Dispatchers.Main) { vm.importFile(text).also { result = it } }
+                })
+            }.getOrNull()
+        }
+        address = server?.let { "http://$host:${it.port}" }
+        onStopOrDispose { server?.close() }
+    }
+    Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        TvTitle(tx("Radyolarım ve yedek"))
+        val at = address
+        if (at == null) Text(tx("Ev ağına bağlantı bulunamadı."), fontSize = 20.sp)
+        else {
+            Text(tx("Telefonu TV ile aynı ağa bağlayıp tarayıcısında bu adresi açın, sonra kodu yazın."), fontSize = 20.sp)
+            Text(at, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Red)
+            Text(tx("Kod: %1\$s", code), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text(tx("Bu ekran açık kaldığı sürece çalışır."), fontSize = 16.sp, color = Quiet)
+        }
+        if (result.isNotEmpty()) Text(result, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        TvButton(back, focusRequester = first) { Text(tx("Geri"), fontSize = 20.sp, fontWeight = FontWeight.Bold) }
     }
 }
 

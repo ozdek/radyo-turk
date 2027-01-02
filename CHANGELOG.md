@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.4 — 2027-01-02
+
+### Türkçe
+
+- Android TV / Fire TV'de yedekleme: **Ayarlar > Radyolarım ve yedek** ekrandaki adresi ve kodu gösterir. Aynı ağdaki telefonun tarayıcısından yedeği ve favorileri (M3U) indirebilir, yedek ya da M3U/PLS dosyasını TV'ye yükleyebilirsiniz.
+
+### English
+
+- Backup on Android TV / Fire TV: **Settings > My stations and backup** shows an address and a code. From the browser of a phone on the same network you can download the backup and your favourites (M3U), or send a backup or M3U/PLS file to the TV.
+
 ## 2.2.3 — 2026-12-31
 
 ### Türkçe
